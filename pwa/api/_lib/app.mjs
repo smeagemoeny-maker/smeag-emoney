@@ -35,6 +35,7 @@ import * as supabaseBackoffice from "./backofficeSupabase.mjs";
 import { httpError } from "./repository.mjs";
 import { PUSAN_MART, checkoutCategory, filterProductsForStore } from "./stores.mjs";
 import * as office from "./office.mjs";
+import * as studentPassport from "./studentPassport.mjs";
 import { adminPurchases, purchaseCampuses, studentPurchases, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
 import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
@@ -99,6 +100,12 @@ const routes = [
   ["POST", /^\/api\/student\/qr$/, async ({ body }) => {
     supabaseOnly();
     return studentPurchasesByQr(body || {});
+  }],
+  // Same screen by passport number (/balance). Tries are limited per IP (studentPassport.mjs).
+  ["POST", /^\/api\/student\/passport$/, async ({ req, body }) => {
+    supabaseOnly();
+    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+    return studentPassport.byPassport(body || {}, ip);
   }],
   // My Purchases on a PC without a card reader: a staff phone (Mart / Office "PC reader") sends the taps.
   // No login on this screen: the pairing's secret key is what lets it read the taps (cardRelay.createKiosk).
@@ -323,6 +330,10 @@ const routes = [
   officeRoute("GET", /^\/api\/office\/people\/for-default$/, ({ url }) => office.findPersonForDefault(url.searchParams.get("uid"))),
   // ID CARD › QR PDF: personal "balance & purchases" QR link per student (purchases.mjs studentQrLinks).
   officeRoute("POST", /^\/api\/office\/people\/qr-links$/, ({ body }) => studentQrLinks(body?.ids)),
+  // ID CARD › PASSPORT SYNC (smeadmin -> student_identity, a batch per call) / SET PASSPORT (one student by hand).
+  officeRoute("POST", /^\/api\/office\/passports\/sync$/, ({ body, session }) => studentPassport.syncBatch(body || {}, session.loginId)),
+  officeRoute("POST", /^\/api\/office\/people\/(\d+)\/passport$/, ({ match, body, session }) =>
+    studentPassport.setPassport(match[1], body || {}, session.loginId)),
   officeRoute("PATCH", /^\/api\/office\/people\/(\d+)$/, ({ match, body }) => office.updatePerson(match[1], body)),
   officeRoute("POST", /^\/api\/office\/people\/(\d+)\/default$/, ({ match }) => office.defaultCard(match[1])),
   officeRoute("POST", /^\/api\/office\/photos$/, ({ body }) => office.uploadPhoto(body)),

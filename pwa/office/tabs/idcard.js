@@ -444,6 +444,11 @@
       var btnFolder = k.btn('PDF FOLDER', 395, 824, 130, 36, '#0078D7');
       var btnQr = k.btn('QR PDF', 545, 824, 130, 36, '#6A1B9A');
       btnQr.title = 'Print a personal QR code per student: scanning it shows the balance and purchase history.';
+      // Passport -> My Balance (/balance): link passports from smeadmin, or type one by hand.
+      var btnPpSync = k.btn('PASSPORT SYNC', 685, 824, 150, 36, '#B8461C');
+      btnPpSync.title = 'Read the passport number of every current student from smeadmin, so students can open /balance with it.';
+      var btnPpSet = k.btn('SET PASSPORT', 845, 824, 140, 36, '#6E6E78');
+      btnPpSet.title = 'Type the passport number of the one student checked in SEARCH RESULTS.';
 
       txtAge.addEventListener('input', function () { var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
       [txtUid, txtName, txtAge].forEach(function (t) {
@@ -524,6 +529,51 @@
         }).catch(OfficeKit.fail(ctx, 'QR PDF error'));
       }
 
+      function passportSync() {
+        return ctx.messageBox('Read the passport numbers of all current students from smeadmin?\n\n' +
+          'Students are matched by name and course start date. Only a hash and the last 4 characters are saved.\n' +
+          'This can take a few minutes.', 'PASSPORT SYNC', 'YesNo', 'question').then(function (a) {
+          if (a !== 'Yes') return;
+          var total = { checked: 0, linked: 0, noMatch: [], noPassport: [], errors: [] };
+          var label = btnPpSync.textContent;
+          btnPpSync.disabled = true;
+          function step(after) {
+            btnPpSync.textContent = 'SYNC… ' + total.linked + ' linked';
+            return ctx.api.request('POST', '/api/office/passports/sync', { after: after }).then(function (r) {
+              total.checked += r.checked; total.linked += r.linked;
+              total.noMatch = total.noMatch.concat(r.noMatch); total.noPassport = total.noPassport.concat(r.noPassport);
+              total.errors = total.errors.concat(r.errors);
+              if (!r.done && r.next > after) return step(r.next);
+            });
+          }
+          return step(0).then(function () {
+            var msg = 'Checked ' + total.checked + ' student(s) without a passport link.\nLinked now: ' + total.linked + '.';
+            if (total.noMatch.length) msg += '\n\nNot found on smeadmin (name / start date) — use SET PASSPORT:\n' + total.noMatch.slice(0, 25).join(', ') + (total.noMatch.length > 25 ? ' … +' + (total.noMatch.length - 25) : '');
+            if (total.noPassport.length) msg += '\n\nNo passport on smeadmin:\n' + total.noPassport.slice(0, 15).join(', ');
+            if (total.errors.length) msg += '\n\nErrors:\n' + total.errors.slice(0, 5).join('\n');
+            return ctx.messageBox(msg, 'PASSPORT SYNC', 'OK', total.errors.length ? 'warning' : 'info');
+          }).catch(OfficeKit.fail(ctx, 'PASSPORT SYNC failed')).then(function () {
+            btnPpSync.disabled = false; btnPpSync.textContent = label;
+          });
+        });
+      }
+
+      function passportSet() {
+        var rows = gStudents.checked();
+        if (rows.length !== 1) return ctx.messageBox('Check exactly one student in SEARCH RESULTS.', 'SMEAG', 'OK', 'info');
+        var p = rows[0];
+        return ctx.inputDialog('SET PASSPORT', 'Passport number of ' + p.name + ':').then(function (v) {
+          if (!v) return;
+          return OfficeKit.busy(btnPpSet, ctx.api.request('POST', '/api/office/people/' + p.id + '/passport', { passport: v })).then(function (r) {
+            return ctx.messageBox('Passport •••' + r.passportLast4 + ' is linked to ' + p.name + '.' +
+              (r.result === 'moved' ? '\n(It was linked to another student row before.)' : '') +
+              '\n\nThe student can now open /balance and enter this passport number.', 'SMEAG', 'OK', 'info');
+          }).catch(OfficeKit.fail(ctx, 'SET PASSPORT failed'));
+        });
+      }
+
+      btnPpSync.addEventListener('click', function () { if (!btnPpSync.disabled) passportSync(); });
+      btnPpSet.addEventListener('click', passportSet);
       btnSearch.addEventListener('click', search);
       btnQr.addEventListener('click', printQr);
       btnAdd.addEventListener('click', add);

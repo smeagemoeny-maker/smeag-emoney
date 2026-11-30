@@ -250,7 +250,7 @@ const publicReceipt = ({ at, table, uid, ...r }) => r;
 
 // ---------- student: own purchases by NFC card ----------
 
-const PERSON_COLS = "id,uid,studentid,name,campus,totalmoney,register_date,s_date,e_date";
+export const PERSON_COLS = "id,uid,studentid,name,campus,totalmoney,register_date,s_date,e_date";
 
 // The card is the proof of identity. Rows from before this person's registration are left out,
 // because bank keeps the uid of a card that was released (Default) and handed to a new student.
@@ -262,7 +262,7 @@ export async function studentPurchases({ uid, from, to }) {
   return personPurchases(person, from, to);
 }
 
-async function personPurchases(person, from, to) {
+export async function personPurchases(person, from, to) {
   const start = person.register_date || (person.s_date ? `${person.s_date}T00:00:00+08:00` : null);
   // A student registered without a card yet (uid null) has no store purchases: only the balance.
   const { receipts, truncated } = person.uid

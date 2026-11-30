@@ -33,6 +33,12 @@
   #manual summary { cursor: pointer; color: var(--ink2); font-size: 13px; text-align: center; }
   #manualForm { display: flex; gap: 8px; margin-top: 10px; }
   #manualForm input { flex: 1; font-family: ui-monospace, Menlo, monospace; letter-spacing: .03em; }
+  #ppForm { display: grid; gap: 10px; margin: 18px auto 0; max-width: 360px; text-align: left; }
+  #ppForm label { font-size: 13px; color: var(--ink2); }
+  #passport { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; }
+  #ppForm button { padding: 13px 16px; font-size: 16px; }
+  .alt { margin-top: 16px; font-size: 13px; }
+  .alt a { color: var(--accent); }
   .err { color: var(--bad); font-size: 14px; margin-top: 14px; min-height: 1.2em; }
   .busy { color: var(--ink2); font-size: 14px; margin-top: 14px; }
 
@@ -91,6 +97,12 @@
         <button type="submit">Search</button>
       </form>
     </details>
+    <form id="ppForm" autocomplete="off" hidden>
+      <label for="passport">Passport number</label>
+      <input id="passport" name="passport" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. M12345678" />
+      <button type="submit">See my balance</button>
+    </form>
+    <div class="alt" id="alt"><a href="#passport">No card with you? Use your passport number</a></div>
     <div class="err" id="err" role="alert"></div>
     <div class="busy" id="busy" hidden>Loading…</div>
   </section>
@@ -137,6 +149,8 @@
   // Personal QR code (Office › ID CARD › QR PDF): /student/#q=<id>.<signature>. On the student's own phone,
   // so the page stays open (no 3 s privacy close) and no card reader is started.
   var QR = (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || '';
+  // Passport number (/balance -> /student/#passport): typed on the student's own phone, the page stays open.
+  var PASSPORT = !QR && /^#passport\b/.test(location.hash);
 
   function lookup(uid) {
     uid = String(uid || '').trim();
@@ -211,6 +225,7 @@
 
   function close() {
     if (QR) { load('/api/student/qr', { token: QR }, 'This student is no longer registered.'); return; } // QR mode: "Refresh"
+    if (PASSPORT) $('passport').value = '';
     data = null;
     clearTimeout(idleTimer);
     $('list').innerHTML = '';
@@ -228,7 +243,7 @@
   }
   function bump() {
     clearTimeout(idleTimer);
-    if (data && !QR) idleTimer = setTimeout(close, IDLE_MS);
+    if (data && !QR && !PASSPORT) idleTimer = setTimeout(close, IDLE_MS);
   }
 
   function pick(groupId, attr, apply) {
@@ -247,7 +262,29 @@
   $('close').addEventListener('click', close);
   ['pointerdown', 'keydown', 'scroll', 'toggle'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
 
+  window.addEventListener('hashchange', function () { location.reload(); });
+  if (PASSPORT) {
+    document.title = 'SMEAG My Balance';
+    document.querySelector('header h1').textContent = 'My Balance & Purchases';
+    $('tap').querySelector('.tapicon').hidden = true;
+    $('tap').querySelector('h2').textContent = 'Check your balance';
+    $('tap').querySelector('p').textContent = 'Enter the passport number you gave SMEAG to see your balance and purchases at the campus cafe, mart and Pusan Mart.';
+    $('manual').hidden = true;
+    $('ppForm').hidden = false;
+    $('alt').innerHTML = '<a href="#">Use my student card instead</a>';
+    $('close').textContent = 'Close';
+    $('result').querySelector('.note').textContent = 'Close this page when you are done, especially on a shared phone or PC.';
+    $('ppForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('passport').value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+      if (!v) { $('err').textContent = 'Enter your passport number.'; return; }
+      load('/api/student/passport', { passport: v }, 'This passport number is not registered yet.');
+    });
+    setTimeout(function () { $('passport').focus(); }, 50);
+    return;
+  }
   if (QR) {
+    $('alt').hidden = true;
     document.title = 'SMEAG My Balance';
     document.querySelector('header h1').textContent = 'My Balance & Purchases';
     $('tap').querySelector('h2').textContent = 'Loading your account…';
@@ -256,7 +293,6 @@
     $('close').textContent = '↻ Refresh';
     $('result').querySelector('.note').textContent = 'This page is linked to your personal QR code. Do not share the QR code or this link.';
     load('/api/student/qr', { token: QR }, 'This student is no longer registered.');
-    window.addEventListener('hashchange', function () { location.reload(); });
     return;
   }
 
