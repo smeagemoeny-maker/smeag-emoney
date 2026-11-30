@@ -37,6 +37,7 @@
   #ppForm label { font-size: 13px; color: var(--ink2); }
   #passport { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; }
   #ppForm button { padding: 13px 16px; font-size: 16px; }
+  #passport::placeholder { text-transform: none; letter-spacing: .02em; font-weight: 400; }
   .alt { margin-top: 16px; font-size: 13px; }
   .alt a { color: var(--accent); }
   .err { color: var(--bad); font-size: 14px; margin-top: 14px; min-height: 1.2em; }
@@ -150,7 +151,11 @@
   // so the page stays open (no 3 s privacy close) and no card reader is started.
   var QR = (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || '';
   // Passport number (/balance -> /student/#passport): typed on the student's own phone, the page stays open.
-  var PASSPORT = !QR && /^#passport\b/.test(location.hash);
+  // A phone that cannot read NFC in the browser (every iPhone: Safari has no Web NFC) can never tap a card here,
+  // so it gets the passport screen straight away and no link back to the card screen.
+  var NO_NFC_PHONE = (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') ||
+    navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '')) && !('NDEFReader' in window);
+  var PASSPORT = !QR && (/^#passport\b/.test(location.hash) || NO_NFC_PHONE && !location.hash);
 
   function lookup(uid) {
     uid = String(uid || '').trim();
@@ -271,7 +276,8 @@
     $('tap').querySelector('p').textContent = 'Enter the passport number you gave SMEAG to see your balance and purchases at the campus cafe, mart and Pusan Mart.';
     $('manual').hidden = true;
     $('ppForm').hidden = false;
-    $('alt').innerHTML = '<a href="#">Use my student card instead</a>';
+    if (NO_NFC_PHONE) $('alt').hidden = true;
+    else $('alt').innerHTML = '<a href="#">Use my student card instead</a>';
     $('close').textContent = 'Close';
     $('result').querySelector('.note').textContent = 'Close this page when you are done, especially on a shared phone or PC.';
     $('ppForm').addEventListener('submit', function (e) {
