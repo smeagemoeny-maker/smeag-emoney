@@ -128,6 +128,96 @@
   var LOGO = BASE + 'idcard/smeag-logo.png';
   var DEFAULT_PHOTO = BASE + 'human.png';
 
+  /* ---------- nationality: code / name / demonym -> full country name + flag (tabs/idcard/flags/<iso2>.svg) ---------- */
+  // Flags are local images: Windows browsers do not draw flag emoji.
+  var NATIONS = [
+    ['kr', 'KOR', 'KOREA', 'SOUTH KOREA', 'KOREAN', 'ROK', 'REPUBLIC OF KOREA', 'KR'],
+    ['jp', 'JPN', 'JAPAN', 'JAPANESE', 'JAP', 'JP'],
+    ['tw', 'TWN', 'TAIWAN', 'TAIWANESE', 'TAI', 'ROC', 'TW'],
+    ['cn', 'CHN', 'CHINA', 'CHINESE', 'PRC', 'CN', 'CHI'],
+    ['hk', 'HKG', 'HONG KONG', 'HONGKONG', 'HK'],
+    ['mo', 'MAC', 'MACAU', 'MACAO'],
+    ['vn', 'VNM', 'VIETNAM', 'VIET NAM', 'VIETNAMESE', 'VN', 'VIE'],
+    ['th', 'THA', 'THAILAND', 'THAI', 'TH'],
+    ['mn', 'MNG', 'MONGOLIA', 'MONGOLIAN', 'MON', 'MGL'],
+    ['ru', 'RUS', 'RUSSIA', 'RUSSIAN', 'RU'],
+    ['sa', 'SAU', 'SAUDI ARABIA', 'SAUDI', 'KSA', 'SA'],
+    ['kz', 'KAZ', 'KAZAKHSTAN', 'KAZAKH', 'KZ'],
+    ['uz', 'UZB', 'UZBEKISTAN', 'UZBEK', 'UZ'],
+    ['kg', 'KGZ', 'KYRGYZSTAN', 'KYRGYZ'],
+    ['tj', 'TJK', 'TAJIKISTAN', 'TAJIK'],
+    ['tm', 'TKM', 'TURKMENISTAN', 'TURKMEN'],
+    ['az', 'AZE', 'AZERBAIJAN', 'AZERBAIJANI'],
+    ['ua', 'UKR', 'UKRAINE', 'UKRAINIAN'],
+    ['br', 'BRA', 'BRAZIL', 'BRAZILIAN', 'BR'],
+    ['co', 'COL', 'COLOMBIA', 'COLOMBIAN'],
+    ['cl', 'CHL', 'CHILE', 'CHILEAN'],
+    ['mx', 'MEX', 'MEXICO', 'MEXICAN'],
+    ['pe', 'PER', 'PERU', 'PERUVIAN'],
+    ['ec', 'ECU', 'ECUADOR', 'ECUADORIAN'],
+    ['ar', 'ARG', 'ARGENTINA', 'ARGENTINE', 'ARGENTINIAN'],
+    ['ve', 'VEN', 'VENEZUELA', 'VENEZUELAN'],
+    ['it', 'ITA', 'ITALY', 'ITALIAN'],
+    ['es', 'ESP', 'SPAIN', 'SPANISH', 'SPA'],
+    ['fr', 'FRA', 'FRANCE', 'FRENCH'],
+    ['de', 'DEU', 'GERMANY', 'GERMAN', 'GER'],
+    ['tr', 'TUR', 'TURKEY', 'TURKIYE', 'TURKISH'],
+    ['id', 'IDN', 'INDONESIA', 'INDONESIAN', 'INA', 'INDO'],
+    ['my', 'MYS', 'MALAYSIA', 'MALAYSIAN', 'MAS'],
+    ['ph', 'PHL', 'PHILIPPINES', 'FILIPINO', 'PHI'],
+    ['sg', 'SGP', 'SINGAPORE', 'SINGAPOREAN'],
+    ['kh', 'KHM', 'CAMBODIA', 'CAMBODIAN'],
+    ['la', 'LAO', 'LAOS', 'LAOTIAN'],
+    ['mm', 'MMR', 'MYANMAR', 'BURMA', 'BURMESE'],
+    ['in', 'IND', 'INDIA', 'INDIAN'],
+    ['bd', 'BGD', 'BANGLADESH', 'BANGLADESHI'],
+    ['np', 'NPL', 'NEPAL', 'NEPALI', 'NEPALESE'],
+    ['pk', 'PAK', 'PAKISTAN', 'PAKISTANI'],
+    ['lk', 'LKA', 'SRI LANKA', 'SRI LANKAN'],
+    ['kw', 'KWT', 'KUWAIT', 'KUWAITI', 'KUW'],
+    ['ae', 'ARE', 'UAE', 'UNITED ARAB EMIRATES', 'EMIRATI'],
+    ['qa', 'QAT', 'QATAR', 'QATARI'],
+    ['om', 'OMN', 'OMAN', 'OMANI'],
+    ['bh', 'BHR', 'BAHRAIN', 'BAHRAINI'],
+    ['iq', 'IRQ', 'IRAQ', 'IRAQI'],
+    ['ir', 'IRN', 'IRAN', 'IRANIAN'],
+    ['jo', 'JOR', 'JORDAN', 'JORDANIAN'],
+    ['ly', 'LBY', 'LIBYA', 'LIBYAN'],
+    ['ye', 'YEM', 'YEMEN', 'YEMENI'],
+    ['eg', 'EGY', 'EGYPT', 'EGYPTIAN'],
+    ['ma', 'MAR', 'MOROCCO', 'MOROCCAN'],
+    ['dz', 'DZA', 'ALGERIA', 'ALGERIAN'],
+    ['us', 'USA', 'UNITED STATES', 'AMERICA', 'AMERICAN', 'US'],
+    ['gb', 'GBR', 'UNITED KINGDOM', 'UK', 'BRITISH', 'ENGLAND', 'ENGLISH'],
+    ['ca', 'CAN', 'CANADA', 'CANADIAN'],
+    ['au', 'AUS', 'AUSTRALIA', 'AUSTRALIAN'],
+    ['nz', 'NZL', 'NEW ZEALAND', 'NZ']
+  ];
+  var NATION_BY_KEY = {};
+  NATIONS.forEach(function (n) { for (var i = 1; i < n.length; i++) NATION_BY_KEY[n[i]] = n; });
+  // -> { name: 'JAPAN', flag: url } ; unknown text is shown as typed (upper case) without a flag
+  function nation(v) {
+    var raw = String(v || '').trim().toUpperCase();
+    if (!raw) return null;
+    var n = NATION_BY_KEY[raw.replace(/[^A-Z ]+/g, ' ').replace(/\s+/g, ' ').trim()];
+    return n ? { name: n[2], flag: BASE + 'idcard/flags/' + n[0] + '.svg' } : { name: raw, flag: null };
+  }
+  // flag + full name on one line, shrunk to the card width
+  function natIt(v, h, fs, widthPt) {
+    var n = nation(v);
+    if (!n) return '';
+    var flagW = n.flag ? fs * 1.5 : 0, gapW = n.flag ? fs * 0.35 : 0;
+    if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+    var size = fs;
+    for (; size > fs * 0.6; size -= 0.25) {
+      measureCtx.font = '700 ' + size + 'pt "Segoe UI",Arial,sans-serif';
+      if (measureCtx.measureText(n.name).width * 0.75 + flagW + gapW <= widthPt - 8) break;
+    }
+    var flag = n.flag ? '<img src="' + OfficeKit.esc(n.flag) + '" style="width:' + flagW.toFixed(2) + 'pt;height:' + (flagW * 2 / 3).toFixed(2) +
+      'pt;object-fit:cover;border:.375pt solid rgba(0,0,0,.45);margin-right:' + gapW.toFixed(2) + 'pt;flex:none">' : '';
+    return it(h, 'b', 'font-size:' + size.toFixed(2) + 'pt', flag + '<span>' + OfficeKit.esc(n.name) + '</span>');
+  }
+
   /* ---------- IdCardPdfService.cs ---------- */
   var DISCLAIMER = 'This card is an exclusive property\nof SMEAG. PLEASE return it\nfound. Must be surrendered upon\nseparation from the company.';
   function lc(s) { return String(s || '').toLowerCase(); }
@@ -215,7 +305,7 @@
       nameIt(p.name, 9.75, 12, 4, 150.75) + gap(4) +
       it(11, 'b', 'font-size:9pt', esc(p.studentId)) +
       // nationality between the Student ID and the disclaimer (sized so a 2-line name still fits 240.75pt)
-      (p.nationality ? gap(1) + it(10, 'b', 'font-size:8.25pt', esc(p.nationality)) + gap(1) : gap(4)) +
+      (p.nationality ? gap(1) + natIt(p.nationality, 10, 8.25, 150.75) + gap(1) : gap(4)) +
       it(36, 'b pre', 'font-size:7.5pt;padding:0 4pt', esc(DISCLAIMER)) +
       '<div class="sp"></div>' + logo(78.75, 18.75, 24.75) + '</div>';
   }
@@ -229,7 +319,7 @@
       nameIt(p.name, 8.25, 12, 3, 120.75) + gap(4.5) +
       it(10.5, 'b', 'font-size:7.5pt', esc(p.studentId)) +
       // nationality between the Student ID and the SMEAG logo
-      (p.nationality ? gap(2) + it(10.5, 'b', 'font-size:7.5pt', esc(p.nationality)) : '') +
+      (p.nationality ? gap(2) + natIt(p.nationality, 10.5, 7.5, 120.75) : '') +
       '<div class="sp"></div>' + logo(71.25, 15, 19.5) + '</div>' +
       '<div class="half">' +
       it(16.5, 'blk', 'font-size:6.75pt', 'SMEAG GLOBAL EDUCATION') + gap(7.5) +
