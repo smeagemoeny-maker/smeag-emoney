@@ -17,7 +17,7 @@ const MAX_BANK_ROWS = 20000; // bank / beforebank lists
 const PH_OFFSET_MS = 8 * 60 * 60 * 1000;
 const PHOTO_BUCKET = "person-photos";
 
-const PERSON_COLS = "id,uid,studentid,name,photo,age,gender,campus,s_date,e_date,totalmoney,register_date";
+const PERSON_COLS_BASE = "id,uid,studentid,name,photo,age,gender,campus,s_date,e_date,totalmoney,register_date";
 const BANK_COLS = "id,uid,studentid,name,campus,beforeamount,category,subcategory,transaction_type,payment,totalmoney,quantity,remark,transaction_source,order,transaction_date";
 
 // ---------- helpers ----------
@@ -129,6 +129,38 @@ async function paged(table, select, filters, order, max = MAX_ROWS) {
 
 // ---------- person (INFORMATION / MODIFY INFO / IDCARD / Graduate / Default) ----------
 
+// person.nationality is added by api/migrations/supabase_person_nationality.sql (run by hand in the SQL Editor).
+// Until it exists the person queries leave the column out, so nothing breaks before the migration.
+let natColumn = null;      // true / false once known
+let natCheckedAt = 0;
+async function hasNationality() {
+  if (natColumn === true) return true;
+  if (natColumn === false && Date.now() - natCheckedAt < 60_000) return false;
+  try {
+    await rest("person?select=nationality&limit=1");
+    natColumn = true;
+  } catch (error) {
+    if (!/nationality/.test(String(error?.message || ""))) throw error;
+    natColumn = false;
+  }
+  natCheckedAt = Date.now();
+  return natColumn;
+}
+async function personCols() {
+  return (await hasNationality()) ? `${PERSON_COLS_BASE},nationality` : PERSON_COLS_BASE;
+}
+const NO_NAT_COLUMN = "The nationality column is missing. Run api/migrations/supabase_person_nationality.sql in the Supabase SQL Editor first.";
+// drop nationality from a write body when the column does not exist yet (refuse if a value was typed)
+async function fitNationality(body) {
+  if (!("nationality" in body) || await hasNationality()) return body;
+  if (body.nationality) throw httpError(400, NO_NAT_COLUMN);
+  const { nationality, ...rest } = body;
+  return rest;
+}
+function natValue(v) {
+  return String(v ?? "").replace(/\s+/g, " ").trim().toUpperCase() || null;
+}
+
 function mapPerson(r) {
   return {
     id: Number(r.id),
@@ -139,6 +171,7 @@ function mapPerson(r) {
     photoUrl: photoUrl(r.photo),
     age: r.age,
     gender: r.gender,
+    nationality: r.nationality || "",
     campus: r.campus,
     startDate: r.s_date,
     endDate: r.e_date,
@@ -166,16 +199,18 @@ export async function searchPeople(f) {
   if (f.endTo) filters.push(`e_date=lte.${isoDay(f.endTo, "endTo")}`);
   if (f.endBefore) filters.push(`e_date=lte.${isoDay(f.endBefore, "endBefore")}`);
   if (f.regDate) filters.push(...tsRange("register_date", f.regDate, f.regDate));
-  const { rows, truncated } = await paged("person", PERSON_COLS, filters, "id.asc");
+  const { rows, truncated } = await paged("person", await personCols(), filters, "id.asc");
   const people = rows.map(mapPerson);
-  const nats = await nationalities(people.map((p) => p.id));
-  for (const p of people) p.nationality = nats.get(p.id) || "";
+  const missing = people.filter((p) => !p.nationality);
+  if (missing.length) {
+    const nats = await importedNationalities(missing.map((p) => p.id));
+    for (const p of missing) p.nationality = nats.get(p.id) || "";
+  }
   return { people, truncated };
 }
 
-// person has no nationality column: take it from the setup-sheet import history (person_import.nat, latest import wins).
-// People registered by hand (not via IMPORT FROM EXCEL) get "".
-async function nationalities(ids) {
+// Fallback for an empty person.nationality: the setup-sheet import history (person_import.nat, latest import wins).
+async function importedNationalities(ids) {
   const map = new Map();
   for (let i = 0; i < ids.length; i += 200) {
     const part = ids.slice(i, i + 200);
@@ -190,8 +225,8 @@ async function nationalities(ids) {
 export async function findPersonForDefault(uid) {
   const u = String(uid || "").trim();
   if (!u) throw httpError(400, "UID is required.");
-  let rows = await rest(`person?select=${PERSON_COLS}&uid=eq.${enc(u)}&order=id.asc`);
-  if (!rows.length) rows = await rest(`person?select=${PERSON_COLS}&uid=eq.${enc(`G${u}`)}&order=id.asc`);
+  let rows = await rest(`person?select=${await personCols()}&uid=eq.${enc(u)}&order=id.asc`);
+  if (!rows.length) rows = await rest(`person?select=${await personCols()}&uid=eq.${enc(`G${u}`)}&order=id.asc`);
   return { people: rows.map(mapPerson) };
 }
 
@@ -201,7 +236,7 @@ export async function defaultCard(id) {
   if (!row) throw httpError(404, "Student not found.");
   const uid = String(row.uid || "");
   if (/^g/i.test(uid)) throw httpError(409, "This card is already initialized (Defaulted).");
-  const [updated] = await rest(`person?id=eq.${row.id}&select=${PERSON_COLS}`, {
+  const [updated] = await rest(`person?id=eq.${row.id}&select=${await personCols()}`, {
     method: "PATCH",
     headers: { prefer: "return=representation" },
     body: { uid: `G${uid}` },
@@ -218,6 +253,7 @@ function personBody(p, { requireKeys }) {
   set("photo", "photo", String(p.photo ?? "").trim() || null);
   set("age", "age", intOrNull(p.age, "Age"));
   set("gender", "gender", String(p.gender ?? "").trim() || null);
+  set("nationality", "nationality", natValue(p.nationality));
   set("campus", "campus", String(p.campus ?? "").trim() || null);
   set("startDate", "s_date", dateOrNull(p.startDate, "Start date"));
   set("endDate", "e_date", dateOrNull(p.endDate, "End date"));
@@ -245,10 +281,11 @@ export async function registerPeople(list) {
       throw error;
     }
   });
+  for (let i = 0; i < rows.length; i++) rows[i] = await fitNationality(rows[i]);
   // Every row needs the same keys for a bulk insert.
   const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const uniform = rows.map((r) => Object.fromEntries(keys.map((k) => [k, r[k] ?? null])));
-  const inserted = await rest(`person?select=${PERSON_COLS}`, {
+  const inserted = await rest(`person?select=${await personCols()}`, {
     method: "POST",
     headers: { prefer: "return=representation" },
     body: uniform,
@@ -375,12 +412,14 @@ export async function importNewStudents(body, staff) {
   if (body.dryRun || !fresh.length) return { campus, students: preview, created: [] };
 
   const ids = await newStudentIds(fresh.length);
-  const inserted = await rest(`person?select=${PERSON_COLS}`, {
+  const withNat = await hasNationality();
+  const inserted = await rest(`person?select=${await personCols()}`, {
     method: "POST",
     headers: { prefer: "return=representation" },
     body: fresh.map((r, i) => ({
       uid: null, studentid: ids[i], name: r.name, age: r.age, gender: r.gender, campus,
       s_date: r.startDate, e_date: r.endDate, totalmoney: 0,
+      ...(withNat ? { nationality: natValue(r.nat) } : {}),
     })),
   });
   const byId = new Map(inserted.map((p) => [p.studentid, p]));
@@ -432,9 +471,9 @@ export async function listImports(f) {
 
 // MODIFY INFO: uid, studentid, name, photo, age, gender, campus, s_date, e_date (never totalmoney).
 export async function updatePerson(id, changes) {
-  const body = personBody(changes, { requireKeys: false });
+  const body = await fitNationality(personBody(changes, { requireKeys: false }));
   if (!Object.keys(body).length) throw httpError(400, "Nothing to update.");
-  const rows = await rest(`person?id=eq.${toId(id)}&select=${PERSON_COLS}`, {
+  const rows = await rest(`person?id=eq.${toId(id)}&select=${await personCols()}`, {
     method: "PATCH",
     headers: { prefer: "return=representation" },
     body,
@@ -448,7 +487,8 @@ export async function backupGraduates(ids) {
   const list = toIds(ids);
   let moved = 0;
   for (const part of chunk(list, 200)) {
-    const rows = await rest(`person?select=uid,studentid,name,age,gender,campus,s_date,e_date,totalmoney,register_date,id&id=in.(${part.join(",")})`);
+    const nat = (await hasNationality()) ? ",nationality" : "";   // the same migration adds it to the backup table
+    const rows = await rest(`person?select=uid,studentid,name,age,gender,campus,s_date,e_date,totalmoney,register_date,id${nat}&id=in.(${part.join(",")})`);
     if (!rows.length) continue;
     await rest("person_graduate_backup", {
       method: "POST",

@@ -174,10 +174,23 @@
       var txtName = text(2, 'Name:', false);
       var txtAge = text(3, 'Age:', false);
       var cbGender = combo(4, 'Gender:', ['Male', 'Female']);
-      var cbCampus = combo(5, 'Campus:', ['Capital', 'Encanto', 'Tarlac', 'Baydream1', 'Baydream2']);
-      var dtpStart = date(6, 'Start Date:');
-      var dtpEnd = date(7, 'End Date:');
-      var txtTotalAmount = text(8, 'Total Amount:', true, '0.00');
+      // not in the WinForms form: nationality code printed on the ID card (JPN, KOR, TWN ...)
+      var txtNat = text(5, 'Nationality:', false);
+      txtNat.placeholder = 'e.g. JPN, KOR, TWN';
+      txtNat.maxLength = 30;
+      txtNat.style.textTransform = 'uppercase';
+      txtNat.setAttribute('list', 'g1-nat-list');
+      if (!document.getElementById('g1-nat-list')) {
+        var dlNat = document.createElement('datalist');
+        dlNat.id = 'g1-nat-list';
+        ['KOR', 'JPN', 'TWN', 'CHN', 'VNM', 'THA', 'MNG', 'RUS', 'SAU', 'KAZ', 'UZB', 'BRA', 'COL', 'ITA', 'ESP', 'TUR']
+          .forEach(function (n) { var o = document.createElement('option'); o.value = n; dlNat.appendChild(o); });
+        document.body.appendChild(dlNat);
+      }
+      var cbCampus = combo(6, 'Campus:', ['Capital', 'Encanto', 'Tarlac', 'Baydream1', 'Baydream2']);
+      var dtpStart = date(7, 'Start Date:');
+      var dtpEnd = date(8, 'End Date:');
+      var txtTotalAmount = text(9, 'Total Amount:', true, '0.00');
 
       // Photo: PictureBox 150x150, FixedSingle, Zoom; default photo tabs/human.png (set in group1.css)
       var pb = document.createElement('div');
@@ -188,9 +201,9 @@
 
       var btnUpload = c.btn(PX + START_X + INPUT_W + 15, rowY(5) + 10, 150, 40, 'UPLOAD PHOTO', '#808080', true);
       btnUpload.classList.add('g1-rflat');
-      var btnRegister = c.btn(PX + START_X, rowY(9) + 20, INPUT_W, 60, 'REGISTER STUDENT', '#0078D7');
+      var btnRegister = c.btn(PX + START_X, rowY(10) + 20, INPUT_W, 60, 'REGISTER STUDENT', '#0078D7');
       btnRegister.style.fontSize = '18.67px';     // Segoe UI 14pt
-      var btnImport = c.btn(PX + START_X + INPUT_W + 15, rowY(9) + 20, 150, 60, 'IMPORT FROM EXCEL', '#2ECC71', true);
+      var btnImport = c.btn(PX + START_X + INPUT_W + 15, rowY(10) + 20, 150, 60, 'IMPORT FROM EXCEL', '#2ECC71', true);
       btnImport.style.fontSize = '13.33px';       // Segoe UI 10pt Bold
       btnImport.style.letterSpacing = '-0.3px';  // fallback font is wider than Segoe UI
 
@@ -223,7 +236,7 @@
       });
 
       function clearForm() {
-        txtUid.value = ''; txtStudentId.value = ''; txtName.value = ''; txtAge.value = '';
+        txtUid.value = ''; txtStudentId.value = ''; txtName.value = ''; txtAge.value = ''; txtNat.value = '';
         cbGender.value = ''; cbCampus.value = '';
         var today = new Date(); today.setHours(0, 0, 0, 0);
         dtpStart.set(today); dtpEnd.set(new Date(today));
@@ -242,6 +255,7 @@
           uid: uid, studentId: sid, name: name,
           age: isNaN(age) ? 0 : age,
           gender: cbGender.value || 'Male',
+          nationality: txtNat.value.trim().toUpperCase(),
           campus: cbCampus.value || 'Capital',
           startDate: OfficeKit.iso(dtpStart.get()),
           endDate: OfficeKit.iso(dtpEnd.get()),
@@ -271,7 +285,7 @@
         if (f) OfficeKit.busy(btnImport, importExcel(f));
       });
 
-      var btnImported = c.btn(PX + START_X + INPUT_W + 15, rowY(9) + 90, 150, 32, 'IMPORTED LIST', '#808080', true);
+      var btnImported = c.btn(PX + START_X + INPUT_W + 15, rowY(10) + 90, 150, 32, 'IMPORTED LIST', '#808080', true);
       btnImported.classList.add('g1-rflat');
       btnImported.addEventListener('click', function () { if (!btnImported.disabled) OfficeKit.busy(btnImported, showImported(ctx, {})); });
 

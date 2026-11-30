@@ -120,7 +120,7 @@
 
   var CAMPUSES = ['All', 'Capital', 'Encanto', 'Tarlac', 'Baydream1', 'Baydream2'];
   var NO_PHOTO = 'tabs/human.png';   // ResourceHelper.GetDefaultStudentPhotoPath()
-  var FIELDS = ['uid', 'studentId', 'name', 'photo', 'age', 'gender', 'campus', 'startDate', 'endDate'];
+  var FIELDS = ['uid', 'studentId', 'name', 'photo', 'age', 'gender', 'nationality', 'campus', 'startDate', 'endDate'];
 
   function photoSrc(row) { return row.photoUrl || NO_PHOTO; }
   function photoCell(row) {
@@ -142,9 +142,10 @@
     { key: 'id', header: 'id', width: 70, format: 'int', align: 'right' },
     { key: 'uid', header: 'uid', width: 150, editable: true },
     { key: 'studentId', header: 'studentid', width: 150, editable: true },
-    { key: 'name', header: 'name', width: 420, editable: true },
+    { key: 'name', header: 'name', width: 340, editable: true },
     { key: 'age', header: 'age', width: 70, format: 'int', align: 'right', editable: true },
     { key: 'gender', header: 'gender', width: 110, editable: true, options: ['Male', 'Female'] },
+    { key: 'nationality', header: 'nationality', width: 80, editable: true },
     { key: 'campus', header: 'campus', width: 140, editable: true, options: CAMPUSES.slice(1) },
     { key: 'startDate', header: 's_date', width: 140, editable: true },
     { key: 'endDate', header: 'e_date', width: 140, editable: true },
