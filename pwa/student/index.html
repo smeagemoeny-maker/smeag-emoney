@@ -104,6 +104,7 @@
       <button type="submit">See my balance</button>
     </form>
     <div class="alt" id="alt"><a href="#passport">No card with you? Use your passport number</a></div>
+    <div class="alt" id="campusAlt" hidden>Have a SMEAG Campus PIN? <a href="/campus/">Log in with your student ID</a></div>
     <div class="err" id="err" role="alert"></div>
     <div class="busy" id="busy" hidden>Loading…</div>
   </section>
@@ -276,6 +277,7 @@
     $('tap').querySelector('p').textContent = 'Enter the passport number you gave SMEAG to see your balance and purchases at the campus cafe, mart and Pusan Mart.';
     $('manual').hidden = true;
     $('ppForm').hidden = false;
+    $('campusAlt').hidden = false;
     if (NO_NFC_PHONE) $('alt').hidden = true;
     else $('alt').innerHTML = '<a href="#">Use my student card instead</a>';
     $('close').textContent = 'Close';
