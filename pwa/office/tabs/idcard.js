@@ -341,6 +341,41 @@
     return html;
   }
 
+  /* ---------- QR PDF: personal "balance & purchases" QR per student (not in the WinForms program) ----------
+     Each slip opens /student/#q=<signed token> (api purchases.mjs studentQrLinks); the same student always gets
+     the same QR, so reprinting is safe. 3 x 4 slips per A4, cut along the dashed lines. */
+  var QR_CSS =
+    '@page{size:A4 portrait;margin:18pt;}' +
+    'body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+    '.pg{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:190pt;page-break-after:always;break-after:page;}' +
+    '.pg:last-child{page-break-after:auto;break-after:auto;}' +
+    '.slip{box-sizing:border-box;border:.75pt dashed #999;padding:8pt 8pt 6pt;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;}' +
+    '.hd{font-size:7.5pt;font-weight:700;letter-spacing:.06em;background:#000;color:#fff;padding:1.5pt 6pt;border-radius:2pt;}' +
+    '.nm{font-size:10pt;font-weight:700;line-height:1.2;margin-top:3pt;max-height:2.4em;overflow:hidden;overflow-wrap:anywhere;flex:none;}' +
+    '.nm.long{font-size:8pt;}' +
+    '.sid{font-size:8pt;color:#333;margin-top:1pt;white-space:nowrap;}' +
+    '.qr{width:108pt;height:108pt;margin-top:2pt;flex:none;} .qr svg{width:100%;height:100%;display:block;}' +
+    '.cap{font-size:7pt;line-height:1.25;margin-top:3pt;color:#222;}';
+  function qrSvg(text) {
+    var q = window.qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); // 2-module white quiet zone
+  }
+  function qrSlipsHtml(list) {
+    var esc = OfficeKit.esc, html = '';
+    for (var p = 0; p < list.length; p += 12) {
+      html += '<div class="pg">' + list.slice(p, p + 12).map(function (s) {
+        return '<div class="slip"><div class="hd">SMEAG · MY BALANCE</div>' +
+          '<div class="nm' + (String(s.name || '').length > 24 ? ' long' : '') + '">' + esc(s.name) + '</div>' +
+          '<div class="sid">' + esc([s.studentId, s.campus].filter(Boolean).join(' · ')) + '</div>' +
+          '<div class="qr">' + qrSvg(s.url) + '</div>' +
+          '<div class="cap">Scan with your phone camera to see<br>your balance and purchases.<br><b>Keep this QR private.</b></div></div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
@@ -407,6 +442,8 @@
       var dl = k.btn('DOWNLOAD PDF', 235, 824, 150, 36, '#008000');
       dl.style.fontSize = '13.75px';
       var btnFolder = k.btn('PDF FOLDER', 395, 824, 130, 36, '#0078D7');
+      var btnQr = k.btn('QR PDF', 545, 824, 130, 36, '#6A1B9A');
+      btnQr.title = 'Print a personal QR code per student: scanning it shows the balance and purchase history.';
 
       txtAge.addEventListener('input', function () { var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
       [txtUid, txtName, txtAge].forEach(function (t) {
@@ -470,7 +507,25 @@
         }).catch(OfficeKit.fail(ctx, 'PDF generation error'));
       }
 
+      function printQr() {
+        if (!added.length) return ctx.messageBox('Please add at least one student to the print list.', 'SMEAG', 'OK', 'info');
+        if (typeof window.qrcode !== 'function') return ctx.messageBox('The QR code library did not load. Please reload the page.', 'SMEAG', 'OK', 'error');
+        var list = added.slice();
+        var site = new URL('../student/', location.href).href;
+        return OfficeKit.busy(btnQr, ctx.api.request('POST', '/api/office/people/qr-links', { ids: list.map(function (p) { return p.id; }) })).then(function (res) {
+          var token = {};
+          (res.links || []).forEach(function (l) { token[l.id] = l.token; });
+          var slips = list.filter(function (p) { return token[p.id]; }).map(function (p) {
+            return { name: p.name, studentId: p.studentId, campus: p.campus, url: site + '#q=' + token[p.id] };
+          });
+          var d = new Date();
+          var name = 'Student_QR_' + isoDate(d).replace(/-/g, '') + '_' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+          OfficeKit.printDoc(name, qrSlipsHtml(slips), { landscape: false, css: QR_CSS });
+        }).catch(OfficeKit.fail(ctx, 'QR PDF error'));
+      }
+
       btnSearch.addEventListener('click', search);
+      btnQr.addEventListener('click', printQr);
       btnAdd.addEventListener('click', add);
       dl.addEventListener('click', print);
       btnFolder.addEventListener('click', function () {

@@ -134,19 +134,27 @@
 
   PV.css();
 
+  // Personal QR code (Office › ID CARD › QR PDF): /student/#q=<id>.<signature>. On the student's own phone,
+  // so the page stays open (no 3 s privacy close) and no card reader is started.
+  var QR = (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || '';
+
   function lookup(uid) {
     uid = String(uid || '').trim();
-    if (!uid || loading) return;
+    if (!uid) return;
+    load('/api/student/purchases', { uid: uid }, 'This card is not registered. Please ask the office.');
+  }
+  function load(path, body, notFound) {
+    if (loading) return;
     loading = true;
     $('err').textContent = '';
     $('busy').hidden = false;
-    fetch(API + '/api/student/purchases', {
+    fetch(API + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ uid: uid })
+      body: JSON.stringify(body)
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (d) {
-        if (!res.ok) throw new Error(res.status === 404 ? 'This card is not registered. Please ask the office.' : (d.error || 'Could not load. (' + res.status + ')'));
+        if (!res.ok) throw new Error(res.status === 404 ? (d.error || notFound) : (d.error || 'Could not load. (' + res.status + ')'));
         return d;
       });
     }).then(function (d) {
@@ -202,6 +210,7 @@
   }
 
   function close() {
+    if (QR) { load('/api/student/qr', { token: QR }, 'This student is no longer registered.'); return; } // QR mode: "Refresh"
     data = null;
     clearTimeout(idleTimer);
     $('list').innerHTML = '';
@@ -219,7 +228,7 @@
   }
   function bump() {
     clearTimeout(idleTimer);
-    if (data) idleTimer = setTimeout(close, IDLE_MS);
+    if (data && !QR) idleTimer = setTimeout(close, IDLE_MS);
   }
 
   function pick(groupId, attr, apply) {
@@ -237,6 +246,19 @@
   $('manualForm').addEventListener('submit', function (e) { e.preventDefault(); lookup(window.PusanNfc.readerUidToHex($('uid').value)); });
   $('close').addEventListener('click', close);
   ['pointerdown', 'keydown', 'scroll', 'toggle'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
+
+  if (QR) {
+    document.title = 'SMEAG My Balance';
+    document.querySelector('header h1').textContent = 'My Balance & Purchases';
+    $('tap').querySelector('h2').textContent = 'Loading your account…';
+    $('tap').querySelector('p').textContent = 'Opened from your personal QR code.';
+    $('manual').hidden = true;
+    $('close').textContent = '↻ Refresh';
+    $('result').querySelector('.note').textContent = 'This page is linked to your personal QR code. Do not share the QR code or this link.';
+    load('/api/student/qr', { token: QR }, 'This student is no longer registered.');
+    window.addEventListener('hashchange', function () { location.reload(); });
+    return;
+  }
 
   // Card readers: phone NFC (Android), USB keyboard-mode reader, ACR122U desktop bridge. A new tap replaces the screen.
   var nfc = window.PusanNfc;

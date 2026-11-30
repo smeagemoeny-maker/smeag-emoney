@@ -77,6 +77,8 @@ const ACTIONS = [
   ["GET", /^\/api\/admin\/activity-log$/, "Admin: view activity log"],
   ["GET", /^\/api\/purchases$/, "View store purchases"],
   ["POST", /^\/api\/student\/purchases$/, "Student: view own purchases"],
+  ["POST", /^\/api\/student\/qr$/, "Student: view own purchases (QR)"],
+  ["POST", /^\/api\/office\/people\/qr-links$/, "Office: print student QR codes"],
   ["GET", /^\/api\/campus-admin\/requests$/, "Campus app: view requests"],
   ["POST", /^\/api\/campus-admin\/requests\/\d+$/, "Campus app: decide request"],
   ["POST", /^\/api\/campus-admin\/(notices|catalog|faq)$/, "Campus app: add item"],

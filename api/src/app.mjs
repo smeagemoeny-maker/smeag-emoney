@@ -35,7 +35,7 @@ import * as supabaseBackoffice from "./backofficeSupabase.mjs";
 import { httpError } from "./repository.mjs";
 import { PUSAN_MART, checkoutCategory, filterProductsForStore } from "./stores.mjs";
 import * as office from "./office.mjs";
-import { adminPurchases, purchaseCampuses, studentPurchases } from "./purchases.mjs";
+import { adminPurchases, purchaseCampuses, studentPurchases, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
 import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
 import * as smeRefund from "./smeadminRefund.mjs";
@@ -94,6 +94,11 @@ const routes = [
   ["POST", /^\/api\/student\/purchases$/, async ({ body }) => {
     supabaseOnly();
     return studentPurchases(body || {});
+  }],
+  // Same screen opened from the student's personal QR code (/student/#q=<token>); the signed token is the key.
+  ["POST", /^\/api\/student\/qr$/, async ({ body }) => {
+    supabaseOnly();
+    return studentPurchasesByQr(body || {});
   }],
   // My Purchases on a PC without a card reader: a staff phone (Mart / Office "PC reader") sends the taps.
   // No login on this screen: the pairing's secret key is what lets it read the taps (cardRelay.createKiosk).
@@ -316,6 +321,8 @@ const routes = [
   officeRoute("POST", /^\/api\/office\/people\/import-new$/, ({ body, session }) => office.importNewStudents(body, session.loginId)),
   officeRoute("GET", /^\/api\/office\/people\/imports$/, ({ url }) => office.listImports(query(url, "from", "to", "campus"))),
   officeRoute("GET", /^\/api\/office\/people\/for-default$/, ({ url }) => office.findPersonForDefault(url.searchParams.get("uid"))),
+  // ID CARD › QR PDF: personal "balance & purchases" QR link per student (purchases.mjs studentQrLinks).
+  officeRoute("POST", /^\/api\/office\/people\/qr-links$/, ({ body }) => studentQrLinks(body?.ids)),
   officeRoute("PATCH", /^\/api\/office\/people\/(\d+)$/, ({ match, body }) => office.updatePerson(match[1], body)),
   officeRoute("POST", /^\/api\/office\/people\/(\d+)\/default$/, ({ match }) => office.defaultCard(match[1])),
   officeRoute("POST", /^\/api\/office\/photos$/, ({ body }) => office.uploadPhoto(body)),

@@ -11,6 +11,7 @@
 //   - Terminal rows have no order: the lines of one sale share uid + transaction_date + category.
 // Store / campus come from bank.category ("Capital Cafe", "Tarlac Store", "ENCANTO MART", ...);
 // bank.campus is only used for unknown categories (and holds the legacy typo 'Talrac').
+import crypto from "node:crypto";
 import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
 import { q, rest } from "./supabaseRepository.mjs";
@@ -249,21 +250,27 @@ const publicReceipt = ({ at, table, uid, ...r }) => r;
 
 // ---------- student: own purchases by NFC card ----------
 
+const PERSON_COLS = "id,uid,studentid,name,campus,totalmoney,register_date,s_date,e_date";
+
 // The card is the proof of identity. Rows from before this person's registration are left out,
 // because bank keeps the uid of a card that was released (Default) and handed to a new student.
 export async function studentPurchases({ uid, from, to }) {
   const card = normalizeUid(uid);
   if (!/^[0-9a-z]{6,32}$/.test(card)) throw httpError(400, "Tap your card or enter its UID.");
-  const [person] = await rest(
-    `person?select=id,uid,studentid,name,campus,totalmoney,register_date,s_date,e_date&uid=eq.${enc(card)}&order=id.asc&limit=1`,
-  );
+  const [person] = await rest(`person?select=${PERSON_COLS}&uid=eq.${enc(card)}&order=id.asc&limit=1`);
   if (!person) throw httpError(404, "This card is not registered.");
+  return personPurchases(person, from, to);
+}
+
+async function personPurchases(person, from, to) {
   const start = person.register_date || (person.s_date ? `${person.s_date}T00:00:00+08:00` : null);
-  const uidFilter = `uid=eq.${enc(person.uid)}`;
-  const { receipts, truncated } = await load({
-    filters: [uidFilter, ...since("transaction_date", start), ...range("transaction_date", from, to)],
-    pusanFilters: [`nfcid=eq.${enc(person.uid)}`, ...since("register_days", start), ...range("register_days", from, to)],
-  });
+  // A student registered without a card yet (uid null) has no store purchases: only the balance.
+  const { receipts, truncated } = person.uid
+    ? await load({
+        filters: [`uid=eq.${enc(person.uid)}`, ...since("transaction_date", start), ...range("transaction_date", from, to)],
+        pusanFilters: [`nfcid=eq.${enc(person.uid)}`, ...since("register_days", start), ...range("register_days", from, to)],
+      })
+    : { receipts: [], truncated: false };
   return {
     person: {
       name: person.name,
@@ -277,6 +284,44 @@ export async function studentPurchases({ uid, from, to }) {
     summary: summarize(receipts),
     truncated,
   };
+}
+
+// ---------- student: own purchases by personal QR link ----------
+// Office › ID CARD › QR PDF prints one QR per student: <site>/student/#q=<person id>.<signature>.
+// The signature (HMAC of the person id) is what makes the link unguessable; it never expires, the same
+// student always gets the same link (reprinting is safe), and it follows the person row, not the card,
+// so a replaced card keeps the QR working. The link is in the URL fragment, so it never reaches server logs.
+// Key: STUDENT_QR_SECRET, else the Supabase service key (stable and only on the server). Changing that key
+// invalidates every printed QR.
+const QR_TOKEN = /^(\d{1,12})\.([A-Za-z0-9_-]{22})$/;
+
+function qrSignature(id) {
+  const key = process.env.STUDENT_QR_SECRET || process.env.SUPABASE_SERVICE_KEY;
+  if (!key) throw httpError(501, "Student QR links need STUDENT_QR_SECRET or SUPABASE_SERVICE_KEY.");
+  return crypto.createHmac("sha256", key).update(`student-qr:v1:${id}`).digest("base64url").slice(0, 22);
+}
+
+export function studentQrLinks(ids) {
+  if (!Array.isArray(ids) || !ids.length) throw httpError(400, "Choose at least one student.");
+  if (ids.length > 2000) throw httpError(400, "At most 2000 students at a time.");
+  return {
+    links: ids.map((v) => {
+      const id = Number(v);
+      if (!Number.isSafeInteger(id) || id <= 0) throw httpError(400, `Invalid student id: ${v}`);
+      return { id, token: `${id}.${qrSignature(id)}` };
+    }),
+  };
+}
+
+export async function studentPurchasesByQr({ token, from, to }) {
+  const m = QR_TOKEN.exec(String(token || "").trim());
+  const expected = m ? qrSignature(Number(m[1])) : "";
+  if (!m || !crypto.timingSafeEqual(Buffer.from(m[2]), Buffer.from(expected))) {
+    throw httpError(400, "This QR code is not valid. Please ask the office for a new one.");
+  }
+  const [person] = await rest(`person?select=${PERSON_COLS}&id=eq.${Number(m[1])}&limit=1`);
+  if (!person) throw httpError(404, "This student is no longer registered. Please ask the office.");
+  return personPurchases(person, from, to);
 }
 
 // ---------- admin: every store, filtered ----------
