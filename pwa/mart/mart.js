@@ -307,7 +307,7 @@
     } else if (p) {
       beep('ok');
       S.category = 'All'; S.subcategory = 'All'; S.q = p.barcode || code;
-      S.selected = p.id; S.stock = String(p.stock); S.minStock = String(p.minStock); S.price = String(p.payment); S.cost = p.cost == null ? '' : String(p.cost); S.barcode = p.barcode || ''; S.message = null;
+      S.selected = p.id; S.editName = p.sMenu || ''; S.stock = String(p.stock); S.minStock = String(p.minStock); S.price = String(p.payment); S.cost = p.cost == null ? '' : String(p.cost); S.barcode = p.barcode || ''; S.message = null;
       focusLater('m_stock');
     } else {
       beep('error');
@@ -1340,7 +1340,7 @@
         '<div class="mhead" data-act="' + act(function () {
           if (isSel) S.selected = null;
           else {
-            S.selected = p.id; S.stock = String(p.stock); S.minStock = String(p.minStock); S.price = String(p.payment); S.cost = p.cost == null ? '' : String(p.cost); S.barcode = p.barcode || ''; S.message = null;
+            S.selected = p.id; S.editName = p.sMenu || ''; S.stock = String(p.stock); S.minStock = String(p.minStock); S.price = String(p.payment); S.cost = p.cost == null ? '' : String(p.cost); S.barcode = p.barcode || ''; S.message = null;
             S.inQty = ''; S.inExp = ''; S.outQty = ''; S.outExp = ''; S.moveMsg = null; S.moving = false; S.pMoves = null;
             loadProductMoves(p);
           }
@@ -1348,6 +1348,7 @@
         '<div style="font-size:10.5px;color:var(--ink2)">₱' + money(p.payment) + (p.cost != null ? ' (cost ₱' + money(p.cost) + ')' : '') + ' · Stock ' + p.stock + ' · Threshold ' + p.minStock + (p.barcode ? ' · ' + esc(p.barcode) : '') + '</div></div>' + stockBadge(st) + '</div>';
       if (isSel) {
         h += '<div class="divider" style="background:' + bc + '"></div><div style="padding:10px">' +
+          labeledField('m_name', 'Product Name', S.editName, function (v) { S.editName = v; }, 'Product name') +
           half(
             labeledField('m_stock', 'Stock Quantity', S.stock, function (v) { S.stock = v; }, '', 'numeric'),
             labeledField('m_min', 'Minimum Stock Threshold', S.minStock, function (v) { S.minStock = v; }, '', 'numeric')
@@ -1419,6 +1420,9 @@
     var ns = parseIntStrict(S.stock), nm = parseIntStrict(S.minStock), np = parseNum(S.price);
     if (ns == null || nm == null) { S.message = 'Please enter a valid stock quantity.'; return; }
     var s = S, changes = { stock: ns, minStock: nm };
+    var nn = String(S.editName == null ? (p.sMenu || '') : S.editName).replace(/\s+/g, ' ').trim();
+    if (!nn) { S.message = 'Please enter a product name.'; return; }
+    if (nn !== (p.sMenu || '')) changes.sMenu = nn;
     if (np != null) changes.payment = np;
     var rawCost = String(S.cost || '').trim(), nc = rawCost ? parseNum(rawCost) : null;
     if (rawCost && (nc == null || nc < 0)) { S.message = 'Please enter a valid cost price.'; return; }
