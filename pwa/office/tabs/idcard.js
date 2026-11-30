@@ -213,7 +213,9 @@
       it(14, 'wht', 'font-size:7.5pt', '( ' + esc(campusName(p.campus)) + ' )') +
       gap(14) + it(75, '', '', photoBox(p.photoSrc)) + gap(8) +
       nameIt(p.name, 9.75, 12, 4, 150.75) + gap(4) +
-      it(11, 'b', 'font-size:9pt', esc(p.studentId)) + gap(4) +
+      it(11, 'b', 'font-size:9pt', esc(p.studentId)) +
+      // nationality between the Student ID and the disclaimer (sized so a 2-line name still fits 240.75pt)
+      (p.nationality ? gap(1) + it(10, 'b', 'font-size:8.25pt', esc(p.nationality)) + gap(1) : gap(4)) +
       it(36, 'b pre', 'font-size:7.5pt;padding:0 4pt', esc(DISCLAIMER)) +
       '<div class="sp"></div>' + logo(78.75, 18.75, 24.75) + '</div>';
   }
@@ -226,6 +228,8 @@
       gap(12.5) + it(75, '', '', photoBox(p.photoSrc)) + gap(6) +
       nameIt(p.name, 8.25, 12, 3, 120.75) + gap(4.5) +
       it(10.5, 'b', 'font-size:7.5pt', esc(p.studentId)) +
+      // nationality between the Student ID and the SMEAG logo
+      (p.nationality ? gap(2) + it(10.5, 'b', 'font-size:7.5pt', esc(p.nationality)) : '') +
       '<div class="sp"></div>' + logo(71.25, 15, 19.5) + '</div>' +
       '<div class="half">' +
       it(16.5, 'blk', 'font-size:6.75pt', 'SMEAG GLOBAL EDUCATION') + gap(7.5) +
@@ -280,6 +284,7 @@
           { key: 'id', header: 'ID', width: 60 },
           { key: 'studentId', header: 'STUDENT ID', width: 150 },
           { key: 'name', header: 'NAME', width: 300 },
+          { key: 'nationality', header: 'NAT', width: 70 },
           { key: 'age', header: 'AGE', width: 60, format: 'int' },
           { key: 'gender', header: 'GENDER', width: 80 },
           { key: 'campus', header: 'CAMPUS', width: 120 },
@@ -297,8 +302,9 @@
           { key: 'id', header: 'ID', width: 44 },
           { key: 'studentId', header: 'STUDENT ID', width: 395 },
           { key: 'name', header: 'NAME', width: 396 },
+          { key: 'nationality', header: 'NAT', width: 70 },
           { key: 'age', header: 'AGE', width: 53, format: 'int' },
-          { key: 'campus', header: 'CAMPUS', width: 714 }
+          { key: 'campus', header: 'CAMPUS', width: 644 }
         ],
         onDblClick: function (row) { removeAdded(row); }
       });
@@ -343,7 +349,7 @@
         rows.forEach(function (r) {
           if (r.id == null) return;
           if (added.some(function (a) { return a.id === r.id; })) return;
-          added.push({ id: r.id, studentId: r.studentId || '', name: r.name || '', age: r.age == null ? 0 : r.age, campus: r.campus || '', photoUrl: r.photoUrl || '' });
+          added.push({ id: r.id, studentId: r.studentId || '', name: r.name || '', nationality: r.nationality || '', age: r.age == null ? 0 : r.age, campus: r.campus || '', photoUrl: r.photoUrl || '' });
           n++;
           uncheck(r);
         });

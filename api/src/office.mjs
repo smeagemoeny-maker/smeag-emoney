@@ -167,7 +167,23 @@ export async function searchPeople(f) {
   if (f.endBefore) filters.push(`e_date=lte.${isoDay(f.endBefore, "endBefore")}`);
   if (f.regDate) filters.push(...tsRange("register_date", f.regDate, f.regDate));
   const { rows, truncated } = await paged("person", PERSON_COLS, filters, "id.asc");
-  return { people: rows.map(mapPerson), truncated };
+  const people = rows.map(mapPerson);
+  const nats = await nationalities(people.map((p) => p.id));
+  for (const p of people) p.nationality = nats.get(p.id) || "";
+  return { people, truncated };
+}
+
+// person has no nationality column: take it from the setup-sheet import history (person_import.nat, latest import wins).
+// People registered by hand (not via IMPORT FROM EXCEL) get "".
+async function nationalities(ids) {
+  const map = new Map();
+  for (let i = 0; i < ids.length; i += 200) {
+    const part = ids.slice(i, i + 200);
+    if (!part.length) break;
+    const rows = await rest(`person_import?select=person_id,nat&person_id=in.(${part.join(",")})&nat=not.is.null&order=imported_at.asc`);
+    for (const r of rows) if (String(r.nat).trim()) map.set(Number(r.person_id), String(r.nat).trim().toUpperCase());
+  }
+  return map;
 }
 
 // Default tab: exact uid, falling back to the released "G"+uid card.
