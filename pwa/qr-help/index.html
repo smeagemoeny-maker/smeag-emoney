@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#e85a24" />
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
+<title>SMEAG QR Balance Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, student-facing; English first, Korean line under each heading
+   IDEA the paper QR slip from the office turning into the student's own wallet screen
+   PICTURE slip -> camera -> signed-in phone, drawn large as one row of three stations
+   COLOUR white ground, ink, SMEAG orange #e85a24, sand bands, green for "can", grey for "needs PIN"
+   TYPE Noto Sans KR 900 display + Noto Sans KR text
+   LAYOUT title over the three-station strip on a laptop; stacked slip / phone on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161412);--ink:light-dark(#1d1b19,#f3efe9);--ink2:light-dark(#625b53,#b5ada3);--sand:light-dark(#f1efea,#221f1c);--line:light-dark(#dedad1,#3a3530);--or:#e85a24;--ors:light-dark(#fdeee6,#3a2216);--card:light-dark(#fff,#1d1a17);--ok:light-dark(#1b7a3a,#6fcf8a);--oks:light-dark(#e6f4ea,#16281b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-weight:900;font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:0}
+.ko{display:block;font-size:.6em;font-weight:500;color:var(--ink2);letter-spacing:0;margin-top:6px}
+h2 .ko{font-size:15px;margin-top:2px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end}
+.lede{font-size:18px;color:var(--ink2);max-width:56ch;margin:14px 0 0}
+.pill{background:var(--ors);border-left:4px solid var(--or);border-radius:4px;padding:10px 14px;font-weight:700;font-size:15px;max-width:300px}
+.pill span{display:block;font-weight:500;color:var(--ink2);font-size:13px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr) 56px minmax(0,1.15fr);align-items:center;margin-top:clamp(24px,3vw,40px)}
+.st{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.num{width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px}
+.st h3{margin:0;font-size:19px;font-weight:900;line-height:1.25}
+.st h3 .ko{font-size:14px;margin-top:2px}
+.st p{margin:0;color:var(--ink2);font-size:15px;max-width:30ch}
+.arrow{color:var(--or);display:grid;place-items:center}
+.slip{width:200px;background:#fff;color:#000;border:2px dashed #b9b2a7;border-radius:10px;padding:12px;transform:rotate(-3deg);box-shadow:6px 8px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.slip .h{font-size:11px;font-weight:900;letter-spacing:.04em;color:#e85a24}
+.slip svg{width:120px;height:120px;display:block;margin:8px auto}
+.slip .n{font-weight:900;font-size:13px}
+.slip .c{font-size:10px;color:#555;line-height:1.35;margin-top:4px}
+.cam{width:170px;height:250px;border-radius:28px;background:#111;padding:9px;position:relative}
+.cam .v{height:100%;border-radius:20px;background:linear-gradient(160deg,#3b3631,#1c1a18);position:relative;overflow:hidden;display:grid;place-items:center}
+.cam .frame{width:104px;height:104px;position:relative}
+.cam .frame i{position:absolute;width:24px;height:24px;border-color:#ffd54f;border-style:solid}
+.cam .frame i:nth-child(1){top:0;left:0;border-width:3px 0 0 3px}.cam .frame i:nth-child(2){top:0;right:0;border-width:3px 3px 0 0}
+.cam .frame i:nth-child(3){bottom:0;left:0;border-width:0 0 3px 3px}.cam .frame i:nth-child(4){bottom:0;right:0;border-width:0 3px 3px 0}
+.cam .frame svg{position:absolute;inset:14px;width:76px;height:76px;opacity:.85}
+.cam .link{position:absolute;left:10px;right:10px;top:16px;background:rgba(255,255,255,.94);color:#1d1b19;border-radius:12px;padding:6px 9px;font-size:10px;text-align:left;line-height:1.3}
+.cam .link b{display:block;font-size:10.5px}
+.phone{width:236px;height:430px;border-radius:34px;background:#111;padding:10px;box-shadow:8px 10px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.scr{height:100%;border-radius:25px;background:#f6f4f0;color:#1d1d1b;padding:22px 11px 11px;overflow:hidden;font-size:10.5px;display:flex;flex-direction:column;gap:7px;text-align:left}
+.scr .t{font-weight:900;font-size:15px}
+.scr .bx{background:#fff;border:1px solid #dedad1;border-radius:11px;padding:8px 9px}
+.scr .mu{color:#6b655c;font-size:9.5px}
+.scr .btns{display:flex;gap:5px;margin-top:6px}
+.scr .btns span{border-radius:7px;padding:3px 8px;font-size:9.5px;font-weight:700;background:#e85a24;color:#fff}
+.scr .btns span+span{background:#fff;color:#6b655c;border:1px solid #dedad1;font-weight:500}
+.scr .bal small{display:block;color:#6b655c;font-size:9.5px}
+.scr .bal b{display:block;font-size:24px;line-height:1.1;margin-top:1px}
+.scr .two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.scr .two b{display:block;font-size:12px}
+.scr .pos{color:#1b7a3a}
+.scr .chips{display:flex;gap:4px}
+.scr .chip{border:1px solid #dedad1;border-radius:99px;padding:1px 8px;background:#fff;font-size:9.5px}
+.scr .chip.on{background:#1d1d1b;color:#fff;border-color:#1d1d1b}
+.scr .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:5px 0;border-bottom:1px solid #ece9e2}
+.scr .row:last-child{border:0}
+.scr .row s{text-decoration:none;color:#6b655c;font-size:9px;grid-column:1}
+.scr .row em{font-style:normal;font-weight:700;text-align:right;grid-row:1/3;grid-column:2;align-self:center;white-space:nowrap}
+.sample{font-size:13px;color:var(--ink2);margin:0}
+.can{background:var(--sand)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box.yes{border:2px solid var(--ok)}
+.box h3{margin:0 0 12px;font-size:18px;font-weight:900;display:flex;align-items:center;gap:10px}
+.box h3 .ko{display:inline;font-size:14px;margin:0}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;font-size:15px;font-weight:900}
+.yes .dot{background:var(--ok)}.no .dot{background:#8a8279}
+.box ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.box li{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--line);padding-bottom:8px}
+.box li:last-child{border:0;padding-bottom:0}
+.box li span{color:var(--ink2);font-size:14px}
+.how{margin-top:14px;font-size:14px;color:var(--ink2);background:var(--ors);border-radius:10px;padding:10px 14px}
+.how b{color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.tip{border-top:3px solid var(--or);padding-top:12px}
+.tip b{display:block;font-size:16px}
+.tip .ko{display:block;font-size:14px;margin:0 0 6px}
+.tip p{margin:0;color:var(--ink2);font-size:15px}
+.trouble{background:var(--sand)}
+dl{margin:18px 0 0;display:grid;gap:0}
+dl div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;border-bottom:1px solid var(--line);padding:12px 0}
+dt{font-weight:700}
+dd{margin:0;color:var(--ink2)}
+footer{font-size:13px;color:var(--ink2)}
+footer a{color:var(--or)}
+@media (max-width:980px){.strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 16px}.strip .arrow{display:none}.st.ph{grid-column:1/-1}}
+@media (max-width:720px){.top{grid-template-columns:minmax(0,1fr)}.cols,.grid3{grid-template-columns:minmax(0,1fr)}dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media (max-width:520px){.strip{grid-template-columns:minmax(0,1fr)}.st.ph{grid-column:auto}.cam{display:none}}
+@media print{.band{padding-block:16px}.phone,.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="qr" viewBox="0 0 29 29"><path fill="currentColor" fill-rule="evenodd" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM22 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 22h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm3 1h2v3h-2zm4-1h2v2h-2zm2 3h2v2h-2zM9 4h2v3H9zm6 2h3v2h-3zM9 9h3v2H9zm5 0h2v3h-2zm4 0h3v2h-3zm5 0h2v2h-2zm3 0h3v3h-3zM0 9h2v3H0zm3 2h3v2H3zm6 3h2v3H9zm4 0h3v2h-3zm5 1h2v4h-2zm4-1h3v2h-3zm4 2h3v2h-3zM0 15h3v2H0zm4 1h3v3H4zm5 4h3v2H9zm5-1h3v3h-3zm6 2h2v2h-2zm3-2h3v2h-3zM9 24h2v5H9zm3 2h4v2h-4zm5-2h3v2h-3zm4 3h3v2h-3zm4-3h4v2h-4zm1 4h3v1h-3z"/></symbol>
+  <symbol id="arr" viewBox="0 0 48 24"><path d="M2 12h40m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Scan your QR, see your balance<span class="ko">QR을 찍으면 학번으로 자동 로그인 · 잔액과 사용내역 바로 확인</span></h1>
+      <p class="lede">Your personal QR slip from the SMEAG office signs you in to the SMEAG Campus app with your own student ID. No PIN, no typing, on iPhone and Android.</p>
+    </div>
+    <div class="pill">Works with the normal camera app<span>카메라 앱만 있으면 됩니다 · 앱 설치 필요 없음</span></div>
+  </div>
+
+  <div class="strip">
+    <div class="st">
+      <span class="num">1</span>
+      <div class="slip" aria-hidden="true">
+        <div class="h">SMEAG · MY BALANCE</div>
+        <svg><use href="#qr"/></svg>
+        <div class="n">KIM MINJI</div>
+        <div class="c">S20 · Capital<br>Keep this QR private.</div>
+      </div>
+      <h3>Get your QR slip<span class="ko">오피스에서 개인 QR 받기</span></h3>
+      <p>The office prints one slip per student. It never expires, and a reprint is the same QR.</p>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg width="48" height="24"><use href="#arr"/></svg></div>
+    <div class="st">
+      <span class="num">2</span>
+      <div class="cam" aria-hidden="true"><div class="v">
+        <div class="link"><b>smeag-estore.vercel.app</b>Open in Safari / Chrome</div>
+        <div class="frame"><i></i><i></i><i></i><i></i><svg style="color:#fff"><use href="#qr"/></svg></div>
+      </div></div>
+      <h3>Point the camera, tap the link<span class="ko">카메라로 비추고 뜨는 링크 누르기</span></h3>
+      <p>Open the camera app, hold it over the QR, then tap the link that appears.</p>
+    </div>
+    <div class="arrow" aria-hidden="true"><svg width="48" height="24"><use href="#arr"/></svg></div>
+    <div class="st ph">
+      <span class="num">3</span>
+      <div class="phone" aria-hidden="true"><div class="scr">
+        <div class="t">KIM MINJI</div>
+        <div class="bx"><div class="mu">S20 · Capital</div><b>Signed in with your personal QR code</b>
+          <div class="btns"><span>Sign in with PIN</span><span>Close</span></div></div>
+        <div class="bx bal"><small>E-money balance</small><b>₱2,350.00</b><div class="mu">Available ₱2,350.00</div></div>
+        <div class="two"><div class="bx"><span class="mu">Last 30 days · Top-ups</span><b class="pos">+₱3,000.00</b></div><div class="bx"><span class="mu">Last 30 days · Spent</span><b>−₱1,240.00</b></div></div>
+        <div class="chips"><span class="chip on">All</span><span class="chip">Top-ups</span><span class="chip">Spending</span></div>
+        <div class="bx">
+          <div class="row"><span>Iced latte</span><em>−₱120</em><s>Dec 2, 08:14 · Capital Cafe</s></div>
+          <div class="row"><span>Ramyeon ×3</span><em>−₱210</em><s>Dec 1, 21:40 · Pusan Mart</s></div>
+          <div class="row"><span>Top-up</span><em class="pos">+₱1,000</em><s>Dec 1, 10:02 · Office</s></div>
+          <div class="row"><span>Shampoo, snacks</span><em>−₱285</em><s>Nov 30, 19:25 · Capital Mart</s></div>
+        </div>
+      </div></div>
+      <h3>You are signed in<span class="ko">내 학번으로 로그인 완료</span></h3>
+      <p>Your name, student ID, balance and every top-up and payment, newest first.</p>
+    </div>
+  </div>
+  <p class="sample" style="margin-top:18px">The screens above are examples, not a real student.</p>
+</div></section>
+
+<section class="band can"><div class="wrap">
+  <h2>What the QR opens<span class="ko">QR 로그인으로 할 수 있는 것 / PIN이 필요한 것</span></h2>
+  <div class="cols">
+    <div class="box yes">
+      <h3><span class="dot">✓</span>With the QR <span class="ko">QR로 바로</span></h3>
+      <ul>
+        <li><b>E-money balance and available amount</b><span>잔액 · 사용 가능 금액</span></li>
+        <li><b>Last 30 days: top-ups and spending</b><span>최근 30일 충전 · 사용 합계</span></li>
+        <li><b>Full history: cafe, mart, Pusan Mart, office</b><span>전체 사용내역 · 전체 / 충전 / 사용 필터 · 더 보기</span></li>
+        <li><b>Stays signed in for 7 days</b><span>7일 유지 · QR을 다시 찍으면 연장</span></li>
+      </ul>
+    </div>
+    <div class="box no">
+      <h3><span class="dot">🔒</span>Needs your PIN <span class="ko">학번 + PIN 로그인 필요</span></h3>
+      <ul>
+        <li><b>Requests</b><span>신청 (청소, 픽업, 외박, 환불 등)</span></li>
+        <li><b>Freeze a lost card</b><span>분실 카드 정지</span></li>
+        <li><b>Scores, notices, SMEAG Bot</b><span>점수 · 공지 · 봇</span></li>
+        <li><b>Change PIN</b><span>PIN 변경</span></li>
+      </ul>
+      <p class="how">Tap <b>Sign in with PIN</b> at the top of the QR screen. Your student ID is filled in for you. First time? Android: tap your card to set a PIN. iPhone: ask the office for a 6-digit code.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Good habits<span class="ko">안전하게 쓰기</span></h2>
+  <div class="grid3">
+    <div class="tip"><b>Keep the slip private</b><span class="ko">QR 쪽지는 나만 보관</span><p>Anyone who scans it can see your balance and history. Do not post a photo of it.</p></div>
+    <div class="tip"><b>Tap Close on a shared phone</b><span class="ko">남의 폰에서는 꼭 '닫기'</span><p>Close signs you out of that phone. On your own phone you can stay signed in.</p></div>
+    <div class="tip"><b>Add it to your home screen</b><span class="ko">홈 화면에 추가</span><p>Share › Add to Home Screen (iPhone) or ⋮ › Add to Home screen (Android) for one-tap access.</p></div>
+  </div>
+</div></section>
+
+<section class="band trouble"><div class="wrap">
+  <h2>If something goes wrong<span class="ko">문제가 생기면</span></h2>
+  <dl>
+    <div><dt>"This QR code is not valid"</dt><dd>The slip is damaged or edited. Ask the office for a new one. 오피스에서 새 QR을 받으세요.</dd></div>
+    <div><dt>"This student is no longer registered"</dt><dd>Your record was removed. Ask the office. 오피스에 문의하세요.</dd></div>
+    <div><dt>Lost the slip</dt><dd>The office can print it again. Freeze your card with your PIN if the card is lost too. 카드도 잃어버렸다면 PIN으로 로그인해 카드를 정지하세요.</dd></div>
+    <div><dt>Camera shows no link</dt><dd>Hold the phone 15–20 cm away in good light, or use Google Lens on Android. 15~20cm 거리, 밝은 곳에서 찍으세요.</dd></div>
+    <div><dt>Balance looks old</dt><dd>Close the app and open it again. The screen refreshes when you come back. 앱을 다시 열면 새로고침됩니다.</dd></div>
+  </dl>
+</div></section>
+
+<footer class="band"><div class="wrap">SMEAG Campus · <a href="../campus/">smeag-estore.vercel.app/campus</a> · Other ways to check: <a href="../balance">passport number</a></div></footer>
+</body>
+</html>
