@@ -35,6 +35,7 @@ import * as supabaseBackoffice from "./backofficeSupabase.mjs";
 import { httpError } from "./repository.mjs";
 import { PUSAN_MART, checkoutCategory, filterProductsForStore } from "./stores.mjs";
 import * as office from "./office.mjs";
+import { emoneyBalance } from "./emoneyBalance.mjs";
 import * as studentPassport from "./studentPassport.mjs";
 import * as nationalitySync from "./nationalitySync.mjs";
 import { adminPurchases, purchaseCampuses, studentPurchasesById, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
@@ -357,6 +358,8 @@ const routes = [
   officeRoute("GET", /^\/api\/office\/transdata$/, ({ url }) => office.transDataList(query(url, "from", "to"))),
   officeRoute("POST", /^\/api\/office\/transdata$/, ({ body }) => office.transDataMove(body.ids)),
   officeRoute("GET", /^\/api\/office\/report$/, ({ url }) => office.report(query(url, "campus", "from", "to"))),
+  // E-MONEY BALANCE: every campus, origin (charging office) -> point of use, ledger vs person balance
+  officeRoute("GET", /^\/api\/office\/emoney-balance$/, ({ url }) => emoneyBalance(query(url, "from", "to"))),
   officeRoute("GET", /^\/api\/office\/report\/detail$/, ({ url }) => office.reportDetail(query(url, "campus", "from", "to", "category"))),
   // REPORT numbers are read-only: editing/saving corrections is disabled.
   officeRoute("PUT", /^\/api\/office\/report$/, () => { throw httpError(403, "The report cannot be edited."); }),

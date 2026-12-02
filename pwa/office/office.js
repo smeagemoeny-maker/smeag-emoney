@@ -10,7 +10,7 @@
   var TAB_NAMES = [
     'REGISTRATION', 'INFORMATION', 'MODIFY INFO', 'MENU LIST', 'OFFICE MENU',
     'LIST MENU', 'Graduate', 'Default', 'REPORT', 'RECHARGE/CASHOUT',
-    'IDCARD', 'PAYMENT INQUIRY', 'PURCHASES', 'TransData', 'SME REFUND', 'OUTING', 'LOG'
+    'IDCARD', 'PAYMENT INQUIRY', 'PURCHASES', 'TransData', 'SME REFUND', 'OUTING', 'LOG', 'E-MONEY BALANCE'
   ];
   // Two tab rows: the everyday tabs on row 1 (in this order), every other tab on row 2 in TAB_NAMES order.
   var ROW1_TABS = ['OFFICE MENU', 'REPORT', 'PAYMENT INQUIRY', 'LIST MENU'];
@@ -270,7 +270,7 @@
 
   // Staff login (Win10 message-box style). Resolves the login response once a staff member with office access signs in.
   function loginDialog(api) {
-    var html = '<div class="dlg-title">SMEAG OFFICE LOGIN<button class="dlg-x" tabindex="-1">' + X_SVG + '</button></div>' +
+    var html = '<div class="dlg-title"><svg class="dlg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>SMEAG OFFICE LOGIN<button class="dlg-x" tabindex="-1">' + X_SVG + '</button></div>' +
       '<div class="ldlg-body">' +
       '<label style="left:16px;top:20px">ID:</label>' +
       '<input type="text" data-id maxlength="50" spellcheck="false" autocomplete="username" data-autofocus style="left:100px;top:16px">' +

@@ -101,6 +101,9 @@ body {
 .ub-who span { color: #b8b8b8; font-size: 12.5px; }
 .ub-btn { font: 600 13px/1 inherit; font-family: inherit; color: #fff; background: #C62828; border: 0; padding: 10px 16px; cursor: pointer; }
 .ub-btn:hover { filter: brightness(1.13); }
+.ub-btn { display: inline-flex; align-items: center; gap: 7px; }
+.ub-ico, .dlg-ico { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dlg-ico { width: 14px; height: 14px; vertical-align: -3px; margin-right: 6px; color: #1565C0; }
 
 /* ---------- ② tab strip ---------- */
 .tabstrip {
