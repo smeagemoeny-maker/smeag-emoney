@@ -342,7 +342,8 @@
   }
 
   /* ---------- QR PDF: personal "balance & purchases" QR per student (not in the WinForms program) ----------
-     Each slip opens /student/#q=<signed token> (api purchases.mjs studentQrLinks); the same student always gets
+     Each slip opens /campus/#q=<signed token> (api purchases.mjs studentQrLinks): the Campus app signs the
+     student in view-only (balance + history; campus.mjs qrLogin); the same student always gets
      the same QR, so reprinting is safe. 3 x 4 slips per A4, cut along the dashed lines. */
   var QR_CSS =
     '@page{size:A4 portrait;margin:18pt;}' +
@@ -516,7 +517,7 @@
         if (!added.length) return ctx.messageBox('Please add at least one student to the print list.', 'SMEAG', 'OK', 'info');
         if (typeof window.qrcode !== 'function') return ctx.messageBox('The QR code library did not load. Please reload the page.', 'SMEAG', 'OK', 'error');
         var list = added.slice();
-        var site = new URL('../student/', location.href).href;
+        var site = new URL('../campus/', location.href).href;
         return OfficeKit.busy(btnQr, ctx.api.request('POST', '/api/office/people/qr-links', { ids: list.map(function (p) { return p.id; }) })).then(function (res) {
           var token = {};
           (res.links || []).forEach(function (l) { token[l.id] = l.token; });

@@ -287,7 +287,8 @@ export async function personPurchases(person, from, to) {
 }
 
 // ---------- student: own purchases by personal QR link ----------
-// Office › ID CARD › QR PDF prints one QR per student: <site>/student/#q=<person id>.<signature>.
+// Office › ID CARD › QR PDF prints one QR per student: <site>/campus/#q=<person id>.<signature> (older slips:
+// /student/#q=…, which now forwards to /campus/). The Campus app signs the student in view-only with it.
 // The signature (HMAC of the person id) is what makes the link unguessable; it never expires, the same
 // student always gets the same link (reprinting is safe), and it follows the person row, not the card,
 // so a replaced card keeps the QR working. The link is in the URL fragment, so it never reaches server logs.
@@ -313,13 +314,20 @@ export function studentQrLinks(ids) {
   };
 }
 
-export async function studentPurchasesByQr({ token, from, to }) {
+// Person id from a personal QR token, or 400 when the token is forged / edited. No DB call.
+// Also used by the Campus app QR sign-in (campus.mjs qrLogin).
+export function personIdFromQrToken(token) {
   const m = QR_TOKEN.exec(String(token || "").trim());
   const expected = m ? qrSignature(Number(m[1])) : "";
   if (!m || !crypto.timingSafeEqual(Buffer.from(m[2]), Buffer.from(expected))) {
     throw httpError(400, "This QR code is not valid. Please ask the office for a new one.");
   }
-  const [person] = await rest(`person?select=${PERSON_COLS}&id=eq.${Number(m[1])}&limit=1`);
+  return Number(m[1]);
+}
+
+export async function studentPurchasesByQr({ token, from, to }) {
+  const id = personIdFromQrToken(token);
+  const [person] = await rest(`person?select=${PERSON_COLS}&id=eq.${id}&limit=1`);
   if (!person) throw httpError(404, "This student is no longer registered. Please ask the office.");
   return personPurchases(person, from, to);
 }

@@ -151,6 +151,8 @@
   // Personal QR code (Office › ID CARD › QR PDF): /student/#q=<id>.<signature>. On the student's own phone,
   // so the page stays open (no 3 s privacy close) and no card reader is started.
   var QR = (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || '';
+  // QR slips now sign the student in to the Campus app (view-only: balance + history); older slips land here.
+  if (QR) { location.replace('../campus/#q=' + QR); return; }
   // Passport number (/balance -> /student/#passport): typed on the student's own phone, the page stays open.
   // A phone that cannot read NFC in the browser (every iPhone: Safari has no Web NFC) can never tap a card here,
   // so it gets the passport screen straight away and no link back to the card screen.

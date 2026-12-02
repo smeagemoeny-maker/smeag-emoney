@@ -63,6 +63,8 @@
       forgotId: 'Forgot your student ID?', findIdTitle: 'Find my student ID', fullName: 'Full name',
       fullNameHint: 'As on your passport, e.g. KIM MINJI', startDate: 'First day of your course', startDateHint: 'The Monday your classes started at SMEAG.',
       findBtn: 'Find my student ID', foundId: 'Your student ID', useThisId: 'Use this ID', backToSignIn: 'Back to sign in',
+      qrMode: 'Signed in with your personal QR code', qrHint: 'This shows your balance and history only. Sign in with your student ID and PIN to send requests, see scores or freeze your card.',
+      qrSignin: 'Sign in with PIN', qrClose: 'Close', qrLoading: 'Opening your account…',
       inAppNfc: 'This page is open inside an app (Messenger, KakaoTalk…). Card reading only works in Chrome.', openChrome: 'Open in Chrome', nfcDenied: 'NFC permission was blocked. Open this page in Chrome, allow NFC, and make sure NFC is on in your phone settings. Or use the office code.', nfcOff: 'Turn on NFC in your phone settings, then try again.'
     },
     ko: {
@@ -77,6 +79,8 @@
       daysLeft: function (n) { return n >= 0 ? n + '일 남음' : '과정 종료'; }, courseEnds: '과정 종료일',
       quick: '바로 신청', latestNotices: '공지사항', seeAll: '전체 보기', myOpen: '오피스 처리 대기', none: '아직 없습니다.',
       last30: '최근 30일', topUps: '충전', spent: '사용', all: '전체', in: '충전', out: '사용', loadMore: '더 보기',
+      qrMode: '개인 QR 코드로 로그인됨', qrHint: '잔액과 사용내역만 볼 수 있어요. 신청·점수·카드 정지는 학번과 PIN으로 로그인하세요.',
+      qrSignin: 'PIN으로 로그인', qrClose: '닫기', qrLoading: '계정을 여는 중…',
       freeze: '카드 정지', unfreeze: '정지 해제', freezeAsk: '카드를 정지할까요? 해제할 때까지 누구도 결제할 수 없습니다.', freezeYes: '네, 정지합니다',
       cancel: '취소', frozenToast: '카드를 정지했습니다', unfrozenToast: '정지를 해제했습니다', topUpWhere: '충전은 SMEAG 오피스에서 현금으로 합니다.',
       newRequest: '새 신청', myRequests: '내 신청 내역', send: '신청하기', sending: '보내는 중…', sent: '신청했습니다',
@@ -328,7 +332,7 @@
     return fetch(API + path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body) })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (d) {
-          if (res.status === 401 && path !== '/api/campus/login' && path !== '/api/campus/activate') { signOut(true); }
+          if (res.status === 401 && path !== '/api/campus/login' && path !== '/api/campus/activate' && path !== '/api/campus/qr-login') { signOut(true); }
           if (!res.ok) { var e = new Error(d.error || ('Error ' + res.status)); e.status = res.status; throw e; }
           return d;
         });
@@ -354,7 +358,13 @@
   // ---------- routing ----------
   var VIEWS = ['home', 'wallet', 'requests', 'scores', 'bot', 'notices', 'settings'];
   function view() { var h = location.hash.replace('#', ''); return VIEWS.indexOf(h) >= 0 ? h : 'home'; }
-  window.addEventListener('hashchange', function () { if (S.token) render(); });
+  window.addEventListener('hashchange', function () {
+    if (qrToken()) return boot(); // another personal QR link opened in this tab
+    if (S.token) render();
+  });
+  // Personal QR session (Office › ID CARD › QR PDF -> /campus/#q=<id>.<sig>): balance + history only.
+  function viewOnly() { return !!(S.me && S.me.viewOnly); }
+  function qrToken() { return (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || ''; }
 
   // ---------- sign in ----------
   var nfcReader = null, nfcUid = '';
@@ -489,10 +499,13 @@
     }).catch(function (e) { btn.disabled = false; setErr(e.message); });
   }
 
-  function signOut(expired) {
+  function resetSession() {
     S.token = null; lsSet(TOKEN_KEY, null);
     S.me = S.notices = S.requests = S.scores = null; S.catalog = {}; S.chat = [];
     S.wallet = { kind: 'all', rows: [], next: null, summary: null, loaded: false };
+  }
+  function signOut(expired) {
+    resetSession();
     S.signinMode = 'login';
     renderSignin(expired === true ? t('signInAgain') : '');
   }
@@ -517,14 +530,14 @@
         (opts.back ? '<a class="iconbtn" href="#home" aria-label="Back">' + icon('back') + '</a>' : '') +
         '<h1>' + esc(title) + '</h1>' + langToggle() +
         (v === 'home' ? '<a class="iconbtn" href="#settings" aria-label="' + esc(t('settings')) + '">' + icon('gear') + '</a>' : '') +
-      '</header><main id="main" class="stack">' + body + '</main></div>' + nav(v) + (opts.after || '');
+      '</header><main id="main" class="stack">' + body + '</main></div>' + (viewOnly() ? '' : nav(v)) + (opts.after || '');
   }
 
   // ---------- views ----------
   function render() {
     if (!S.token) return renderSignin();
     if (!S.me || !S.config) return;
-    var v = view();
+    var v = viewOnly() ? 'wallet' : view();
     ({ home: viewHome, wallet: viewWallet, requests: viewRequests, scores: viewScores, bot: viewBot, notices: viewNotices, settings: viewSettings })[v]();
     if (v !== 'bot') window.scrollTo(0, 0);
   }
@@ -571,7 +584,12 @@
   function viewWallet() {
     var w = S.wallet, me = S.me.wallet;
     var sum = w.summary;
-    frame('wallet', t('wallet'),
+    var p = S.me.person;
+    frame('wallet', viewOnly() ? p.name || t('wallet') : t('wallet'),
+      (viewOnly() ? '<section class="card"><div class="small muted">' + esc([p.studentId, p.campus].filter(Boolean).join(' · ')) + '</div>' +
+        '<div class="row" style="margin-top:6px"><div class="grow"><b>' + esc(t('qrMode')) + '</b><div class="small muted">' + esc(t('qrHint')) + '</div></div></div>' +
+        '<div class="row" style="margin-top:10px;gap:8px"><button type="button" class="btn small" id="qrSignin">' + esc(t('qrSignin')) + '</button>' +
+        '<button type="button" class="btn ghost small" id="signOutBtn">' + esc(t('qrClose')) + '</button></div></section>' : '') +
       balanceCard() +
       (sum ? '<div class="stats"><div class="stat"><span>' + esc(t('last30')) + ' · ' + esc(t('topUps')) + '</span><b class="pos">+' + esc(peso(sum.topUps)) + '</b></div>' +
         '<div class="stat"><span>' + esc(t('last30')) + ' · ' + esc(t('spent')) + '</span><b>−' + esc(peso(sum.spent)) + '</b></div></div>' : '') +
@@ -579,7 +597,7 @@
       '<section class="card"><div class="list" id="txlist">' + (w.loaded ? txRows(w.rows) : '<div class="empty">…</div>') + '</div>' +
         (w.next ? '<div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="btn ghost small" id="more">' + esc(t('loadMore')) + '</button></div>' : '') + '</section>' +
       '<p class="small muted" style="margin:0 2px">' + esc(t('topUpWhere')) + '</p>' +
-      '<section class="card" id="freezeBox">' + freezeBox(me.cardFrozen, false) + '</section>');
+      (viewOnly() ? '' : '<section class="card" id="freezeBox">' + freezeBox(me.cardFrozen, false) + '</section>'));
     if (!w.loaded) loadWallet(false);
   }
   function txRows(rows) {
@@ -821,10 +839,28 @@
   function loadNotices() { return api('GET', '/api/campus/notices').then(function (d) { S.notices = d.notices; }); }
 
   function boot() {
+    var qr = qrToken();
+    if (qr) {
+      // Take the token out of the address bar / history right away.
+      try { history.replaceState(null, '', location.pathname + location.search + '#wallet'); } catch (e) { location.hash = '#wallet'; }
+      app.innerHTML = '<div class="boot">' + esc(t('qrLoading')) + '</div>';
+      api('POST', '/api/campus/qr-login', { token: qr }).then(function (d) {
+        resetSession();
+        S.token = d.token; lsSet(TOKEN_KEY, d.token);
+        if (d.lang && !lsGet(LANG_KEY)) S.lang = pickLang(d.lang);
+        boot();
+      }).catch(function (e) {
+        app.innerHTML = '<div class="signin"><div class="card stack"><b>' + esc(e.message) + '</b><button class="btn" id="toSignin">' + esc(t('signIn')) + '</button></div></div>';
+      });
+      return;
+    }
     if (!S.token) return renderSignin();
     app.innerHTML = '<div class="boot">' + esc(t('appName')) + '…</div>';
     var cfg = S.config ? Promise.resolve() : api('GET', '/api/campus/config').then(function (c) { S.config = c; });
-    Promise.all([cfg, loadMe(), loadRequests(), loadNotices()]).then(function () {
+    loadMe().then(function () {
+      // View-only (QR) sessions may only read the balance and wallet; other calls would be refused.
+      return Promise.all([cfg, viewOnly() ? null : loadRequests(), viewOnly() ? null : loadNotices()]);
+    }).then(function () {
       if (S.me.lang && !lsGet(LANG_KEY)) { S.lang = S.me.lang; }
       render();
     }).catch(function (e) {
@@ -837,7 +873,7 @@
   document.addEventListener('change', function (e) {
     if (!e.target.matches('[data-langsel]')) return;
     S.lang = pickLang(e.target.value); lsSet(LANG_KEY, S.lang); document.documentElement.lang = HTML_LANG[S.lang] || S.lang;
-    if (S.token) { api('POST', '/api/campus/lang', { lang: S.lang }).catch(function () { /* ignore */ }); if (sheet) drawSheet(); render(); }
+    if (S.token) { if (!viewOnly()) api('POST', '/api/campus/lang', { lang: S.lang }).catch(function () { /* ignore */ }); if (sheet) drawSheet(); render(); }
     else renderSignin();
   });
   document.addEventListener('click', function (e) {
@@ -875,6 +911,8 @@
     if (el.id === 'unfreezeBtn') return setFrozen(false);
     if (el.hasAttribute('data-ask')) return ask(el.getAttribute('data-ask'));
     if (el.id === 'signOutBtn') return signOut();
+    if (el.id === 'toSignin') return signOut();
+    if (el.id === 'qrSignin') { var sid = S.me && S.me.person.studentId; if (sid) lsSet('smeagCampusSid', sid); location.hash = '#home'; return signOut(); }
   });
   document.addEventListener('click', function (e) { if (e.target.id === 'sheetwrap') closeForm(); });
   document.addEventListener('input', function (e) { if (sheet && e.target.closest('#reqForm')) refreshFee(); });
@@ -898,6 +936,7 @@
   // Refresh balance and requests when the student comes back to the app.
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.token && S.me && !sheet) {
+      if (viewOnly()) { S.wallet.loaded = false; loadMe().then(render).catch(function () { /* ignore */ }); return; }
       Promise.all([loadMe(), loadRequests()]).then(function () { if (view() !== 'bot') render(); }).catch(function () { /* ignore */ });
     }
   });

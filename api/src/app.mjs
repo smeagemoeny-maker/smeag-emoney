@@ -401,10 +401,16 @@ const routes = [
     const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
     return campus.findStudentId(body || {}, ip);
   }],
-  studentRoute("GET", /^\/api\/campus\/me$/, ({ student }) => campus.me(student)),
+  // Personal QR code -> view-only session. A full PIN session for the same student (Authorization header) is kept.
+  ["POST", /^\/api\/campus\/qr-login$/, async ({ req, body }) => {
+    supabaseOnly();
+    const current = await campus.verifyStudent(req).then((s) => ({ ...s, token: String(req.headers.authorization).slice(7) }), () => null);
+    return campus.qrLogin(body || {}, current);
+  }],
+  studentViewRoute("GET", /^\/api\/campus\/me$/, ({ student }) => campus.me(student)),
   studentRoute("POST", /^\/api\/campus\/pin$/, ({ student, body }) => campus.changePin(student, body)),
   studentRoute("POST", /^\/api\/campus\/lang$/, ({ student, body }) => campus.setLang(student, body)),
-  studentRoute("GET", /^\/api\/campus\/wallet$/, ({ student, url }) => campus.wallet(student, query(url, "kind", "before"))),
+  studentViewRoute("GET", /^\/api\/campus\/wallet$/, ({ student, url }) => campus.wallet(student, query(url, "kind", "before"))),
   studentRoute("POST", /^\/api\/campus\/card$/, ({ student, body }) => campus.setFrozen(student, body)),
   studentRoute("GET", /^\/api\/campus\/notices$/, ({ student }) => campus.notices(student)),
   studentRoute("GET", /^\/api\/campus\/catalog$/, ({ student, url }) => campus.catalog(student, query(url, "kind"))),
@@ -439,6 +445,15 @@ function studentRoute(method, pattern, handler) {
   return [method, pattern, async (ctx) => {
     supabaseOnly();
     const student = await campus.verifyStudent(ctx.req);
+    return handler({ ...ctx, student });
+  }];
+}
+
+// Balance / wallet only: student token or the view-only token from the personal QR code.
+function studentViewRoute(method, pattern, handler) {
+  return [method, pattern, async (ctx) => {
+    supabaseOnly();
+    const student = await campus.verifyStudentView(ctx.req);
     return handler({ ...ctx, student });
   }];
 }

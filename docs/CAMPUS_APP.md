@@ -48,6 +48,13 @@ Car rental is charged per day, a course per week when its fee unit says so; ever
 4. When the office issues a new card (new `person` row, old uid gets the `G` prefix) the account moves to the
    new record at the next sign-in.
 
+5. **Personal QR code** (Office › ID CARD › QR PDF → `/campus/#q=<id>.<signature>`): scanning it signs the
+   student in **view-only**: balance and wallet history, nothing else (`POST /api/campus/qr-login`, 7-day
+   `student-view` token, only `/api/campus/me` and `/api/campus/wallet` accept it). Requests, scores, notices,
+   card freeze, PIN and the bot still need the student ID + PIN. No PIN or app account is needed for the QR.
+   A browser that already has a PIN session for the same student keeps it. Older slips (`/student/#q=…`)
+   forward to `/campus/`. A re-issued card (old row released, `G` prefix) opens the student's current record.
+
 Student requests are **not** written to the staff activity log (their bodies contain PINs).
 
 ## SMEAG Bot

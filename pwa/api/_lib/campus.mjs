@@ -15,10 +15,12 @@ import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
 import { q, rest } from "./supabaseRepository.mjs";
 import { APP_LANGS, withExtraLanguages } from "./campusI18n.mjs";
+import { personIdFromQrToken } from "./purchases.mjs";
 
 const enc = encodeURIComponent;
 const PH_MS = 8 * 3600e3;
 const TOKEN_TTL_MS = 30 * 24 * 3600e3;
+const VIEW_TOKEN_TTL_MS = 7 * 24 * 3600e3; // personal QR session (view-only); scanning the QR again renews it
 const MAX_FAILED = 5;
 const LOCK_MS = 15 * 60e3;
 const ACTIVATION_TTL_MS = 3 * 24 * 3600e3;
@@ -57,7 +59,13 @@ function issueStudentToken(personId, tokenVersion) {
   return `${data}.${signStudent(data)}`;
 }
 
-function readStudentToken(req) {
+// View-only session from the student's personal QR code: balance + wallet history, nothing else.
+function issueViewToken(personId) {
+  const data = Buffer.from(JSON.stringify({ t: "student-view", pid: personId, exp: Date.now() + VIEW_TOKEN_TTL_MS })).toString("base64url");
+  return `${data}.${signStudent(data)}`;
+}
+
+function readStudentToken(req, kinds = ["student"]) {
   const header = String(req.headers.authorization || "");
   const [data, sig] = (header.startsWith("Bearer ") ? header.slice(7) : "").split(".");
   if (!data || !sig) throw httpError(401, "Please sign in.");
@@ -66,7 +74,7 @@ function readStudentToken(req) {
     throw httpError(401, "Your session is not valid. Please sign in again.");
   }
   const payload = JSON.parse(Buffer.from(data, "base64url").toString("utf8"));
-  if (payload.t !== "student" || !(payload.exp > Date.now())) throw httpError(401, "Your session expired. Please sign in again.");
+  if (!kinds.includes(payload.t) || !(payload.exp > Date.now())) throw httpError(401, "Your session expired. Please sign in again.");
   return payload;
 }
 
@@ -78,6 +86,17 @@ export async function verifyStudent(req) {
   const person = await personById(tok.pid);
   if (!person) throw httpError(401, "Your student record was not found. Please ask the office.");
   return { account, person };
+}
+
+// Balance / wallet routes: a full (PIN) session or a view-only QR session. A view-only session never passes
+// verifyStudent, so requests, card freeze, PIN, scores, notices and the bot still need the PIN.
+export async function verifyStudentView(req) {
+  const tok = readStudentToken(req, ["student", "student-view"]);
+  if (tok.t === "student") return { ...(await verifyStudent(req)), viewOnly: false };
+  const person = await personById(tok.pid);
+  if (!person) throw httpError(401, "Your student record was not found. Please ask the office.");
+  const [account] = await rest(`campus_accounts?select=*&person_id=eq.${person.id}&limit=1`);
+  return { account: account || { person_id: person.id, card_frozen: false, frozen_at: null, lang: null }, person, viewOnly: true };
 }
 
 // ---------- PIN hashing (scrypt) ----------
@@ -232,6 +251,23 @@ export async function login({ studentId, pin }) {
   return sessionResult(person, saved);
 }
 
+// Personal QR code (Office › ID CARD › QR PDF) -> signed in as that student, view-only (balance + history).
+// The QR follows the person row; when the office has since re-issued the card (old row released, G prefix),
+// the session moves to the student's current record. If this browser already has a full PIN session for the
+// same student, that session is kept rather than downgraded.
+export async function qrLogin({ token } = {}, current = null) {
+  const id = personIdFromQrToken(token);
+  let person = await personById(id);
+  if (!person) throw httpError(404, "This student is no longer registered. Please ask the office.");
+  if (isReleased(person) && clean(person.studentid)) {
+    const now = (await peopleByStudentId(person.studentid)).find((p) => !isReleased(p));
+    if (now) person = now;
+  }
+  if (current && current.person.id === person.id) return { token: current.token, lang: current.account.lang, viewOnly: false };
+  const [account] = await rest(`campus_accounts?select=lang&person_id=eq.${person.id}&limit=1`);
+  return { token: issueViewToken(person.id), lang: account?.lang || null, viewOnly: true };
+}
+
 // "Forgot your student ID?" on the sign-in screen: full name + first day of the course -> student ID.
 // The ID alone does not sign anyone in (a PIN, card or office code is still needed). To stop someone listing
 // IDs by name, both the name and the course start date must match, and each address may try a few times only.
@@ -284,7 +320,7 @@ async function pendingFees(personId) {
   return round2(rows.reduce((s, r) => s + Number(r.fee), 0));
 }
 
-export async function me({ account, person }) {
+export async function me({ account, person, viewOnly = false }) {
   const held = await pendingFees(person.id);
   const balance = round2(person.totalmoney || 0);
   const today = phToday();
@@ -299,8 +335,9 @@ export async function me({ account, person }) {
       daysLeft: person.e_date ? Math.round((Date.parse(person.e_date) - Date.parse(today)) / 86400e3) : null,
       photo: person.photo || null,
     },
-    wallet: { balance, held, available: round2(balance - held), cardFrozen: account.card_frozen, frozenAt: account.frozen_at },
+    wallet: { balance, held, available: round2(balance - held), cardFrozen: !!account.card_frozen, frozenAt: account.frozen_at || null },
     lang: account.lang,
+    viewOnly,
   };
 }
 
