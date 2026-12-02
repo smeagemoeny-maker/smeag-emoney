@@ -451,7 +451,7 @@
       var btnPpSet = k.btn('SET PASSPORT', 845, 824, 140, 36, '#6E6E78');
       btnPpSet.title = 'Type the passport number of the one student checked in SEARCH RESULTS.';
       var btnNatSync = k.btn('NAT SYNC', 995, 824, 130, 36, '#00796B');
-      btnNatSync.title = 'Read the nationality of every current student with no nationality from smeadmin (preview first, then save).';
+      btnNatSync.title = 'Read the nationality and passport number of every student from smeadmin and save them (one long run).';
 
       txtAge.addEventListener('input', function () { var v = this.value.replace(/\D/g, ''); if (v !== this.value) this.value = v; });
       [txtUid, txtName, txtAge].forEach(function (t) {
@@ -561,49 +561,49 @@
         });
       }
 
-      // smeadmin nationality -> person.nationality: preview every batch, show the result, save only after Yes
+      // NAT SYNC: every student, nationality + passport from smeadmin in one pass (saved batch by batch), CSV report at the end
       function natSync() {
-        return ctx.messageBox('Read the nationality of all current students with no nationality from smeadmin?\n\n' +
-          'Students are matched by name (and course start date). Nothing is saved until you confirm the result.\n' +
-          'This can take a few minutes.', 'NAT SYNC', 'YesNo', 'question').then(function (a) {
+        return ctx.messageBox('Read the nationality AND passport number of ALL students from smeadmin and save them?\n\n' +
+          '- Nationality is filled only where it is empty.\n- Passports are linked only for students with no passport yet (hash + last 4 only).\n' +
+          'Students are matched by name and course start date.\n\nThis takes a long time (about 30 minutes for every student). Keep this page open.',
+          'NAT SYNC', 'YesNo', 'question').then(function (a) {
           if (a !== 'Yes') return;
-          var total = { checked: 0, matches: [], noMatch: [], ambiguous: [], errors: [] };
-          var label = btnNatSync.textContent;
+          var total = { checked: 0, natSaved: 0, ppLinked: 0, rows: [], errors: [], passportOff: '' };
+          var label = btnNatSync.textContent, stoppedAt = null;
           btnNatSync.disabled = true;
-          function step(after) {
-            btnNatSync.textContent = 'READING… ' + total.checked;
-            return ctx.api.request('POST', '/api/office/nationalities/preview', { after: after }).then(function (r) {
-              total.checked += r.checked;
-              total.matches = total.matches.concat(r.matches); total.noMatch = total.noMatch.concat(r.noMatch);
-              total.ambiguous = total.ambiguous.concat(r.ambiguous); total.errors = total.errors.concat(r.errors);
-              if (!r.done && r.next > after) return step(r.next);
+          function call(after, retry) {
+            return ctx.api.request('POST', '/api/office/nationalities/sync', { after: after }).catch(function (err) {
+              if (retry) throw err;
+              return call(after, true);          // one retry per batch (smeadmin / network hiccup)
             });
           }
-          function list(names, n) { return names.slice(0, n).join(', ') + (names.length > n ? ' … +' + (names.length - n) : ''); }
-          return step(0).then(function () {
-            var by = {};
-            total.matches.forEach(function (m) { by[m.nationality] = (by[m.nationality] || 0) + 1; });
-            var counts = Object.keys(by).sort(function (x, y) { return by[y] - by[x]; }).map(function (k) { return k + ' ' + by[k]; }).join(', ');
-            var msg = 'Checked ' + total.checked + ' current student(s) with no nationality.\n' +
-              'Found on smeadmin: ' + total.matches.length + (counts ? '\n(' + counts + ')' : '') + '.';
-            if (total.noMatch.length) msg += '\n\nNot found on smeadmin — type it in MODIFY INFO:\n' + list(total.noMatch, 25);
-            if (total.ambiguous.length) msg += '\n\nSame name with different nations (not saved):\n' + list(total.ambiguous, 10);
-            if (total.errors.length) msg += '\n\nErrors:\n' + total.errors.slice(0, 5).join('\n');
-            if (!total.matches.length) return ctx.messageBox(msg, 'NAT SYNC', 'OK', total.errors.length ? 'warning' : 'info');
-            OfficeKit.downloadCsv('NatSync_preview_' + isoDate(new Date()).replace(/-/g, '') + '.csv', [
-              { key: 'id', header: 'ID' }, { key: 'name', header: 'NAME' }, { key: 'campus', header: 'CAMPUS' },
-              { key: 'nationality', header: 'NATIONALITY' }, { key: 'smeadmin', header: 'SMEADMIN NATION' }
-            ], total.matches);
-            return ctx.messageBox(msg + '\n\nThe list was downloaded as a CSV file.\nSave these ' + total.matches.length + ' nationalities now?',
-              'NAT SYNC', 'YesNo', 'question').then(function (ans) {
-              if (ans !== 'Yes') return;
-              btnNatSync.textContent = 'SAVING…';
-              return ctx.api.request('POST', '/api/office/nationalities/apply', {
-                items: total.matches.map(function (m) { return { id: m.id, nationality: m.nationality }; })
-              }).then(function (r) {
-                return ctx.messageBox('Saved ' + r.saved + ' nationalities.' + (r.skipped ? '\n(' + r.skipped + ' already had one and were left as they were.)' : ''), 'NAT SYNC', 'OK', 'info');
-              });
+          function step(after) {
+            btnNatSync.textContent = total.checked + ' · N' + total.natSaved + ' · P' + total.ppLinked;
+            return call(after, false).then(function (r) {
+              total.checked += r.checked; total.natSaved += r.natSaved; total.ppLinked += r.ppLinked;
+              total.rows = total.rows.concat(r.rows); total.errors = total.errors.concat(r.errors);
+              if (r.passportOff) total.passportOff = r.passportOff;
+              if (!r.done && r.next > after) return step(r.next);
+            }, function (err) {
+              stoppedAt = { after: after, message: (err && err.message) || String(err) };
             });
+          }
+          function count(key, test) { return total.rows.filter(function (x) { return test(x[key]); }).length; }
+          return step(0).then(function () {
+            if (total.rows.length) {
+              OfficeKit.downloadCsv('NatSync_' + isoDate(new Date()).replace(/-/g, '') + '.csv', [
+                { key: 'id', header: 'ID' }, { key: 'name', header: 'NAME' }, { key: 'campus', header: 'CAMPUS' },
+                { key: 'nationality', header: 'NATIONALITY' }, { key: 'nat', header: 'NATIONALITY RESULT' }, { key: 'passport', header: 'PASSPORT RESULT' }
+              ], total.rows);
+            }
+            var msg = 'Checked ' + total.checked + ' student(s).\n' +
+              'Nationality saved: ' + total.natSaved + ' (not found on smeadmin: ' + count('nat', function (v) { return v === 'not found'; }) + ')\n' +
+              'Passport linked: ' + total.ppLinked + ' (not found: ' + count('passport', function (v) { return v === 'not found'; }) + ')';
+            if (total.passportOff) msg += '\n\n' + total.passportOff;
+            if (total.rows.length) msg += '\n\nThe result per student was downloaded as a CSV file.';
+            if (total.errors.length) msg += '\n\nErrors (' + total.errors.length + '):\n' + total.errors.slice(0, 5).join('\n');
+            if (stoppedAt) msg += '\n\nSTOPPED early: ' + stoppedAt.message + '\nPress NAT SYNC again to continue (finished students are skipped).';
+            return ctx.messageBox(msg, 'NAT SYNC', 'OK', stoppedAt || total.errors.length ? 'warning' : 'info');
           }).catch(OfficeKit.fail(ctx, 'NAT SYNC failed')).then(function () {
             btnNatSync.disabled = false; btnNatSync.textContent = label;
           });

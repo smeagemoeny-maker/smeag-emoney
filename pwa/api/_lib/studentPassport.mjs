@@ -82,6 +82,12 @@ async function link(person, norm, { nameEn, birthDate, by, force }) {
   return cur?.person_id ? "moved" : "linked";
 }
 
+// for nationalitySync.mjs (ID CARD › NAT SYNC links passports in the same smeadmin pass)
+export { link as linkPassport };
+export function passportReady() {
+  return !!secret() && String(secret()).length >= 16;
+}
+
 export async function setPassport(personId, { passport }, staffLoginId) {
   const id = Number(personId);
   const [person] = await rest(`person?select=id,name&id=eq.${id}&limit=1`);

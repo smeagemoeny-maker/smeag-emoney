@@ -334,9 +334,8 @@ const routes = [
   officeRoute("POST", /^\/api\/office\/people\/qr-links$/, ({ body }) => studentQrLinks(body?.ids)),
   // ID CARD › PASSPORT SYNC (smeadmin -> student_identity, a batch per call) / SET PASSPORT (one student by hand).
   officeRoute("POST", /^\/api\/office\/passports\/sync$/, ({ body, session }) => studentPassport.syncBatch(body || {}, session.loginId)),
-  // ID CARD › NAT SYNC: preview a batch from smeadmin (no write), then save the confirmed list
-  officeRoute("POST", /^\/api\/office\/nationalities\/preview$/, ({ body }) => nationalitySync.previewBatch(body || {})),
-  officeRoute("POST", /^\/api\/office\/nationalities\/apply$/, ({ body }) => nationalitySync.apply(body || {})),
+  // ID CARD › NAT SYNC: every student, nationality + passport from smeadmin, one batch per call
+  officeRoute("POST", /^\/api\/office\/nationalities\/sync$/, ({ body, session }) => nationalitySync.syncBatch(body || {}, session.loginId)),
   officeRoute("POST", /^\/api\/office\/people\/(\d+)\/passport$/, ({ match, body, session }) =>
     studentPassport.setPassport(match[1], body || {}, session.loginId)),
   officeRoute("PATCH", /^\/api\/office\/people\/(\d+)$/, ({ match, body }) => office.updatePerson(match[1], body)),

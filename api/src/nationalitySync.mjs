@@ -1,21 +1,21 @@
-// Office › ID CARD › NAT SYNC: fill person.nationality of current students from smeadmin (read-only there).
-//
-// Two steps so staff see the result before anything is written:
-//   previewBatch({ after })  -> matches found on smeadmin for one batch of current students with no nationality.
-//                               Nothing is written. The browser loops over batches with `next` until `done`.
-//   apply({ items })         -> writes [{ id, nationality }] (only where person.nationality is still empty).
+// Office › ID CARD › NAT SYNC: one pass over EVERY student in person, reading smeadmin (read-only there):
+//   - nationality: filled where person.nationality is empty
+//   - passport:    linked (hash + last 4 in student_identity, studentPassport.mjs) where the student has no link yet
+// Saved right away, batch by batch; the screen calls syncBatch({ after }) again with `next` until `done`
+// and downloads the per-student result as a CSV at the end.
 //
 // Matching (same rule as PASSPORT SYNC): smeadmin student_list.php searched by name, same name ignoring
-// case/order/"(family)". A student has one smeadmin row per course; when every row found gives the same
-// nation that nation is used, otherwise the row that starts on the same day as person.s_date.
+// case/order/"(family)". A student has one smeadmin row per course.
+//   nationality: every row found gives the same nation -> that one; else the row starting on person.s_date.
+//   passport:    the row starting on person.s_date, or the only row found (never a guess between several).
 // smeadmin writes the nation in Korean ("중국"); it is stored as an ISO 3166 alpha-3 code (CHN).
 import { httpError } from "./repository.mjs";
 import { rest } from "./supabaseRepository.mjs";
-import { createSmeadminClient, sameName } from "./smeadmin.mjs";
+import { createSmeadminClient, normalizePassport, sameName } from "./smeadmin.mjs";
+import { linkPassport, passportReady } from "./studentPassport.mjs";
 
-const BATCH = 20;
-const CONCURRENCY = 4;
-const PH_OFFSET_MS = 8 * 60 * 60 * 1000;
+const BATCH = 15;
+const CONCURRENCY = 5;
 
 const KO_NATIONS = {
   중국: "CHN", 일본: "JPN", 대만: "TWN", 타이완: "TWN", 베트남: "VNM", 한국: "KOR", 대한민국: "KOR", 태국: "THA",
@@ -36,10 +36,6 @@ export function nationCode(value) {
   if (!raw) return "";
   const ko = KO_NATIONS[raw.replace(/\s+/g, "")];
   return ko || raw.toUpperCase();
-}
-
-function phToday() {
-  return new Date(Date.now() + PH_OFFSET_MS).toISOString().slice(0, 10);
 }
 
 async function pool(items, size, fn) {
@@ -68,14 +64,36 @@ async function requireColumn() {
   }
 }
 
-// One batch of current students (course not ended) whose nationality is empty, by id after `after`.
-export async function previewBatch({ after } = {}) {
+
+async function linkedIds(ids) {
+  try {
+    const rows = await rest(`student_identity?select=person_id&person_id=in.(${ids.join(",")})`);
+    return new Set(rows.map((r) => Number(r.person_id)));
+  } catch (error) {
+    if (/student_identity/.test(String(error?.message || ""))) return null; // table missing: skip passports
+    throw error;
+  }
+}
+
+function uniq(list) {
+  return [...new Set(list)];
+}
+
+export async function syncBatch({ after } = {}, staffLoginId = "") {
   await requireColumn();
   const start = Number(after) || 0;
-  const todo = await rest(`person?select=id,name,campus,s_date,e_date&id=gt.${start}&e_date=gte.${phToday()}&${EMPTY}&order=id.asc&limit=${BATCH}`);
-  const report = { checked: todo.length, matches: [], noMatch: [], ambiguous: [], errors: [], next: start, done: todo.length < BATCH };
-  if (!todo.length) return { ...report, done: true };
-  report.next = todo[todo.length - 1].id;
+  const people = await rest(`person?select=id,name,campus,nationality,s_date,e_date&id=gt.${start}&order=id.asc&limit=${BATCH}`);
+  const report = { checked: people.length, natSaved: 0, ppLinked: 0, rows: [], errors: [], passportOff: "", next: start, done: people.length < BATCH };
+  if (!people.length) return { ...report, done: true };
+  report.next = Number(people[people.length - 1].id);
+
+  const linked = await linkedIds(people.map((p) => p.id));
+  const doPassport = passportReady() && linked !== null;
+  if (!passportReady()) report.passportOff = "PASSPORT_HMAC_SECRET is not set: passports were skipped.";
+  else if (linked === null) report.passportOff = "student_identity table is missing: passports were skipped.";
+
+  const todo = people.filter((p) => !String(p.nationality || "").trim() || (doPassport && !linked.has(Number(p.id))));
+  if (!todo.length) return report;
 
   const client = createSmeadminClient({
     baseUrl: process.env.SMEADMIN_BASE_URL || "http://www.smeadmin.com/gnuboard4",
@@ -84,56 +102,51 @@ export async function previewBatch({ after } = {}) {
   try {
     await client.login();
     const results = await pool(todo, CONCURRENCY, async (p) => {
-      const found = (await client.searchStudents(p.name))
-        .filter((s) => sameName(s.name, p.name) || sameName(s.englishName, p.name))
-        .filter((s) => nationCode(s.nationality));
-      if (!found.length) return { status: "noMatch" };
-      const nations = [...new Set(found.map((s) => nationCode(s.nationality)))];
-      if (nations.length === 1) return { status: "match", nation: nations[0], raw: found[0].nationality };
+      const needNat = !String(p.nationality || "").trim();
+      const needPp = doPassport && !linked.has(Number(p.id));
+      const out = { id: Number(p.id), name: p.name, campus: p.campus, nationality: p.nationality || "", nat: needNat ? "" : "had", passport: needPp ? "" : (doPassport ? "had" : "skipped") };
+      const found = (await client.searchStudents(p.name)).filter((s) => sameName(s.name, p.name) || sameName(s.englishName, p.name));
+      if (!found.length) {
+        if (needNat) out.nat = "not found";
+        if (needPp) out.passport = "not found";
+        return out;
+      }
       const exact = found.filter((s) => p.s_date && s.startDate === p.s_date);
-      const exactNations = [...new Set(exact.map((s) => nationCode(s.nationality)))];
-      if (exactNations.length === 1) return { status: "match", nation: exactNations[0], raw: exact[0].nationality };
-      return { status: "ambiguous", options: nations };
+      if (needNat) {
+        const all = uniq(found.map((s) => nationCode(s.nationality)).filter(Boolean));
+        const ex = uniq(exact.map((s) => nationCode(s.nationality)).filter(Boolean));
+        const nation = all.length === 1 ? all[0] : ex.length === 1 ? ex[0] : "";
+        if (nation) {
+          const rows = await rest(`person?id=eq.${out.id}&${EMPTY}&select=id`, { method: "PATCH", headers: { prefer: "return=representation" }, body: { nationality: nation } });
+          out.nat = rows.length ? "saved" : "had";
+          out.nationality = nation;
+        } else out.nat = all.length ? `different (${all.join("/")})` : "blank on smeadmin";
+      }
+      if (needPp) {
+        const pick = exact.length === 1 ? exact[0] : found.length === 1 ? found[0] : null;
+        if (!pick) out.passport = "several on smeadmin";
+        else {
+          const d = await client.studentDetail(pick.studentNo);
+          const norm = normalizePassport(d.passport);
+          if (!norm) out.passport = "blank on smeadmin";
+          else {
+            const birth = /^\d{4}-\d{2}-\d{2}$/.test(d.birthDate) ? d.birthDate : null;
+            const r = await linkPassport({ id: out.id }, norm, { nameEn: d.englishName || pick.englishName || p.name, birthDate: birth, by: `natsync:${staffLoginId}` });
+            out.passport = r === "kept" ? "used by a newer row" : `linked •••${norm.slice(-4)}`;
+          }
+        }
+      }
+      return out;
     });
     results.forEach((r, i) => {
-      const p = todo[i];
-      if (!r.ok) { report.errors.push(`${p.name}: ${r.error.message}`); return; }
+      if (!r.ok) { report.errors.push(`${todo[i].name}: ${r.error.message}`); return; }
       const v = r.value;
-      if (v.status === "match") report.matches.push({ id: Number(p.id), name: p.name, campus: p.campus, nationality: v.nation, smeadmin: v.raw });
-      else if (v.status === "ambiguous") report.ambiguous.push(`${p.name} (${v.options.join("/")})`);
-      else report.noMatch.push(p.name);
+      if (v.nat === "saved") report.natSaved++;
+      if (v.passport.startsWith("linked")) report.ppLinked++;
+      report.rows.push(v);
     });
   } finally {
     await client.logout();
   }
   return report;
-}
-
-// Write the confirmed matches. Rows that got a nationality in the meantime are left alone.
-export async function apply({ items } = {}) {
-  await requireColumn();
-  if (!Array.isArray(items) || !items.length) throw httpError(400, "Nothing to save.");
-  if (items.length > 5000) throw httpError(400, "Too many rows at once (max 5000).");
-  const byNation = new Map();
-  for (const it of items) {
-    const id = Number(it?.id);
-    const nation = nationCode(it?.nationality);
-    if (!Number.isInteger(id) || id <= 0) throw httpError(400, "Invalid student id.");
-    if (!nation || nation.length > 30) throw httpError(400, `Invalid nationality for id ${id}.`);
-    if (!byNation.has(nation)) byNation.set(nation, []);
-    byNation.get(nation).push(id);
-  }
-  let saved = 0;
-  for (const [nation, ids] of byNation) {
-    for (let i = 0; i < ids.length; i += 200) {
-      const part = ids.slice(i, i + 200);
-      const rows = await rest(`person?id=in.(${part.join(",")})&${EMPTY}&select=id`, {
-        method: "PATCH",
-        headers: { prefer: "return=representation" },
-        body: { nationality: nation },
-      });
-      saved += rows.length;
-    }
-  }
-  return { saved, skipped: items.length - saved };
 }
