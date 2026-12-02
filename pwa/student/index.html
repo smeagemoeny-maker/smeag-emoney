@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#e85a24" />
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml" />
-<title>SMEAG My Purchases</title>
+<title>SMEAG My Balance</title>
 <style>
   :root { color-scheme: light; --bg:#f1efea; --card:#fff; --ink:#1d1d1b; --ink2:#6b655c; --line:#dedad1; --accent:#e85a24; --bad:#c62828;
           --pv-card:#fff; --pv-line:#dedad1; --pv-ink:#1d1d1b; --pv-ink2:#6b655c; }
@@ -23,21 +23,13 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
 
   #tap { text-align: center; padding: 36px 20px 24px; }
-  .tapicon { width: 112px; height: 112px; margin: 0 auto 18px; border-radius: 50%; background: #fdeee6; display: grid; place-items: center; position: relative; }
-  .tapicon::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #f6c7ae; animation: pulse 2s ease-out infinite; }
-  @keyframes pulse { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .tapicon::after { animation: none; } }
   #tap h2 { margin: 0 0 6px; font-size: 20px; }
   #tap p { margin: 0 auto; color: var(--ink2); font-size: 14px; max-width: 360px; }
-  #manual { margin-top: 22px; text-align: left; }
-  #manual summary { cursor: pointer; color: var(--ink2); font-size: 13px; text-align: center; }
-  #manualForm { display: flex; gap: 8px; margin-top: 10px; }
-  #manualForm input { flex: 1; font-family: ui-monospace, Menlo, monospace; letter-spacing: .03em; }
-  #ppForm { display: grid; gap: 10px; margin: 18px auto 0; max-width: 360px; text-align: left; }
-  #ppForm label { font-size: 13px; color: var(--ink2); }
-  #passport { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; }
-  #ppForm button { padding: 13px 16px; font-size: 16px; }
-  #passport::placeholder { text-transform: none; letter-spacing: .02em; font-weight: 400; }
+  #idForm, #ppForm { display: grid; gap: 10px; margin: 18px auto 0; max-width: 360px; text-align: left; }
+  #idForm label, #ppForm label { font-size: 13px; color: var(--ink2); }
+  #sid, #passport { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 12px 14px; }
+  #idForm button, #ppForm button { padding: 13px 16px; font-size: 16px; }
+  #sid::placeholder, #passport::placeholder { text-transform: none; letter-spacing: .02em; font-weight: 400; }
   .alt { margin-top: 16px; font-size: 13px; }
   .alt a { color: var(--accent); }
   .err { color: var(--bad); font-size: 14px; margin-top: 14px; min-height: 1.2em; }
@@ -65,46 +57,30 @@
   .note { color: var(--ink2); font-size: 12px; margin-top: 14px; text-align: center; }
   .bottom { display: flex; justify-content: center; margin-top: 18px; }
 
-  /* phone as this PC's card reader (PC only) */
-  #relay { margin-top: 12px; text-align: center; font-size: 13px; color: var(--ink2); }
-  #relay .rbox { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-                 background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
-  #relay .rbox.wait { border-color: #f0b48f; background: #fff7f2; }
-  #relay .rbox.on { border-color: #9ccc9f; background: #f1f8f1; color: #1b5e20; }
-  #relay .code { font: 700 26px/1 ui-monospace, Menlo, monospace; letter-spacing: .18em; color: var(--ink); }
-  #relay .how { flex-basis: 100%; font-size: 12px; color: var(--ink2); }
-  #relay button { padding: 6px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>My Purchases</h1>
+    <h1>My Balance &amp; Purchases</h1>
     <a href="../">SMEAG Programs</a>
   </header>
 
   <section class="card" id="tap">
-    <div class="tapicon" aria-hidden="true">
-      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#e85a24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="6" width="14" height="12" rx="2" /><path d="M7 10h6M7 14h3" /><path d="M19.5 8.5a5 5 0 0 1 0 7M21.5 6.5a8 8 0 0 1 0 11" />
-      </svg>
-    </div>
-    <h2>Tap your student card</h2>
-    <p>Tap your student card on the back of the phone (Android Chrome), on the card reader, or on the paired phone reader to see your purchases at the campus cafe, mart and Pusan Mart.</p>
-    <details id="manual">
-      <summary>Card not reading? Enter the UID</summary>
-      <form id="manualForm" autocomplete="off">
-        <input id="uid" placeholder="Card UID (e.g. 04A1B2C3D4E5F6)" autocapitalize="characters" spellcheck="false" inputmode="text" />
-        <button type="submit">Search</button>
-      </form>
-    </details>
+    <h2>Check your balance</h2>
+    <p>Enter the student ID on your SMEAG card to see your balance and purchases at the campus cafe, mart and Pusan Mart.</p>
+    <form id="idForm" autocomplete="off">
+      <label for="sid">Student ID</label>
+      <input id="sid" name="sid" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="As printed on your card" />
+      <button type="submit">See my balance</button>
+    </form>
     <form id="ppForm" autocomplete="off" hidden>
       <label for="passport">Passport number</label>
       <input id="passport" name="passport" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="e.g. M12345678" />
       <button type="submit">See my balance</button>
     </form>
-    <div class="alt" id="alt"><a href="#passport">No card with you? Use your passport number</a></div>
-    <div class="alt" id="campusAlt" hidden>Have a SMEAG Campus PIN? <a href="/campus/">Log in with your student ID</a></div>
+    <div class="alt" id="alt"><a href="#passport">Use your passport number instead</a></div>
+    <div class="alt" id="campusAlt" hidden>Requests, scores, card freeze: <a href="/campus/">SMEAG Campus app</a> (student ID + PIN)</div>
     <div class="err" id="err" role="alert"></div>
     <div class="busy" id="busy" hidden>Loading…</div>
   </section>
@@ -125,46 +101,32 @@
     <div class="sum" id="sum"></div>
     <div class="card stores" id="stores" hidden></div>
     <div id="list"></div>
-    <div class="bottom"><button type="button" class="ghost" id="close">Close · Look up another card</button></div>
-    <div class="note">For privacy, this screen closes after 3 seconds. Touch the screen to keep it open.</div>
+    <div class="bottom"><button type="button" class="ghost" id="close">Close</button></div>
+    <div class="note">Close this page when you are done, especially on a shared phone or PC.</div>
   </section>
 
-  <section id="relay" hidden aria-live="polite"></section>
 </main>
 
-<script src="../src/nfcService.js"></script>
 <script src="../src/receipts.js"></script>
 <script>
 (function () {
   'use strict';
   var IS_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:';
   var API = IS_LOCAL ? 'http://localhost:8787' : location.origin;
-  var IDLE_MS = 3 * 1000; // back to the tap screen 3 s after a tag (any touch/scroll restarts it)
   var PH = 8 * 3600e3;
   var $ = function (id) { return document.getElementById(id); };
   var PV = window.PurchaseView;
   var esc = PV.esc, money = PV.money;
-  var data = null, days = 30, store = '', idleTimer = null, loading = false;
+  var data = null, days = 30, store = '', loading = false;
 
   PV.css();
 
-  // Personal QR code (Office › ID CARD › QR PDF): /student/#q=<id>.<signature>. On the student's own phone,
-  // so the page stays open (no 3 s privacy close) and no card reader is started.
+  // Personal QR slips sign the student in to the Campus app (view-only: balance + history); older slips land here.
   var QR = (/[#&]q=([0-9]+\.[A-Za-z0-9_-]{22})/.exec(location.hash) || [])[1] || '';
-  // QR slips now sign the student in to the Campus app (view-only: balance + history); older slips land here.
   if (QR) { location.replace('../campus/#q=' + QR); return; }
-  // Passport number (/balance -> /student/#passport): typed on the student's own phone, the page stays open.
-  // A phone that cannot read NFC in the browser (every iPhone: Safari has no Web NFC) can never tap a card here,
-  // so it gets the passport screen straight away and no link back to the card screen.
-  var NO_NFC_PHONE = (/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || '') ||
-    navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '')) && !('NDEFReader' in window);
-  var PASSPORT = !QR && (/^#passport\b/.test(location.hash) || NO_NFC_PHONE && !location.hash);
+  // Default: student ID (printed on the card, no PIN). /balance -> #passport: passport number instead.
+  var PASSPORT = /^#passport\b/.test(location.hash);
 
-  function lookup(uid) {
-    uid = String(uid || '').trim();
-    if (!uid) return;
-    load('/api/student/purchases', { uid: uid }, 'This card is not registered. Please ask the office.');
-  }
   function load(path, body, notFound) {
     if (loading) return;
     loading = true;
@@ -181,13 +143,10 @@
       });
     }).then(function (d) {
       data = d;
-      $('uid').value = '';
-      $('manual').open = false;
       render();
       $('tap').hidden = true;
       $('result').hidden = false;
       window.scrollTo(0, 0);
-      bump();
     }).catch(function (e) {
       $('err').textContent = e.message === 'Failed to fetch' ? 'Could not connect to the server. Check the internet connection.' : e.message;
     }).then(function () { loading = false; $('busy').hidden = true; });
@@ -232,10 +191,9 @@
   }
 
   function close() {
-    if (QR) { load('/api/student/qr', { token: QR }, 'This student is no longer registered.'); return; } // QR mode: "Refresh"
-    if (PASSPORT) $('passport').value = '';
+    $('sid').value = '';
+    $('passport').value = '';
     data = null;
-    clearTimeout(idleTimer);
     $('list').innerHTML = '';
     $('who').innerHTML = '';
     $('result').hidden = true;
@@ -248,10 +206,7 @@
       });
     });
     window.scrollTo(0, 0);
-  }
-  function bump() {
-    clearTimeout(idleTimer);
-    if (data && !QR && !PASSPORT) idleTimer = setTimeout(close, IDLE_MS);
+    (PASSPORT ? $('passport') : $('sid')).focus();
   }
 
   function pick(groupId, attr, apply) {
@@ -265,150 +220,30 @@
   }
   pick('periods', 'data-days', function (v) { days = +v; });
   pick('storesFilter', 'data-store', function (v) { store = v; });
-
-  $('manualForm').addEventListener('submit', function (e) { e.preventDefault(); lookup(window.PusanNfc.readerUidToHex($('uid').value)); });
   $('close').addEventListener('click', close);
-  ['pointerdown', 'keydown', 'scroll', 'toggle'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
-
   window.addEventListener('hashchange', function () { location.reload(); });
+
+  $('idForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('sid').value.replace(/\s+/g, '').toUpperCase();
+    if (!v) { $('err').textContent = 'Enter your student ID.'; return; }
+    load('/api/student/by-id', { studentId: v }, 'This student ID is not registered. Check it on your card or ask the office.');
+  });
+  $('ppForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('passport').value.replace(/[^0-9a-z]/gi, '').toUpperCase();
+    if (!v) { $('err').textContent = 'Enter your passport number.'; return; }
+    load('/api/student/passport', { passport: v }, 'This passport number is not registered yet.');
+  });
+
+  $('campusAlt').hidden = false;
   if (PASSPORT) {
-    document.title = 'SMEAG My Balance';
-    document.querySelector('header h1').textContent = 'My Balance & Purchases';
-    $('tap').querySelector('.tapicon').hidden = true;
-    $('tap').querySelector('h2').textContent = 'Check your balance';
     $('tap').querySelector('p').textContent = 'Enter the passport number you gave SMEAG to see your balance and purchases at the campus cafe, mart and Pusan Mart.';
-    $('manual').hidden = true;
+    $('idForm').hidden = true;
     $('ppForm').hidden = false;
-    $('campusAlt').hidden = false;
-    if (NO_NFC_PHONE) $('alt').hidden = true;
-    else $('alt').innerHTML = '<a href="#">Use my student card instead</a>';
-    $('close').textContent = 'Close';
-    $('result').querySelector('.note').textContent = 'Close this page when you are done, especially on a shared phone or PC.';
-    $('ppForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = $('passport').value.replace(/[^0-9a-z]/gi, '').toUpperCase();
-      if (!v) { $('err').textContent = 'Enter your passport number.'; return; }
-      load('/api/student/passport', { passport: v }, 'This passport number is not registered yet.');
-    });
-    setTimeout(function () { $('passport').focus(); }, 50);
-    return;
+    $('alt').innerHTML = '<a href="#">Use your student ID instead</a>';
   }
-  if (QR) {
-    $('alt').hidden = true;
-    document.title = 'SMEAG My Balance';
-    document.querySelector('header h1').textContent = 'My Balance & Purchases';
-    $('tap').querySelector('h2').textContent = 'Loading your account…';
-    $('tap').querySelector('p').textContent = 'Opened from your personal QR code.';
-    $('manual').hidden = true;
-    $('close').textContent = '↻ Refresh';
-    $('result').querySelector('.note').textContent = 'This page is linked to your personal QR code. Do not share the QR code or this link.';
-    load('/api/student/qr', { token: QR }, 'This student is no longer registered.');
-    return;
-  }
-
-  // Card readers: phone NFC (Android), USB keyboard-mode reader, ACR122U desktop bridge. A new tap replaces the screen.
-  var nfc = window.PusanNfc;
-  nfc.listenForNfc(function (t) { lookup(t.uid); });
-  nfc.enableKeyboardReader(function () { return true; });
-  nfc.keepPhoneNfc(function () { return true; });
-  nfc.connectPcReader();
-
-  // ----- phone as this PC's card reader (api/src/cardRelay.mjs, kiosk pairing) -----
-  // A PC with no NFC reader shows a 4-digit code; a logged-in staff Android phone enters it
-  // (Mart app: Sales › Use this phone as a PC's card reader, or Office: 🖥 PC reader), and every card
-  // tapped on that phone opens here. On a phone this is hidden: the phone reads the card itself.
-  var IS_PHONE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '');
-  var RELAY_KEY = 'studentRelayHost';
-  var host = null; // { code, key, seq, phone }
-  var relayErr = '';
-
-  function relayApi(path, body) {
-    return fetch(API + '/api/card-relay/kiosk' + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body || {})
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (d) {
-        if (!res.ok) { var e = new Error(d.error || ('Error ' + res.status)); e.status = res.status; throw e; }
-        return d;
-      });
-    });
-  }
-  function relaySave() {
-    try {
-      if (host) localStorage.setItem(RELAY_KEY, JSON.stringify({ code: host.code, key: host.key, seq: host.seq }));
-      else localStorage.removeItem(RELAY_KEY);
-    } catch (e) { /* ignore */ }
-  }
-  function relayDraw() {
-    var box = $('relay');
-    box.hidden = false;
-    if (!host) {
-      box.innerHTML = '<button type="button" class="ghost" id="relayStart">📱 No card reader on this PC? Use a phone</button>' +
-        (relayErr ? '<div class="err">' + esc(relayErr) + '</div>' : '');
-      $('relayStart').addEventListener('click', relayStart);
-      return;
-    }
-    box.innerHTML = host.phone
-      ? '<div class="rbox on"><span>● Phone reader connected · ' + esc(host.phone) + '</span>' +
-        '<button type="button" class="ghost" id="relayStop">Stop</button></div>'
-      : '<div class="rbox wait"><span>Phone reader code</span><span class="code">' + esc(host.code) + '</span>' +
-        '<button type="button" class="ghost" id="relayStop">Cancel</button>' +
-        '<div class="how">On a staff Android phone (Chrome, logged in): Mart app › Sales › “Use this phone as a PC’s card reader”, ' +
-        'or Office › “🖥 PC reader”, and enter this code. Then students tap their card on the phone.</div></div>';
-    $('relayStop').addEventListener('click', function () {
-      if (host.phone && !window.confirm('Stop the phone reader?')) return;
-      relayStop();
-    });
-  }
-  function relayStart() {
-    relayErr = '';
-    relayApi('').then(function (r) {
-      host = { code: r.code, key: r.key, seq: 0, phone: null };
-      relaySave(); relayDraw(); relayLoop(host);
-    }, function (e) {
-      relayErr = 'Could not start the phone reader. ' + (e.message === 'Failed to fetch' ? 'Check the internet connection.' : e.message);
-      relayDraw();
-    });
-  }
-  function relayStop() {
-    var h = host; if (!h) return;
-    host = null; relaySave(); relayDraw();
-    relayApi('/' + h.code + '/close', { key: h.key }).catch(function () { /* expires anyway */ });
-  }
-  function relayLoop(h) {
-    if (host !== h) return;
-    relayApi('/' + h.code + '/poll', { key: h.key, after: h.seq, phone: h.phone || '' }).then(function (r) {
-      if (host !== h) return;
-      var changed = (r.phone || null) !== h.phone;
-      h.phone = r.phone || null;
-      if (r.seq > h.seq) {
-        h.seq = r.seq; relaySave();
-        // A tap older than 20 s (made while this PC was closed / offline) is not replayed.
-        if (r.uid && r.tapAt && Date.now() - new Date(r.tapAt).getTime() < 20000) {
-          nfc.dispatchNfcTag({ uid: r.uid, source: 'phone-relay', timestamp: Date.now() });
-        }
-      }
-      if (changed) relayDraw();
-      relayLoop(h);
-    }, function (e) {
-      if (host !== h) return;
-      if (e.status === 404 || e.status === 403 || e.status === 501) {
-        host = null; relaySave();
-        relayErr = 'Phone reader stopped. ' + e.message;
-        relayDraw();
-        return;
-      }
-      setTimeout(function () { relayLoop(h); }, 3000); // offline / server hiccup: keep trying
-    });
-  }
-  if (!IS_PHONE) {
-    try {
-      var saved = JSON.parse(localStorage.getItem(RELAY_KEY) || 'null');
-      if (saved && saved.code && saved.key) { host = { code: saved.code, key: saved.key, seq: Number(saved.seq) || 0, phone: null }; relayLoop(host); }
-    } catch (e) { /* ignore */ }
-    relayDraw();
-  }
+  setTimeout(function () { (PASSPORT ? $('passport') : $('sid')).focus(); }, 50);
 })();
 </script>
 </body>

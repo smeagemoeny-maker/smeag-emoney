@@ -36,7 +36,7 @@ import { httpError } from "./repository.mjs";
 import { PUSAN_MART, checkoutCategory, filterProductsForStore } from "./stores.mjs";
 import * as office from "./office.mjs";
 import * as studentPassport from "./studentPassport.mjs";
-import { adminPurchases, purchaseCampuses, studentPurchases, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
+import { adminPurchases, purchaseCampuses, studentPurchasesById, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
 import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
 import * as smeRefund from "./smeadminRefund.mjs";
@@ -91,10 +91,11 @@ const routes = [
   // Logout only writes the activity log row ("Logout"); the token is stateless, the screen forgets it.
   // The (possibly expired) token names who logged out — see peekSession().
   ["POST", /^\/api\/auth\/logout$/, async () => ({ ok: true })],
-  // Student purchase history: no staff login, the NFC card UID is the key (POST so it stays out of URLs).
-  ["POST", /^\/api\/student\/purchases$/, async ({ body }) => {
+  // Student balance + purchases (/student/): the student ID is the key, no PIN; wrong IDs limited per IP.
+  ["POST", /^\/api\/student\/by-id$/, async ({ req, body }) => {
     supabaseOnly();
-    return studentPurchases(body || {});
+    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+    return studentPurchasesById(body || {}, ip);
   }],
   // Same screen opened from the student's personal QR code (/student/#q=<token>); the signed token is the key.
   ["POST", /^\/api\/student\/qr$/, async ({ body }) => {

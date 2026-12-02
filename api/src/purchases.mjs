@@ -248,17 +248,31 @@ function summarize(receipts) {
 
 const publicReceipt = ({ at, table, uid, ...r }) => r;
 
-// ---------- student: own purchases by NFC card ----------
+// ---------- student: own purchases by student ID ----------
 
 export const PERSON_COLS = "id,uid,studentid,name,campus,totalmoney,register_date,s_date,e_date";
 
-// The card is the proof of identity. Rows from before this person's registration are left out,
-// because bank keeps the uid of a card that was released (Default) and handed to a new student.
-export async function studentPurchases({ uid, from, to }) {
-  const card = normalizeUid(uid);
-  if (!/^[0-9a-z]{6,32}$/.test(card)) throw httpError(400, "Tap your card or enter its UID.");
-  const [person] = await rest(`person?select=${PERSON_COLS}&uid=eq.${enc(card)}&order=id.asc&limit=1`);
-  if (!person) throw httpError(404, "This card is not registered.");
+// /student/: the student types the student ID printed on the card; no PIN. The ID is the only key, so wrong
+// IDs are limited per IP (in memory, per server instance), like the passport lookup.
+const ID_TRY_WINDOW_MS = 15 * 60 * 1000;
+const ID_TRY_LIMIT = 10;
+const idTries = new Map(); // ip -> [timestamps of misses]
+
+export async function studentPurchasesById({ studentId, from, to }, ip = "") {
+  const sid = String(studentId ?? "").replace(/\s+/g, "").toUpperCase();
+  if (!/^[0-9A-Z-]{3,40}$/.test(sid)) throw httpError(400, "Enter your student ID (letters and numbers on your card).");
+  const now = Date.now();
+  const misses = (idTries.get(ip) || []).filter((t) => now - t < ID_TRY_WINDOW_MS);
+  if (misses.length >= ID_TRY_LIMIT) throw httpError(429, "Too many tries. Wait 15 minutes or ask the SMEAG office.");
+  // Same ID on several rows (re-issued card, older course): the current card first (not released = no G
+  // prefix), then the latest course.
+  const rows = await rest(`person?select=${PERSON_COLS}&studentid=ilike.${enc(sid)}&order=e_date.desc.nullslast,id.desc&limit=10`);
+  const person = rows.find((p) => !/^g/i.test(String(p.uid || ""))) || rows[0];
+  if (!person) {
+    misses.push(now); idTries.set(ip, misses);
+    if (idTries.size > 5000) idTries.clear();
+    throw httpError(404, "This student ID is not registered. Check it on your card or ask the office.");
+  }
   return personPurchases(person, from, to);
 }
 
