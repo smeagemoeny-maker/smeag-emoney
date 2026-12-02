@@ -571,10 +571,12 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
       pusanmartUnitCosts(encanto ? "PUSAN MART" : "PUSAN MART ENCANTO"),
     ])
     : [new Map(), new Map()];
+  // A unit cost of 0 counts as not entered (same as the office REPORT).
+  const hasCost = (p) => !!p && p.cost != null && Number(p.cost) > 0;
   const costOf = (name) => {
     const key = nameKey(name);
-    const p = ownCosts.get(key);
-    return p && p.cost != null ? p : otherCosts.get(key) || p;
+    const own = ownCosts.get(key), other = otherCosts.get(key);
+    return hasCost(own) ? own : hasCost(other) ? other : { cost: null, price: (own || other)?.price || 0 };
   };
   for (const b of itemRows) {
     const d = dayOf(phDateTime(b.transaction_date).slice(0, 10));
@@ -586,8 +588,10 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
     d.itemQty += qty;
     d.itemLines += 1;
     d.itemGross += p && p.price ? Math.max(paid, p.price * qty) : paid;
-    if (p && p.cost != null) d.itemCost += p.cost * qty;
+    if (p.cost != null) d.itemCost += p.cost * qty;
     else {
+      // no unit cost yet: costed at its sale price (no profit on it), marked as missing
+      d.itemCost += paid;
       const name = String(b.subcategory || "?").trim();
       d.uncosted.set(name, (d.uncosted.get(name) || 0) + qty);
       d.uncostedSales += paid;
@@ -628,6 +632,9 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
       cost,
       // cost found so far: barcode (auto) + typed Pusan Pay cost; equals cost once nothing is missing
       knownCost: round(itemCost + (payCost || 0)),
+      // cost used by the weekly settlement report: a Pusan Pay day without its typed cost is costed at its
+      // sales (no profit until typed), same as the office REPORT
+      settleCost: round(itemCost + (payNeedsCost ? a.paySales : (payCost || 0))),
       net,
       settlement: net === null ? null : round(cost + round(net * PUSANMART_SETTLE_SHARE)),
       pay: { count: payCount, sales: round(a.paySales), cost: payCost, missing: payNeedsCost },

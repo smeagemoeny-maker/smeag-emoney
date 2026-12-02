@@ -1073,7 +1073,8 @@ export async function report({ campus, from, to }) {
 //     every Pusan Pay sale of that day, so a campus report takes the campus's share of the day's Pusan Pay sales.
 // Sales = the Pusan Mart value shown in the report (a saved manual value included).
 // Sales whose cost is not known yet (Pusan Pay day without a typed cost, product without a unit cost) are
-// missingSales and stay out of the profit (like the closing report): profit = (sales - missingSales) - cost.
+// missingSales: they are costed at their sale price (cost includes them, so they add no profit) and are marked
+// orange in the weekly report. A unit cost of 0 counts as not entered.
 async function pusanmartProfit(entries, payAllByDay, days, a, b) {
   const per = new Map();   // day -> { item, itemCost, pay, uncosted }
   const at = (day) => { if (!per.has(day)) per.set(day, { item: 0, itemCost: 0, pay: 0, uncosted: 0 }); return per.get(day); };
@@ -1086,11 +1087,13 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
   const [capitalCosts, encantoCosts] = itemRows.length
     ? await Promise.all([pusanmartUnitCosts("PUSAN MART"), pusanmartUnitCosts("PUSAN MART ENCANTO")])
     : [new Map(), new Map()];
+  // A unit cost of 0 counts as not entered (free items sell at 0, so they never show as missing).
+  const hasCost = (p) => !!p && p.cost != null && Number(p.cost) > 0;
   const costOf = (e) => {
     const key = nameKey(e.row.subcategory);
     const [own, other] = nameKey(e.row.category) === encantoKey ? [encantoCosts, capitalCosts] : [capitalCosts, encantoCosts];
     const p = own.get(key);
-    return p && p.cost != null ? p : other.get(key);
+    return hasCost(p) ? p : hasCost(other.get(key)) ? other.get(key) : null;
   };
   const uncostedNames = new Map();
   for (const e of entries) {
@@ -1101,7 +1104,7 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
     const sign = e.amount < 0 ? -1 : 1;
     const qty = Number(e.row.quantity || 0);
     const p = costOf(e);
-    if (p && p.cost != null) d.itemCost += sign * p.cost * qty;
+    if (p) d.itemCost += sign * p.cost * qty;
     else {
       d.uncosted += e.amount;
       const name = String(e.row.subcategory || "?").trim();
@@ -1128,14 +1131,15 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
       if (typed.has(day.date)) payCost = typed.get(day.date) * Math.min(1, d.pay / all);
       else { missing += d.pay; t.missingPayDays++; }
     }
-    const cost = round(d.itemCost + payCost);
-    const profit = round(sales - missing - cost);
+    // Sales with no cost yet are costed at their sale price (no profit on them) and stay marked as missing.
+    const cost = round(d.itemCost + payCost + missing);
+    const profit = round(sales - cost);
     out.push({ date: day.date, sales, cost, profit, missingSales: round(missing) });
     t.sales += sales; t.itemSales += d.item; t.paySales += d.pay;
     t.itemCost += d.itemCost; t.payCost += payCost; t.missingSales += missing;
   }
-  const cost = round(t.itemCost + t.payCost);
-  const profit = round(t.sales - t.missingSales - cost);
+  const cost = round(t.itemCost + t.payCost + t.missingSales);
+  const profit = round(t.sales - cost);
   const pusanShare = round(profit * PUSANMART_SETTLE_SHARE);
   return {
     share: PUSANMART_SETTLE_SHARE,

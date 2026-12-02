@@ -2208,7 +2208,8 @@
       days: r.days.map(function (d) {
         // missing = sales whose cost is not known yet (Pusan Pay day without typed cost + products without a unit cost),
         // same as the office REPORT's missingSales, so both mark the same orange days.
-        return { date: d.date, sales: d.sales, cost: d.cost != null ? d.cost : d.knownCost,
+        // cost: sales without a cost yet are costed at their sale price (settleCost), same as the office REPORT
+        return { date: d.date, sales: d.sales, cost: d.settleCost != null ? d.settleCost : d.cost != null ? d.cost : d.knownCost,
                  missing: (d.pay && d.pay.missing ? d.pay.sales : 0) + (d.items && d.items.uncostedSales || 0) };
       })
     });

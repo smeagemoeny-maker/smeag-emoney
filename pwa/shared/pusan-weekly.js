@@ -22,8 +22,8 @@
       wd: ['월MON', '화TUE', '수WED', '목Thu', '금Fri', '토Sat', '일Sun'],
       sales: 'SALE매출(수입)', cost: 'cost 매입가', net: 'net 넷가', sme: function (p) { return 'SME 넷가 (' + p + '%)'; },
       totHd: function (p) { return ['SALE', 'cost', 'net', 'SME ' + p + '%', 'Pusan Mart']; },
-      missX: function (list) { return '⚠ 원가 미입력 (주황색 칸): ' + list + ' — Pusan Pay Cost Exp. 또는 상품 원가(Products) 입력 후 다시 출력하세요.'; },
-      missP: function (list) { return '⚠ 원가 미입력: ' + list; },
+      missX: function (list) { return '⚠ 원가 미입력 (주황색 칸): ' + list + ' — 원가가 없는 매출은 판매가를 원가로 계산했습니다(이익 0). Pusan Pay Cost Exp. 또는 상품 원가 입력 후 다시 출력하세요.'; },
+      missP: function (list) { return '⚠ 원가 미입력: ' + list + ' (판매가를 원가로 계산, 이익 0)'; },
       sheet: '주간보고', file: '부산마트_주간보고_', font: '맑은 고딕'
     },
     en: {
@@ -37,8 +37,8 @@
       wd: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
       sales: 'SALES', cost: 'COST', net: 'NET', sme: function (p) { return 'SME NET (' + p + '%)'; },
       totHd: function (p) { return ['SALES', 'COST', 'NET', 'SME ' + p + '%', 'Pusan Mart']; },
-      missX: function (list) { return '⚠ Cost not entered (orange cells): ' + list + ' — enter the Pusan Pay Cost Exp. or the product cost (Products) and export again.'; },
-      missP: function (list) { return '⚠ Cost not entered: ' + list; },
+      missX: function (list) { return '⚠ Cost not entered (orange cells): ' + list + ' — sales without a cost are costed at their sale price (no profit). Enter the Pusan Pay Cost Exp. or the product cost and export again.'; },
+      missP: function (list) { return '⚠ Cost not entered: ' + list + ' (costed at sale price, no profit)'; },
       sheet: 'Weekly', file: 'PusanMart_Weekly_Report_', font: 'Calibri'
     }
   };

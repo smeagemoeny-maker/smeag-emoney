@@ -136,19 +136,20 @@
           ? '\n\n\u26A0 Sales without a cost yet: ' + m(t.missingSales) +
             (t.missingPayDays ? ' (' + t.missingPayDays + ' day(s) of Pusan Pay without the typed Bizmatech "Cost Exp.")' : '') +
             (t.uncosted.length ? '\nProducts without a unit cost: ' + t.uncosted.map(function (u) { return u.name; }).join(', ') : '') +
-            '\nThey are left out of the profit until the cost is entered (MART > Daily Sales).'
+            '\nThey are costed at their sale price (no profit) until the cost is entered (MART > Daily Sales). A unit cost of 0 counts as not entered.'
           : '';
         var tips = [
           'Total sales (\uCD1D\uB9E4\uCD9C)\n= the Pusan Mart column total.\nBarcode sales ' + m(t.itemSales) + ' + Pusan Pay ' + m(t.paySales) + ' = ' + m(t.sales),
           'Cost (\uC6D0\uAC00)\nBarcode sales: quantity x unit cost (Bizmatech list) = ' + m(t.itemCost) +
-            '\nPusan Pay: the typed daily "Cost Exp." = ' + m(t.payCost) + '\n= ' + m(t.cost),
-          'Profit (\uC218\uC775)\n= sales with a known cost \u2212 cost\n= ' + m(t.costedSales) + ' \u2212 ' + m(t.cost) + ' = ' + m(t.profit),
+            '\nPusan Pay: the typed daily "Cost Exp." = ' + m(t.payCost) +
+            (t.missingSales > 0 ? '\nSales without a cost (costed at sale price) = ' + m(t.missingSales) : '') + '\n= ' + m(t.cost),
+          'Profit (\uC218\uC775)\n= sales \u2212 cost\n= ' + m(t.sales) + ' \u2212 ' + m(t.cost) + ' = ' + m(t.profit),
           'Pusan Mart share (\uBD80\uC0B0\uB9C8\uD2B8 \uC218\uC775 ' + pct + '%)\n= profit x ' + pct + '% = ' + m(t.pusanShare) +
             '\n\nPaid to Pusan Mart = cost + its share\n= ' + m(t.cost) + ' + ' + m(t.pusanShare) + ' = ' + m(t.settlement),
           'SMEAG share (SMEAG \uC218\uC775 ' + (100 - pct) + '%)\n= profit \u2212 Pusan Mart share = ' + m(t.smeagShare)
         ];
         pmCards.forEach(function (el, i) { el.setAttribute('data-tip', tips[i] + miss); el.classList.toggle('g2-pm-warn', t.missingSales > 0); });
-        q('pmnote').textContent = t.missingSales > 0 ? '\u26A0 ' + m(t.missingSales) + ' sales without cost (not in profit)' : '';
+        q('pmnote').textContent = t.missingSales > 0 ? '\u26A0 ' + m(t.missingSales) + ' sales without cost (costed at sale price)' : '';
       }
       // tooltips with this search's numbers: the formula of each card filled in from the TOTAL row
       function cardTips(t, v) {
@@ -395,7 +396,7 @@
           (pmOn()
             ? '<div class="pmt">PUSAN MART PROFIT (' + Math.round(pm.share * 100) + ' : ' + (100 - Math.round(pm.share * 100)) + ')</div><table class="stats"><tr>' +
               PM_CARDS.map(function (c, i) { return stat(c, pmVals[i].value); }).join('') + '</tr></table>' +
-              (pm.totals.missingSales > 0 ? '<div class="m9">Sales without a cost yet: ' + esc(OfficeKit.money(pm.totals.missingSales)) + ' (not in the profit)</div>' : '')
+              (pm.totals.missingSales > 0 ? '<div class="m9">Sales without a cost yet: ' + esc(OfficeKit.money(pm.totals.missingSales)) + ' (costed at sale price, no profit)</div>' : '')
             : '') +
           '<table class="wk"><colgroup><col style="width:30pt"><col style="width:80pt">' + cats.map(function () { return '<col>'; }).join('') + '</colgroup>' +
           '<thead><tr><th>NO</th><th>DATE</th>' + cats.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -530,7 +531,7 @@
           .concat(pmOn()
             ? ['Pusan Mart profit: Sales ' + pmVals[0].value + ' · Cost ' + pmVals[1].value + ' · Profit ' + pmVals[2].value +
                 ' · Pusan Mart ' + Math.round(pm.share * 100) + '% ' + pmVals[3].value + ' · SMEAG ' + (100 - Math.round(pm.share * 100)) + '% ' + pmVals[4].value +
-                (pm.totals.missingSales > 0 ? ' · Sales without cost (not in profit) ' + OfficeKit.money(pm.totals.missingSales) : '')]
+                (pm.totals.missingSales > 0 ? ' · Sales without cost (costed at sale price) ' + OfficeKit.money(pm.totals.missingSales) : '')]
             : []);
         // same marks as the screen: a saved manual value gets an orange cell, the SUM column a light blue one
         function cellFill(r, c) {
