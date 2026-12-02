@@ -55,6 +55,8 @@
   .srow b { font-variant-numeric: tabular-nums; }
   .empty { text-align: center; color: var(--ink2); padding: 36px 10px; }
   .note { color: var(--ink2); font-size: 12px; margin-top: 14px; text-align: center; }
+  .poster { text-align: center; margin-top: 14px; font-size: 13px; }
+  .poster a { color: var(--ink2); }
   .bottom { display: flex; justify-content: center; margin-top: 18px; }
 
 </style>
@@ -84,6 +86,7 @@
     <div class="err" id="err" role="alert"></div>
     <div class="busy" id="busy" hidden>Loading…</div>
   </section>
+  <div class="poster" id="posterLink"><a href="poster.html" target="_blank" rel="noopener">QR poster for this page (print A4)</a></div>
 
   <section id="result" hidden>
     <div class="card" id="who"></div>
@@ -145,6 +148,7 @@
       data = d;
       render();
       $('tap').hidden = true;
+      $('posterLink').hidden = true;
       $('result').hidden = false;
       window.scrollTo(0, 0);
     }).catch(function (e) {
@@ -198,6 +202,7 @@
     $('who').innerHTML = '';
     $('result').hidden = true;
     $('tap').hidden = false;
+    $('posterLink').hidden = false;
     $('err').textContent = '';
     days = 30; store = '';
     ['periods', 'storesFilter'].forEach(function (g) {
