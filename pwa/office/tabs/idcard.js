@@ -133,7 +133,7 @@
   var NATIONS = [
     ['kr', 'KOR', 'KOREA', 'SOUTH KOREA', 'KOREAN', 'ROK', 'REPUBLIC OF KOREA', 'KR'],
     ['jp', 'JPN', 'JAPAN', 'JAPANESE', 'JAP', 'JP'],
-    ['tw', 'TWN', 'TAIWAN', 'TAIWANESE', 'TAI', 'ROC', 'TW'],
+    ['tw', 'TWN', 'TAIWAN', 'TAIWANESE', 'TAI', 'TWA', 'ROC', 'TW'],
     ['cn', 'CHN', 'CHINA', 'CHINESE', 'PRC', 'CN', 'CHI'],
     ['hk', 'HKG', 'HONG KONG', 'HONGKONG', 'HK'],
     ['mo', 'MAC', 'MACAU', 'MACAO'],
