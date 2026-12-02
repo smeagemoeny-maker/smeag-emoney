@@ -2,7 +2,7 @@
    Used by the office REPORT tab (office/tabs/report.js) and the Pusan Mart app Report › Pay List (mart/mart.js, /report/).
 
    PusanWeekly.build({ days: [{ date:'YYYY-MM-DD', sales, cost, missing }], share: 0.5, campus, from, to }) -> P | null
-     net = sales - cost, SME = net x share, Pusan Mart = cost + SME; Mon–Sun week blocks + the month ledger.
+     net = sales - cost, SME = net x share, Pusan Mart = cost + SME; 7-day blocks from the period start + the month ledger.
    PusanWeekly.excel(P, lang)      -> Promise (downloads the .xlsx: sheet "주간보고"/"Weekly" + "DAILY", real formulas)
    PusanWeekly.html(P, lang)       -> HTML of the two tables (wrapped in .pmw; style with PusanWeekly.CSS)
    PusanWeekly.print(P, lang)      -> browser print dialog (A4 landscape; "Save as PDF")
@@ -45,6 +45,7 @@
   var MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
   function L(lang) { return T[lang] || T.ko; }
+  function wdOf(t, dt) { return t.wd[(dt.getDay() + 6) % 7]; }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function r2(n) { return Math.round(n * 100) / 100; }
   function ymd(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -65,10 +66,12 @@
       return { date: d.date, dt: ymd(d.date), sales: sales, cost: cost, net: net, sme: sme, pusan: r2(cost + sme),
                missing: num(d.missing), has: sales !== 0 || cost !== 0 };
     });
-    // Mon–Sun weeks covering the period
-    var first = new Date(days[0].dt); first.setDate(first.getDate() - (first.getDay() + 6) % 7);
+    // 7-day blocks starting on the period's first day (e.g. Wed–Tue = one block), not Monday-aligned
+    var startIso = o.from && o.from < days[0].date ? o.from : days[0].date;
+    var first = ymd(startIso);
     var byIso = {}; days.forEach(function (d) { byIso[d.date] = d; });
     var weeks = [], cur = new Date(first), lastIso = days[days.length - 1].date;
+    if (o.to && o.to > lastIso) lastIso = o.to;
     while (iso(cur) <= lastIso) {
       var wk = [];
       for (var i = 0; i < 7; i++) { var c = new Date(cur); c.setDate(c.getDate() + i); wk.push({ dt: c, d: byIso[iso(c)] || null }); }
@@ -143,7 +146,7 @@
       P.weeks.forEach(function (wk) {
         var h = r, dR = r + 1, sR = r + 2, cR = r + 3, nR = r + 4, mR = r + 5, pR = r + 6;
         put(ws, 'A' + h, t.item, HEAD);
-        t.wd.forEach(function (w, i) { put(ws, COLS[i] + h, w, HEAD); });
+        wk.forEach(function (x, i) { put(ws, COLS[i] + h, wdOf(t, x.dt), HEAD); });
         put(ws, 'I' + h, t.weekTot, HEAD);
         put(ws, 'A' + dR, 'DATE', LBL); put(ws, 'I' + dR, '', LBL);
         put(ws, 'A' + sR, t.sales, LBL);
@@ -248,7 +251,7 @@
           return cell(v === '' ? '' : m(v), (key === 'sales' || key === 'cost' ? 'in' : '') + (cls ? ' ' + cls : '') + (has && key === 'cost' && d.missing > 0 ? ' miss' : ''));
         }).join('') + cell(k == null ? '' : m(r2(s[k])), 'tot' + (cls ? ' ' + cls + ' red' : '')) + '</tr>';
       }
-      h += '<tr class="hd"><th>' + esc(t.item) + '</th>' + t.wd.map(function (w) { return '<th>' + w + '</th>'; }).join('') + '<th>' + esc(t.weekTot) + '</th></tr>' +
+      h += '<tr class="hd"><th>' + esc(t.item) + '</th>' + wk.map(function (x) { return '<th>' + wdOf(t, x.dt) + '</th>'; }).join('') + '<th>' + esc(t.weekTot) + '</th></tr>' +
         line('DATE', null, 'date') + line(t.sales, 's', 'sales') + line(t.cost, 'c', 'cost') +
         line(t.net, 'n', 'net') + line(t.sme(pct), 'm', 'sme') + line('Pusan Mart', 'p', 'pusan', 'pm') +
         '<tr class="gap"><td colspan="9"></td></tr>';
