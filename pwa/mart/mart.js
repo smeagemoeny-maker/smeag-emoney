@@ -2210,14 +2210,20 @@
       })
     });
   }
-  // Week navigation (Mon–Sun): n = -1 previous week, 0 this week, +1 next week (relative to the shown From date).
+  // Report week = Wednesday ~ Tuesday (Pusan Mart settlement week).
+  // "이번주" = last week's Wednesday ~ this week's Tuesday, i.e. the Wed–Tue block that ends on the Tuesday of
+  // today's Mon–Sun calendar week (Wed–Sun: the week that just closed; Mon–Tue: the week still running).
+  // n = -1 previous week, 0 this week, +1 next week (relative to the shown From date).
   // Buttons above the weekly report + keyboard ← (전주) / ↓ (이번주) / → (다음주) on Pay List > Daily Closing.
-  function wkMonday(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
+  function wkWednesday(d) { return addDays(d, -((d.getDay() + 4) % 7)); }   // the Wednesday on/before d
+  function wkThisStart() {
+    var t = new Date(), tue = addDays(t, 1 - ((t.getDay() + 6) % 7));         // Tuesday of this Mon–Sun week
+    return addDays(tue, -6);
+  }
   function wkShift(n) {
     var p = String(S.start || '').split('-');
-    var base = n === 0 || p.length !== 3 ? new Date() : addDays(new Date(+p[0], +p[1] - 1, +p[2]), 7 * n);
-    var mon = wkMonday(base);
-    S.start = ymd(mon); S.end = ymd(addDays(mon, 6)); S.error = null;
+    var wed = n === 0 || p.length !== 3 ? wkThisStart() : addDays(wkWednesday(new Date(+p[0], +p[1] - 1, +p[2])), 7 * n);
+    S.start = ymd(wed); S.end = ymd(addDays(wed, 6)); S.error = null;
     runPayList();
   }
   function weekNav() {
@@ -2258,8 +2264,8 @@
       }, false, ' style="height:38px;flex:1"') +
       primaryBtn(en ? '🖨 Print' : '🖨 주간보고 인쇄', function () { window.PusanWeekly.print(P, lang); }, false, ' style="height:38px;flex:1"') +
       '</div>' +
-      txt(en ? 'Pick a Mon–Sun range above for one week. Orange = Pusan Pay cost not entered yet.'
-             : '위 기간을 월~일로 고르면 한 주 보고서가 됩니다. 주황색 = Pusan Pay 원가 미입력.', 'font-size:10.5px;color:var(--ink3);padding-top:6px') +
+      txt(en ? 'One report week = Wednesday ~ Tuesday. Orange = Pusan Pay cost not entered yet.'
+             : '주간보고 한 주 = 수요일 ~ 화요일. 주황색 = Pusan Pay 원가 미입력.', 'font-size:10.5px;color:var(--ink3);padding-top:6px') +
       '</div>';
     return h;
   }
