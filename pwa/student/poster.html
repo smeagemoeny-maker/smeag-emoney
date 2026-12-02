@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMEAG My Balance QR Poster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a notice taped by the cafe / mart counter, pointing to /student/
+   IDEA a printed A4 counter sign, SMEAG orange header band, one giant QR
+   PICTURE the QR itself, as large as the sheet allows
+   COLOUR white sheet, ink #1d1b19, SMEAG orange #e85a24, sand #f1efea around the sheet
+   TYPE Noto Sans KR 900 + Noto Sans KR
+   LAYOUT one A4 sheet centred; phone: the sheet fills the width */
+:root{color-scheme:light dark;--bg:light-dark(#f1efea,#141210);--ink:#1d1b19;--or:#e85a24;--muted:#625b53}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;color:var(--ink);padding-block:28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.sheet{background:#fff;color:var(--ink);width:min(100%,720px);aspect-ratio:210/297;margin:0 auto;display:flex;flex-direction:column;box-shadow:0 1px 0 #0001,0 12px 30px -18px #0005;overflow:hidden}
+.band{background:var(--or);color:#fff;padding:5.5% 7% 4.5%}
+.brand{font-weight:700;font-size:clamp(12px,2.2vw,16px);opacity:.92}
+h1{margin:.3em 0 0;font-weight:900;font-size:clamp(28px,7vw,54px);line-height:1.05;letter-spacing:-.02em}
+.langs{margin-top:.6em;font-size:clamp(12px,2.1vw,15px);display:flex;flex-wrap:wrap;gap:4px 16px;opacity:.95}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4% 7% 2%}
+.qr{width:62%;aspect-ratio:1;padding:3%;border:3px solid var(--ink);border-radius:14px;position:relative}
+.qr svg{width:100%;height:100%;display:block}
+.qr::before,.qr::after{content:"";position:absolute;width:16%;height:16%;border:6px solid var(--or)}
+.qr::before{top:-10px;left:-10px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.qr::after{bottom:-10px;right:-10px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.url{margin-top:3%;font:700 clamp(14px,2.8vw,21px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.01em;overflow-wrap:anywhere;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%;padding:0 7% 4%}
+.step{border-top:3px solid var(--ink);padding-top:8px}
+.step b{display:block;font-size:clamp(13px,2.5vw,18px);line-height:1.2}
+.step span{font-size:clamp(11px,1.9vw,14px);color:var(--muted);line-height:1.35;display:block;margin-top:3px}
+.step b .n{display:inline;color:var(--or);font-size:inherit;font-weight:900;margin:0 6px 0 0}
+.foot{border-top:1px solid #e4e0d8;padding:2.6% 7%;font-size:clamp(11px,1.8vw,13px);color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.files{max-width:720px;margin:18px auto 0;color:light-dark(#625b53,#b5ada3);font-size:13px}
+@media print{body{background:#fff;padding:0}.sheet{width:100%;box-shadow:none}.files{display:none}@page{size:A4;margin:0}}
+</style>
+<div class="sheet">
+  <div class="band">
+    <div class="brand">SMEAG GLOBAL EDUCATION · E-MONEY</div>
+    <h1>Scan to check your balance</h1>
+    <div class="langs"><span>잔액 확인</span><span>残高確認</span><span>查詢餘額</span><span>Kiểm tra số dư</span></div>
+  </div>
+  <div class="main">
+    <div class="qr">
+<svg role="img" aria-label="QR code: smeag-estore.vercel.app/student" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 370"><g transform="scale(10)"><path fill="#fff" d="M0 0h37v37h-37z"/><path stroke="#000" d="M4 4.5h7m1 0h2m1 0h1m1 0h2m2 0h2m3 0h7m-29 1h1m5 0h1m1 0h6m5 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h3m4 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h4m2 0h2m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h1m1 0h3m3 0h1m3 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m1 0h3m1 0h1m1 0h1m-19 1h1m2 0h6m1 0h3m1 0h2m1 0h1m3 0h1m2 0h1m1 0h3m-28 1h1m2 0h2m1 0h1m2 0h1m1 0h1m2 0h1m2 0h3m2 0h2m1 0h2m-28 1h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h1m2 0h1m5 0h1m1 0h1m-26 1h3m6 0h1m1 0h1m4 0h1m2 0h2m1 0h3m2 0h1m-28 1h4m1 0h3m1 0h2m2 0h2m3 0h5m4 0h1m-29 1h1m1 0h2m1 0h1m3 0h4m1 0h3m1 0h1m3 0h7m-27 1h1m2 0h3m2 0h3m1 0h2m3 0h1m3 0h2m1 0h1m1 0h1m-29 1h2m1 0h1m1 0h1m1 0h2m1 0h3m2 0h2m2 0h6m1 0h1m1 0h1m-27 1h3m1 0h1m2 0h1m1 0h2m1 0h3m6 0h1m1 0h1m-26 1h2m3 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h3m3 0h1m1 0h2m-28 1h2m1 0h1m1 0h3m3 0h5m1 0h1m1 0h1m2 0h1m1 0h2m2 0h1m-29 1h2m2 0h1m3 0h1m1 0h2m1 0h4m1 0h1m2 0h1m1 0h1m1 0h2m-27 1h2m1 0h1m2 0h1m1 0h1m4 0h1m2 0h3m1 0h8m-20 1h3m2 0h6m1 0h1m3 0h2m-26 1h7m1 0h2m3 0h1m1 0h1m3 0h2m1 0h1m1 0h2m-26 1h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h5m3 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m1 0h6m1 0h1m3 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h3m1 0h4m6 0h1m-29 1h1m1 0h3m1 0h1m3 0h7m1 0h1m4 0h2m1 0h3m-29 1h1m5 0h1m3 0h1m1 0h2m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m-29 1h7m1 0h2m2 0h2m1 0h2m2 0h2m1 0h4"/></g></svg>
+    </div>
+    <div class="url">smeag-estore.vercel.app/student</div>
+  </div>
+  <div class="steps">
+    <div class="step"><b><span class="n">1</span>Scan</b><span>Open your phone camera and point it at the QR code.</span></div>
+    <div class="step"><b><span class="n">2</span>Student ID</b><span>Type the student ID printed on your SMEAG card. No PIN needed.</span></div>
+    <div class="step"><b><span class="n">3</span>Balance</b><span>See your balance and purchases at the cafe, mart and Pusan Mart.</span></div>
+  </div>
+  <div class="foot"><span>No card or ID? Use your passport number, or ask the SMEAG office.</span><span>Close the page when you finish.</span></div>
+</div>
