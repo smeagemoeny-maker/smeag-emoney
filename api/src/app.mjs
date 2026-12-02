@@ -36,6 +36,7 @@ import { httpError } from "./repository.mjs";
 import { PUSAN_MART, checkoutCategory, filterProductsForStore } from "./stores.mjs";
 import * as office from "./office.mjs";
 import * as studentPassport from "./studentPassport.mjs";
+import * as nationalitySync from "./nationalitySync.mjs";
 import { adminPurchases, purchaseCampuses, studentPurchasesById, studentPurchasesByQr, studentQrLinks } from "./purchases.mjs";
 import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
@@ -333,6 +334,9 @@ const routes = [
   officeRoute("POST", /^\/api\/office\/people\/qr-links$/, ({ body }) => studentQrLinks(body?.ids)),
   // ID CARD › PASSPORT SYNC (smeadmin -> student_identity, a batch per call) / SET PASSPORT (one student by hand).
   officeRoute("POST", /^\/api\/office\/passports\/sync$/, ({ body, session }) => studentPassport.syncBatch(body || {}, session.loginId)),
+  // ID CARD › NAT SYNC: preview a batch from smeadmin (no write), then save the confirmed list
+  officeRoute("POST", /^\/api\/office\/nationalities\/preview$/, ({ body }) => nationalitySync.previewBatch(body || {})),
+  officeRoute("POST", /^\/api\/office\/nationalities\/apply$/, ({ body }) => nationalitySync.apply(body || {})),
   officeRoute("POST", /^\/api\/office\/people\/(\d+)\/passport$/, ({ match, body, session }) =>
     studentPassport.setPassport(match[1], body || {}, session.loginId)),
   officeRoute("PATCH", /^\/api\/office\/people\/(\d+)$/, ({ match, body }) => office.updatePerson(match[1], body)),
