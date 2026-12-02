@@ -1080,7 +1080,18 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
   const itemKeys = new Set(PUSANMART_ITEM_CATEGORIES.map(nameKey));
   const isItem = (e) => e.table !== "PusanmartPayments" && itemKeys.has(nameKey(e.row.category));
   const itemRows = entries.filter((e) => e.col === "Pusan Mart" && isItem(e));
-  const costs = itemRows.length ? await pusanmartUnitCosts() : new Map();
+  // Each store's barcode lines take the unit cost from that store's own list (Encanto: "PUSAN MART ENCANTO"
+  // first, like the closing report); a name missing there falls back to the other store's list.
+  const encantoKey = nameKey(PUSANMART_ENCANTO_ITEM_CATEGORY);
+  const [capitalCosts, encantoCosts] = itemRows.length
+    ? await Promise.all([pusanmartUnitCosts("PUSAN MART"), pusanmartUnitCosts("PUSAN MART ENCANTO")])
+    : [new Map(), new Map()];
+  const costOf = (e) => {
+    const key = nameKey(e.row.subcategory);
+    const [own, other] = nameKey(e.row.category) === encantoKey ? [encantoCosts, capitalCosts] : [capitalCosts, encantoCosts];
+    const p = own.get(key);
+    return p && p.cost != null ? p : other.get(key);
+  };
   const uncostedNames = new Map();
   for (const e of entries) {
     if (e.col !== "Pusan Mart") continue;
@@ -1089,7 +1100,7 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
     d.item += e.amount;
     const sign = e.amount < 0 ? -1 : 1;
     const qty = Number(e.row.quantity || 0);
-    const p = costs.get(nameKey(e.row.subcategory));
+    const p = costOf(e);
     if (p && p.cost != null) d.itemCost += sign * p.cost * qty;
     else {
       d.uncosted += e.amount;
