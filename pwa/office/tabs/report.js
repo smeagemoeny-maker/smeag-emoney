@@ -104,7 +104,7 @@
         '<button class="flat g2-btn b" data-k="excel" style="left:190px;top:170px;width:120px;height:40px;background:#1D6F42">EXPORT EXCEL</button>' +
         '<button class="flat g2-btn" data-k="folder" style="left:320px;top:170px;width:170px;height:40px;background:#4682B4">OPEN PDF FOLDER</button>' +
         '<button class="flat g2-btn b" data-k="pmxls" style="left:500px;top:170px;width:200px;height:40px;background:#1F4E78" ' +
-          'title="Pusan Mart weekly profit report (same layout as the 부산마트_주간보고 Excel). SEARCH with the Pusan Mart column first.">' +
+          'title="Pusan Mart weekly profit report, by STORE (ENCANTO → Pusan Mart (Encanto), other campuses → Pusan Mart (Capital)) — same numbers as the Pusan Mart app Pay List. SEARCH with the Pusan Mart column first.">' +
           '부산마트 주간보고 EXCEL</button>' +
         '<button class="flat g2-btn" data-k="pmprint" style="left:710px;top:170px;width:120px;height:40px;background:#2E75B6">주간보고 인쇄</button>' +
         '<div class="g2-combo" style="left:840px;top:178px;width:100px;height:25px" title="Language of the Pusan Mart weekly report (Excel / print)">' +
@@ -558,28 +558,52 @@
       try { q('pmlang').value = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ko'; } catch (e) { /* ignore */ }
       q('pmlang').addEventListener('change', function () { try { localStorage.setItem(LANG_KEY, this.value); } catch (e) { /* ignore */ } });
       function pmLang() { return q('pmlang').value === 'en' ? 'en' : 'ko'; }
+      /* Settlement basis = the STORE (every sale of that Pusan Mart, whoever bought), the same numbers as the
+         Pusan Mart app Pay List weekly report. A student campus (ENCANTO, CAPITAL, ...) only counts its own
+         students, so for the 주간보고 it is replaced by its store: ENCANTO -> PUSAN MART ENCANTO, others -> PUSAN MART. */
+      function storeOf(campus) {
+        var c = String(campus || '').trim().toUpperCase();
+        if (c === 'PUSAN MART' || c === 'PUSAN MART ENCANTO') return c;
+        return c === 'ENCANTO' ? 'PUSAN MART ENCANTO' : 'PUSAN MART';
+      }
+      function weeklyFrom(share, store, from, to, pmDays, salesBy) {
+        return window.PusanWeekly.build({
+          share: share || 0.5, campus: store, from: from, to: to,
+          days: pmDays.map(function (d) {
+            return { date: d.date, sales: salesBy[d.date] != null ? salesBy[d.date] : num(d.sales), cost: num(d.cost), missing: num(d.missingSales) };
+          })
+        });
+      }
       function pmData() {
         if (!loaded || !pm || !pm.days || selCats().indexOf('Pusan Mart') < 0) {
           ctx.messageBox('SEARCH first, with the "Pusan Mart" column shown (Columns).', 'SMEAG', 'OK', 'info');
           return null;
         }
-        var salesBy = {};
-        currentRows().forEach(function (r) { salesBy[r.DATE] = num(r['Pusan Mart']); });
-        return window.PusanWeekly.build({
-          share: pm.share || 0.5, campus: loaded.campus, from: loaded.from, to: loaded.to,
-          days: pm.days.map(function (d) {
-            return { date: d.date, sales: salesBy[d.date] != null ? salesBy[d.date] : num(d.sales), cost: num(d.cost), missing: num(d.missingSales) };
-          })
+        var store = storeOf(loaded.campus);
+        if (store === String(loaded.campus).toUpperCase()) {
+          var salesBy = {};
+          currentRows().forEach(function (r) { salesBy[r.DATE] = num(r['Pusan Mart']); });
+          return Promise.resolve(weeklyFrom(pm.share, store, loaded.from, loaded.to, pm.days, salesBy));
+        }
+        var path = '/api/office/report?campus=' + encodeURIComponent(store) + '&from=' + loaded.from + '&to=' + loaded.to;
+        return ctx.api.request('GET', path).then(function (res) {
+          var p = res.pusanMart;
+          if (!p || !p.days) throw new Error('No Pusan Mart data for ' + store + '.');
+          var by = {};
+          (res.days || []).forEach(function (d) { if (d.values && d.values['Pusan Mart'] != null) by[d.date] = num(d.values['Pusan Mart']); });
+          return weeklyFrom(p.share, store, loaded.from, loaded.to, p.days, by);
         });
       }
       function pusanExcel() {
-        var P = pmData(); if (!P) return;
-        return OfficeKit.busy(q('pmxls'), window.PusanWeekly.excel(P, pmLang())).catch(OfficeKit.fail(ctx, 'Excel export'));
+        var job = pmData(); if (!job) return;
+        return OfficeKit.busy(q('pmxls'), job.then(function (P) { return window.PusanWeekly.excel(P, pmLang()); }))
+          .catch(OfficeKit.fail(ctx, 'Excel export'));
       }
       /* 주간보고 인쇄: the same tables on A4 landscape (browser print -> printer or "Save as PDF") */
       function pusanPrint() {
-        var P = pmData(); if (!P) return;
-        window.PusanWeekly.print(P, pmLang());
+        var job = pmData(); if (!job) return;
+        return OfficeKit.busy(q('pmprint'), job.then(function (P) { window.PusanWeekly.print(P, pmLang()); }))
+          .catch(OfficeKit.fail(ctx, 'Print'));
       }
 
       q('pmxls').addEventListener('click', pusanExcel);

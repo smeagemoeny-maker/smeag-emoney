@@ -22,7 +22,7 @@
       wd: ['월MON', '화TUE', '수WED', '목Thu', '금Fri', '토Sat', '일Sun'],
       sales: 'SALE매출(수입)', cost: 'cost 매입가', net: 'net 넷가', sme: function (p) { return 'SME 넷가 (' + p + '%)'; },
       totHd: function (p) { return ['SALE', 'cost', 'net', 'SME ' + p + '%', 'Pusan Mart']; },
-      missX: function (list) { return '⚠ 원가 미입력 (주황색 칸): ' + list + ' — Pusan Pay Cost Exp. 입력 후 다시 출력하세요.'; },
+      missX: function (list) { return '⚠ 원가 미입력 (주황색 칸): ' + list + ' — Pusan Pay Cost Exp. 또는 상품 원가(Products) 입력 후 다시 출력하세요.'; },
       missP: function (list) { return '⚠ 원가 미입력: ' + list; },
       sheet: '주간보고', file: '부산마트_주간보고_', font: '맑은 고딕'
     },
@@ -37,7 +37,7 @@
       wd: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'],
       sales: 'SALES', cost: 'COST', net: 'NET', sme: function (p) { return 'SME NET (' + p + '%)'; },
       totHd: function (p) { return ['SALES', 'COST', 'NET', 'SME ' + p + '%', 'Pusan Mart']; },
-      missX: function (list) { return '⚠ Cost not entered (orange cells): ' + list + ' — enter the Pusan Pay Cost Exp. and export again.'; },
+      missX: function (list) { return '⚠ Cost not entered (orange cells): ' + list + ' — enter the Pusan Pay Cost Exp. or the product cost (Products) and export again.'; },
       missP: function (list) { return '⚠ Cost not entered: ' + list; },
       sheet: 'Weekly', file: 'PusanMart_Weekly_Report_', font: 'Calibri'
     }
@@ -56,6 +56,14 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function money(n) { return num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  // One name per store on every printout (office REPORT sends 'PUSAN MART ENCANTO', the mart app 'Pusan Mart Encanto').
+  function storeLabel(c) {
+    var k = String(c || 'Pusan Mart').trim().replace(/\s+/g, ' ').toUpperCase();
+    if (k === 'PUSAN MART') return 'Pusan Mart (Capital)';
+    if (k === 'PUSAN MART ENCANTO') return 'Pusan Mart (Encanto)';
+    return String(c);
+  }
 
   function build(o) {
     var share = o.share || 0.5;
@@ -82,7 +90,7 @@
     days.forEach(function (d) { var m = MONTHS[d.dt.getMonth()]; if (months.indexOf(m) < 0) months.push(m); });
     var tot = { sales: 0, cost: 0, net: 0, sme: 0, pusan: 0 };
     days.forEach(function (d) { ['sales', 'cost', 'net', 'sme', 'pusan'].forEach(function (k) { tot[k] = r2(tot[k] + d[k]); }); });
-    return { share: share, campus: o.campus || 'Pusan Mart', from: o.from || days[0].date, to: o.to || lastIso,
+    return { share: share, campus: storeLabel(o.campus), from: o.from || days[0].date, to: o.to || lastIso,
              days: days, weeks: weeks, months: months, tot: tot,
              missingDays: days.filter(function (d) { return d.missing > 0; }) };
   }

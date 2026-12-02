@@ -537,7 +537,7 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
   if (from > to) throw httpError(400, "Start date must be on or before the end date.");
   const blank = () => ({
     payOrders: new Set(), paySales: 0, payGross: 0,
-    itemOrders: new Set(), itemSales: 0, itemGross: 0, itemCost: 0, itemQty: 0, itemLines: 0, uncosted: new Map(),
+    itemOrders: new Set(), itemSales: 0, itemGross: 0, itemCost: 0, itemQty: 0, itemLines: 0, uncosted: new Map(), uncostedSales: 0,
   });
   const agg = new Map();
   const dayOf = (key) => { if (!agg.has(key)) agg.set(key, blank()); return agg.get(key); };
@@ -563,12 +563,24 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
     d.payGross += round(paid / (1 - rate));
   }
 
-  const costs = itemRows.length ? await pusanmartUnitCosts(encanto ? "PUSAN MART ENCANTO" : "PUSAN MART") : new Map();
+  // Same unit cost rule as the office REPORT (pusanmartProfit): the store's own list first, and a name with no
+  // cost there takes the other store's cost, so both screens settle with the same numbers.
+  const [ownCosts, otherCosts] = itemRows.length
+    ? await Promise.all([
+      pusanmartUnitCosts(encanto ? "PUSAN MART ENCANTO" : "PUSAN MART"),
+      pusanmartUnitCosts(encanto ? "PUSAN MART" : "PUSAN MART ENCANTO"),
+    ])
+    : [new Map(), new Map()];
+  const costOf = (name) => {
+    const key = nameKey(name);
+    const p = ownCosts.get(key);
+    return p && p.cost != null ? p : otherCosts.get(key) || p;
+  };
   for (const b of itemRows) {
     const d = dayOf(phDateTime(b.transaction_date).slice(0, 10));
     const qty = Number(b.quantity || 0);
     const paid = Number(b.payment || 0);
-    const p = costs.get(nameKey(b.subcategory));
+    const p = costOf(b.subcategory);
     d.itemOrders.add(b.order ?? `id:${b.id}`);
     d.itemSales += paid;
     d.itemQty += qty;
@@ -578,6 +590,7 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
     else {
       const name = String(b.subcategory || "?").trim();
       d.uncosted.set(name, (d.uncosted.get(name) || 0) + qty);
+      d.uncostedSales += paid;
     }
   }
 
@@ -621,6 +634,8 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
       items: {
         count: a.itemOrders.size, lines: a.itemLines, qty: a.itemQty, sales: round(a.itemSales), cost: itemCost,
         uncosted: [...a.uncosted].map(([name, qty]) => ({ name, qty })),
+        // barcode sales of products with no unit cost in either store's list (orange "cost missing" in the weekly report)
+        uncostedSales: round(a.uncostedSales),
       },
       // the typed Pusan Pay cost so far, even when the day still has no sales
       typedCost: payCost,

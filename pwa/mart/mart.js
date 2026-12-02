@@ -2206,7 +2206,10 @@
     return window.PusanWeekly.build({
       share: r.settleShare || 0.5, campus: r.campus || S.campus || MART_CAMPUS, from: S.start, to: S.end || S.start,
       days: r.days.map(function (d) {
-        return { date: d.date, sales: d.sales, cost: d.cost != null ? d.cost : d.knownCost, missing: d.pay && d.pay.missing ? d.pay.sales : 0 };
+        // missing = sales whose cost is not known yet (Pusan Pay day without typed cost + products without a unit cost),
+        // same as the office REPORT's missingSales, so both mark the same orange days.
+        return { date: d.date, sales: d.sales, cost: d.cost != null ? d.cost : d.knownCost,
+                 missing: (d.pay && d.pay.missing ? d.pay.sales : 0) + (d.items && d.items.uncostedSales || 0) };
       })
     });
   }
