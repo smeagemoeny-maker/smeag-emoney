@@ -2210,6 +2210,24 @@
       })
     });
   }
+  // Week navigation (Mon–Sun): n = -1 previous week, 0 this week, +1 next week (relative to the shown From date).
+  // Buttons above the weekly report + keyboard ← (전주) / ↓ (이번주) / → (다음주) on Pay List > Daily Closing.
+  function wkMonday(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
+  function wkShift(n) {
+    var p = String(S.start || '').split('-');
+    var base = n === 0 || p.length !== 3 ? new Date() : addDays(new Date(+p[0], +p[1] - 1, +p[2]), 7 * n);
+    var mon = wkMonday(base);
+    S.start = ymd(mon); S.end = ymd(addDays(mon, 6)); S.error = null;
+    runPayList();
+  }
+  function weekNav() {
+    var en = wkLang() === 'en';
+    return '<div class="row" style="gap:8px;padding-bottom:8px">' +
+      secondaryBtn(en ? '◀ Prev week' : '◀ 전주', function () { wkShift(-1); }, false, ' style="flex:1"') +
+      secondaryBtn(en ? 'This week' : '이번주', function () { wkShift(0); }, false, ' style="flex:1"') +
+      secondaryBtn(en ? 'Next week ▶' : '다음주 ▶', function () { wkShift(1); }, false, ' style="flex:1"') + '</div>' +
+      txt(en ? 'Keyboard: ← prev week · ↓ this week · → next week' : '키보드: ← 전주 · ↓ 이번주 · → 다음주', 'font-size:10.5px;color:var(--ink3);padding-bottom:8px');
+  }
   function weeklyCard(r) {
     var P = weeklyData(r);
     if (!P) return '';
@@ -2517,7 +2535,7 @@
         'Cost + ' + pct + '% of PFT' + (prov ? ' · final after Pusan Pay cost is saved' : '')) + '</div>' + spacer(12);
 
     if (r.costTableMissing) h += txt('The cost table is not set up yet (admin: run supabase_pusanmart_daily_cost.sql).', 'font-size:11.5px;color:var(--out);padding-bottom:8px');
-    h += weeklyCard(r);
+    h += weekNav() + weeklyCard(r);
 
     // closing report of the selected day
     var cd = dailyRow(S.costDate);
@@ -2903,6 +2921,18 @@
       if (!S.login.loading) { doLogin(S.login); render(); }
     }
   }
+  // Pay List > Daily Closing: ← previous week, ↓ this week, → next week (not while typing in a field).
+  function onWeekKey(e) {
+    if (route !== 'paylist' || !S || S.view !== 'daily' || S.detail || S.loading) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    var n = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' ? 0 : null;
+    if (n === null) return;
+    e.preventDefault();
+    wkShift(n);
+    render();
+  }
   function onDemoClick(e) {
     var b = e.target.closest('[data-demo]');
     if (!b) return;
@@ -2923,6 +2953,7 @@
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
     root.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onWeekKey);
     root.addEventListener('error', onImgError, true);
     if (PARAMS.get('demo') === '1') {
       demoEl = document.createElement('div');
