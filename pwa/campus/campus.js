@@ -64,7 +64,7 @@
       fullNameHint: 'As on your passport, e.g. KIM MINJI', startDate: 'First day of your course', startDateHint: 'The Monday your classes started at SMEAG.',
       findBtn: 'Find my student ID', foundId: 'Your student ID', useThisId: 'Use this ID', backToSignIn: 'Back to sign in',
       qrMode: 'Signed in with your personal QR code', qrHint: 'This shows your balance and history only. Sign in with your student ID and PIN to send requests, see scores or freeze your card.',
-      qrSignin: 'Sign in with PIN', qrClose: 'Close', qrLoading: 'Opening your account…',
+      qrSignin: 'Sign in with PIN', qrClose: 'Close', qrLoading: 'Opening your account…', qrHelp: 'How it works',
       inAppNfc: 'This page is open inside an app (Messenger, KakaoTalk…). Card reading only works in Chrome.', openChrome: 'Open in Chrome', nfcDenied: 'NFC permission was blocked. Open this page in Chrome, allow NFC, and make sure NFC is on in your phone settings. Or use the office code.', nfcOff: 'Turn on NFC in your phone settings, then try again.'
     },
     ko: {
@@ -80,7 +80,7 @@
       quick: '바로 신청', latestNotices: '공지사항', seeAll: '전체 보기', myOpen: '오피스 처리 대기', none: '아직 없습니다.',
       last30: '최근 30일', topUps: '충전', spent: '사용', all: '전체', in: '충전', out: '사용', loadMore: '더 보기',
       qrMode: '개인 QR 코드로 로그인됨', qrHint: '잔액과 사용내역만 볼 수 있어요. 신청·점수·카드 정지는 학번과 PIN으로 로그인하세요.',
-      qrSignin: 'PIN으로 로그인', qrClose: '닫기', qrLoading: '계정을 여는 중…',
+      qrSignin: 'PIN으로 로그인', qrClose: '닫기', qrLoading: '계정을 여는 중…', qrHelp: '사용법',
       freeze: '카드 정지', unfreeze: '정지 해제', freezeAsk: '카드를 정지할까요? 해제할 때까지 누구도 결제할 수 없습니다.', freezeYes: '네, 정지합니다',
       cancel: '취소', frozenToast: '카드를 정지했습니다', unfrozenToast: '정지를 해제했습니다', topUpWhere: '충전은 SMEAG 오피스에서 현금으로 합니다.',
       newRequest: '새 신청', myRequests: '내 신청 내역', send: '신청하기', sending: '보내는 중…', sent: '신청했습니다',
@@ -589,7 +589,8 @@
       (viewOnly() ? '<section class="card"><div class="small muted">' + esc([p.studentId, p.campus].filter(Boolean).join(' · ')) + '</div>' +
         '<div class="row" style="margin-top:6px"><div class="grow"><b>' + esc(t('qrMode')) + '</b><div class="small muted">' + esc(t('qrHint')) + '</div></div></div>' +
         '<div class="row" style="margin-top:10px;gap:8px"><button type="button" class="btn small" id="qrSignin">' + esc(t('qrSignin')) + '</button>' +
-        '<button type="button" class="btn ghost small" id="signOutBtn">' + esc(t('qrClose')) + '</button></div></section>' : '') +
+        '<button type="button" class="btn ghost small" id="signOutBtn">' + esc(t('qrClose')) + '</button>' +
+        '<a class="small" style="margin-left:auto;color:inherit" href="../qr-help/">' + esc(t('qrHelp')) + '</a></div></section>' : '') +
       balanceCard() +
       (sum ? '<div class="stats"><div class="stat"><span>' + esc(t('last30')) + ' · ' + esc(t('topUps')) + '</span><b class="pos">+' + esc(peso(sum.topUps)) + '</b></div>' +
         '<div class="stat"><span>' + esc(t('last30')) + ' · ' + esc(t('spent')) + '</span><b>−' + esc(peso(sum.spent)) + '</b></div></div>' : '') +
