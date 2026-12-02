@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);font:16px/1.5 "Noto Sans KR",system-ui,sans-s
 h1{margin:.3em 0 0;font-weight:900;font-size:clamp(28px,7vw,54px);line-height:1.05;letter-spacing:-.02em}
 .langs{margin-top:.6em;font-size:clamp(12px,2.1vw,15px);display:flex;flex-wrap:wrap;gap:4px 16px;opacity:.95}
 .main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4% 7% 2%}
-.qr{width:62%;aspect-ratio:1;padding:3%;border:3px solid var(--ink);border-radius:14px;position:relative}
+.qr{width:50%;aspect-ratio:1;padding:3%;border:3px solid var(--ink);border-radius:14px;position:relative}
 .qr svg{width:100%;height:100%;display:block}
 .qr::before,.qr::after{content:"";position:absolute;width:16%;height:16%;border:6px solid var(--or)}
 .qr::before{top:-10px;left:-10px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
@@ -33,6 +33,7 @@ h1{margin:.3em 0 0;font-weight:900;font-size:clamp(28px,7vw,54px);line-height:1.
 .step b{display:block;font-size:clamp(13px,2.5vw,18px);line-height:1.2}
 .step span{font-size:clamp(11px,1.9vw,14px);color:var(--muted);line-height:1.35;display:block;margin-top:3px}
 .step b .n{display:inline;color:var(--or);font-size:inherit;font-weight:900;margin:0 6px 0 0}
+.step .tr{list-style:none;margin:7px 0 0;padding:6px 0 0;border-top:1px dashed #e4e0d8;font-size:clamp(9px,1.5vw,11.5px);line-height:1.3;color:var(--muted)}.step .tr li+li{margin-top:3px}.step .tr li[dir=rtl]{text-align:right}
 .foot{border-top:1px solid #e4e0d8;padding:2.6% 7%;font-size:clamp(11px,1.8vw,13px);color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .files{max-width:720px;margin:18px auto 0;color:light-dark(#625b53,#b5ada3);font-size:13px}
 @media print{body{background:#fff;padding:0}.sheet{width:100%;box-shadow:none}.files{display:none}@page{size:A4;margin:0}}
@@ -41,7 +42,7 @@ h1{margin:.3em 0 0;font-weight:900;font-size:clamp(28px,7vw,54px);line-height:1.
   <div class="band">
     <div class="brand">SMEAG GLOBAL EDUCATION · E-MONEY</div>
     <h1>Scan to check your balance</h1>
-    <div class="langs"><span>잔액 확인</span><span>残高確認</span><span>查詢餘額</span><span>Kiểm tra số dư</span></div>
+    <div class="langs"><span>잔액 확인</span><span>Kiểm tra số dư</span><span>查詢餘額</span><span>残高確認</span><span>Проверка баланса</span><span dir="rtl" lang="ar">تحقق من رصيدك</span></div>
   </div>
   <div class="main">
     <div class="qr">
@@ -50,9 +51,9 @@ h1{margin:.3em 0 0;font-weight:900;font-size:clamp(28px,7vw,54px);line-height:1.
     <div class="url">smeag-estore.vercel.app/student</div>
   </div>
   <div class="steps">
-    <div class="step"><b><span class="n">1</span>Scan</b><span>Open your phone camera and point it at the QR code.</span></div>
-    <div class="step"><b><span class="n">2</span>Student ID</b><span>Type the student ID printed on your SMEAG card. No PIN needed.</span></div>
-    <div class="step"><b><span class="n">3</span>Balance</b><span>See your balance and purchases at the cafe, mart and Pusan Mart.</span></div>
+    <div class="step"><b><span class="n">1</span>Scan</b><span>Open your phone camera and point it at the QR code.</span><ul class="tr"><li lang="vi">Mở camera điện thoại và quét mã QR.</li><li lang="zh-Hant">打開手機相機，掃描 QR 碼。</li><li lang="ja">スマホのカメラでQRコードを読み取ります。</li><li lang="ru">Откройте камеру телефона и наведите на QR-код.</li><li lang="ar" dir="rtl">افتح كاميرا الهاتف ووجّهها نحو رمز QR.</li></ul></div>
+    <div class="step"><b><span class="n">2</span>Student ID</b><span>Type the student ID printed on your SMEAG card. No PIN needed.</span><ul class="tr"><li lang="vi">Nhập mã học viên in trên thẻ SMEAG. Không cần PIN.</li><li lang="zh-Hant">輸入 SMEAG 卡上的學生編號，不需要 PIN。</li><li lang="ja">SMEAGカードに記載の学生IDを入力。PIN不要。</li><li lang="ru">Введите номер студента с карты SMEAG. PIN не нужен.</li><li lang="ar" dir="rtl">أدخل رقم الطالب المطبوع على بطاقة SMEAG. لا حاجة لرمز PIN.</li></ul></div>
+    <div class="step"><b><span class="n">3</span>Balance</b><span>See your balance and purchases at the cafe, mart and Pusan Mart.</span><ul class="tr"><li lang="vi">Xem số dư và lịch sử mua tại cafe, mart và Pusan Mart.</li><li lang="zh-Hant">查看餘額及在咖啡廳、商店、Pusan Mart 的消費記錄。</li><li lang="ja">カフェ・売店・Pusan Martの残高と購入履歴を確認できます。</li><li lang="ru">Баланс и покупки в кафе, магазине и Pusan Mart.</li><li lang="ar" dir="rtl">اطّلع على رصيدك ومشترياتك في المقهى والمتجر و Pusan Mart.</li></ul></div>
   </div>
   <div class="foot"><span>No card or ID? Use your passport number, or ask the SMEAG office.</span><span>Close the page when you finish.</span></div>
 </div>
