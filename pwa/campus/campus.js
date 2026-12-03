@@ -831,7 +831,7 @@
         field('newPin1', t('newPin'), '<input class="input code" id="newPin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">', t('pinHint')) +
         field('newPin2', t('confirmPin'), '<input class="input code" id="newPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">') +
         '<div class="err" id="pinErr" role="alert"></div><button class="btn" type="submit">' + esc(t('save')) + '</button></form></section>' +
-      '<button type="button" class="btn ghost block" id="signOutBtn">' + esc(t('signOut')) + '</button>', { back: true });
+      '<button type="button" class="btn ghost block" id="signOutBtn"><svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>' + esc(t('signOut')) + '</button>', { back: true });
   }
 
   // ---------- data loading ----------

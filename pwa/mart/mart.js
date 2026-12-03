@@ -611,6 +611,7 @@
     BarChart: 'M4 9h4v11H4zM16 13h4v7h-4zM10 4h4v16h-4z',
     Badge: 'M20 7h-5V4c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zM9 12c.83 0 1.5.67 1.5 1.5S9.83 15 9 15s-1.5-.67-1.5-1.5S8.17 12 9 12zm3 6H6v-.43c0-.6.36-1.15.92-1.39.64-.28 1.34-.43 2.08-.43s1.44.15 2.08.43c.55.24.92.78.92 1.39V18zm1-9h-2V4h2v5zm5 7.5h-4V15h4v1.5zm0-3h-4V12h4v1.5z',
     Payments: 'M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z',
+    Login: 'M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z',
     Logout: 'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
     ListAlt: 'M19 5v14H5V5h14m1.1-2H3.9c-.5 0-.9.4-.9.9v16.2c0 .4.4.9.9.9h16.2c.4 0 .9-.5.9-.9V3.9c0-.5-.5-.9-.9-.9zM11 7h6v2h-6V7zm0 4h6v2h-6v-2zm0 4h6v2h-6zM7 7h2v2H7zm0 4h2v2H7zm0 4h2v2H7z'
   };
@@ -619,13 +620,14 @@
     { route: 'sales', label: 'Sales', icon: 'ShoppingCart' },
     { route: 'report', label: 'Report', icon: 'BarChart' },
     { route: 'buyer', label: 'Buyer Info', icon: 'Badge' },
-    { route: 'pusanpay', label: 'Pusan Pay', icon: 'Payments' }
+    { route: 'pusanpay', label: 'Pusan Pay', icon: 'Payments' },
+    { route: 'logout', label: 'Logout', icon: 'Logout' }
   ];
   // History and Pay List live inside the Report tab (chips at the top switch between them).
   var REPORT_GROUP = ['report', 'history', 'stock', 'inventory', 'restock', 'paylist'];
   // Edit and Register live inside the Products tab (same chip switch as Report).
   var PRODUCT_GROUP = ['modify', 'register'];
-  var ROUTES = TABS.map(function (t) { return t.route; }).concat(['register', 'history', 'stock', 'inventory', 'restock', 'paylist', 'receipt']);
+  var ROUTES = TABS.filter(function (t) { return t.route !== 'logout'; }).map(function (t) { return t.route; }).concat(['register', 'history', 'stock', 'inventory', 'restock', 'paylist', 'receipt']);
   // Pusan Pay needs access.canPusanPay. Pay List is per Pusan Mart: the Capital one (Pusan Pay payments) needs
   // canPusanPay, the Encanto one (barcode sales only) every account running that mart (api payListCampuses).
   function canPusanPay() { return !!(session.access && session.access.canPusanPay); }
@@ -2711,7 +2713,7 @@
       (L.remember ? '<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>' : '') + '</div></div>' +
       '<span style="font-size:12.5px;color:var(--ink2);padding-left:2px">Remember me</span></div>';
     if (L.error) h += spacer(6) + txt(L.error, 'color:var(--out);font-size:12px;align-self:flex-start');
-    h += spacer(8) + primaryBtn(L.loading ? 'Logging in...' : 'Login', function () { doLogin(L); }, L.loading) + spacer(16) +
+    h += spacer(8) + primaryBtn(L.loading ? 'Logging in...' : 'Login', function () { doLogin(L); }, L.loading).replace('<span>', '<svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONS.Login + '"/></svg><span>') + spacer(16) +
       (REPORT_ONLY ? '' : '<div style="font-size:10.5px;color:var(--ink3);text-align:center;line-height:15px;letter-spacing:0.5px">※ Students / buyers can look up their info by tapping an<br>NFC card only, without logging in</div>') +
       '</div></div>';
     return h;

@@ -199,3 +199,6 @@ textarea.input { min-height: 84px; resize: vertical; }
   .balance .amt { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* icon inside a button (Sign out) */
+.btn .btn-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }

@@ -543,3 +543,6 @@ button, input { font-family: inherit; }
 .screen.wide .cartPane > .cartfoot { margin-bottom: 0; }
 .screen.wide .cartPane .nfcbox { padding: 10px 0; }
 .screen.wide .cartPane .relayline { margin-top: 0; }
+
+/* icon inside a button (Login) */
+.btn .btn-ico { width: 20px; height: 20px; margin-right: 8px; fill: currentColor; flex: none; }
