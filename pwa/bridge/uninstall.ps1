@@ -7,5 +7,8 @@ Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
   ForEach-Object { Stop-Process -Force -Id $_.ProcessId -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 1
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $dir
-Write-Host 'PUSAN MART card reader program removed.'
+foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+  Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $folder 'PUSAN MART.lnk')
+}
+Write-Host 'PUSAN MART card reader program and icon removed.'
 Start-Sleep -Seconds 3

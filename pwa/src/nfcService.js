@@ -394,10 +394,10 @@
         // No "$" in the line: pasted into a PowerShell window instead of Win+R, the outer PowerShell would expand
         // $b inside the double quotes to nothing. sv/irm with literal strings work from Win+R, cmd and PowerShell.
         cmd: `powershell -NoProfile -ExecutionPolicy Bypass -c "[Net.ServicePointManager]::SecurityProtocol='Tls12';sv b '${base}';irm '${base}/install.ps1'|iex"`,
-        // The page cannot open PowerShell itself (browsers forbid it): the closest is a downloaded install.cmd
-        // that opens its own window and waits for Enter. The copy line stays as the fallback.
-        download: base + "/install.cmd",
-        steps: ["Press [Download installer]", "Open install.cmd from the browser's download list", "When the black window opens, just press Enter"],
+        // The page cannot open PowerShell itself (browsers forbid it): the closest is a downloaded install.bat
+        // that installs on a double-click. The copy line stays as the fallback.
+        download: base + "/install.bat",
+        steps: ["Press [Download installer]", "Open install.bat from the browser's download list", "Wait until the black window closes (no need to press anything)"],
         note: "If Windows warns you, press [More info] → [Run anyway]. If the browser blocks the file, press [Keep].",
         fallbackSteps: ["Press [Copy command]", "Press Windows key + R", "Paste with Ctrl + V, then press Enter"],
       };
@@ -452,7 +452,7 @@
         "⬇ Download installer",
       );
       dl.href = info.download;
-      dl.setAttribute("download", "install.cmd");
+      dl.setAttribute("download", "PUSAN-MART-install.bat");
       box.appendChild(dl);
       if (info.note) box.appendChild(el("div", "color:#5a6762;font-size:12px;margin-bottom:10px", info.note));
       box.appendChild(el("div", "font-weight:600;font-size:13px;margin:4px 0", "Or paste it yourself"));
