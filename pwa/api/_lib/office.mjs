@@ -757,7 +757,8 @@ const isPusanCampus = (campus) => /^pusan\s*mart$/i.test(String(campus || "").tr
 //   "PUSAN MART"         = the Capital Pusan Mart: barcode sales "Pusan Mart Mart" + every Pusan Pay purchase
 //                          (PusanmartPayments has no store column; Pusan Pay belongs to the Capital store);
 //   "PUSAN MART ENCANTO" = the Encanto Pusan Mart (opened 2026-11-25): barcode sales "Pusan Mart Encanto Mart" only.
-// A real campus (CAPITAL, ENCANTO, ...) counts the purchases of its students at both stores in the Pusan Mart column.
+// A real campus (CAPITAL, ...) counts the purchases of its students at the Capital store in the Pusan Mart column;
+// ENCANTO also counts every sale of the Encanto store (whoever bought), so it matches the Encanto 주간보고.
 const PUSANMART_ITEM_CATEGORY = "Pusan Mart Mart";
 const PUSANMART_ENCANTO_ITEM_CATEGORY = "Pusan Mart Encanto Mart";
 const PUSANMART_ITEM_CATEGORIES = [PUSANMART_ITEM_CATEGORY, PUSANMART_ENCANTO_ITEM_CATEGORY];
@@ -1214,9 +1215,19 @@ async function pusanmartItemRows(campus, from, to, select) {
   const rows = [...bank.rows.map((row) => ({ row, table: "bank" })), ...before.rows.map((row) => ({ row, table: "beforebank" }))];
   const truncated = bank.truncated || before.truncated;
   if (store) return { rows, truncated };
+  // The Encanto store is on the ENCANTO campus: every sale there is ENCANTO's, whoever bought (a buyer with no
+  // or another campus included), so ENCANTO's Pusan Mart column equals the store's 주간보고 / mart Pay List.
+  // Other campuses never count Encanto store sales (no double count); Capital store sales stay by buyer campus.
+  const encantoCampus = campusNames(campus).some((n) => sameCampus(n, "Encanto"));
+  const atEncanto = (x) => String(x.row.category || "").trim().toLowerCase() === PUSANMART_ENCANTO_ITEM_CATEGORY.toLowerCase();
   const wanted = new Set(campusNames(campus).map((n) => n.toLowerCase()));
-  const campusOf = await campusesFor(rows.map((x) => x.row.uid));
-  return { rows: rows.filter((x) => wanted.has(String(campusOf.get(String(x.row.uid || "").toLowerCase()) || "").toLowerCase())), truncated };
+  const campusOf = await campusesFor(rows.filter((x) => !atEncanto(x)).map((x) => x.row.uid));
+  return {
+    rows: rows.filter((x) => atEncanto(x)
+      ? encantoCampus
+      : wanted.has(String(campusOf.get(String(x.row.uid || "").toLowerCase()) || "").toLowerCase())),
+    truncated,
+  };
 }
 
 async function campusesFor(uids) {
