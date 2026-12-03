@@ -757,8 +757,8 @@ const isPusanCampus = (campus) => /^pusan\s*mart$/i.test(String(campus || "").tr
 //   "PUSAN MART"         = the Capital Pusan Mart: barcode sales "Pusan Mart Mart" + every Pusan Pay purchase
 //                          (PusanmartPayments has no store column; Pusan Pay belongs to the Capital store);
 //   "PUSAN MART ENCANTO" = the Encanto Pusan Mart (opened 2026-11-25): barcode sales "Pusan Mart Encanto Mart" only.
-// A real campus (CAPITAL, ...) counts the purchases of its students at the Capital store in the Pusan Mart column;
-// ENCANTO also counts every sale of the Encanto store (whoever bought), so it matches the Encanto 주간보고.
+// A real campus counts every sale of the store on it (whoever bought): CAPITAL = the Capital store (barcode +
+// Pusan Pay), ENCANTO = the Encanto store, other campuses none. Same numbers as the store's 주간보고 / Pay List.
 const PUSANMART_ITEM_CATEGORY = "Pusan Mart Mart";
 const PUSANMART_ENCANTO_ITEM_CATEGORY = "Pusan Mart Encanto Mart";
 const PUSANMART_ITEM_CATEGORIES = [PUSANMART_ITEM_CATEGORY, PUSANMART_ENCANTO_ITEM_CATEGORY];
@@ -1194,9 +1194,8 @@ async function pusanmartRows(campus, from, to, detail = false) {
   for (const r of rows) allByDay.set(phDay(r.register_days), (allByDay.get(phDay(r.register_days)) || 0) + Number(r.allpayments || 0));
   const store = reportPusanStore(campus);
   if (store) return { rows: store.payments ? rows : [], truncated, allByDay };
-  const wanted = new Set(campusNames(campus).map((n) => n.toLowerCase()));
-  const campusOf = await campusesFor(rows.map((r) => r.nfcid));
-  return { rows: rows.filter((r) => wanted.has(String(campusOf.get(String(r.nfcid || "").toLowerCase()) || "").toLowerCase())), truncated, allByDay };
+  // Pusan Pay belongs to the Capital store, and the Capital store is on the CAPITAL campus: every purchase is CAPITAL's.
+  return { rows: pusanStoreCampus(campus) === "CAPITAL" ? rows : [], truncated, allByDay };
 }
 
 // Pusan Mart barcode sales (Sales screen scan, pos_checkout): bank rows with category "Pusan Mart Mart"
@@ -1215,32 +1214,22 @@ async function pusanmartItemRows(campus, from, to, select) {
   const rows = [...bank.rows.map((row) => ({ row, table: "bank" })), ...before.rows.map((row) => ({ row, table: "beforebank" }))];
   const truncated = bank.truncated || before.truncated;
   if (store) return { rows, truncated };
-  // The Encanto store is on the ENCANTO campus: every sale there is ENCANTO's, whoever bought (a buyer with no
-  // or another campus included), so ENCANTO's Pusan Mart column equals the store's 주간보고 / mart Pay List.
-  // Other campuses never count Encanto store sales (no double count); Capital store sales stay by buyer campus.
-  const encantoCampus = campusNames(campus).some((n) => sameCampus(n, "Encanto"));
-  const atEncanto = (x) => String(x.row.category || "").trim().toLowerCase() === PUSANMART_ENCANTO_ITEM_CATEGORY.toLowerCase();
-  const wanted = new Set(campusNames(campus).map((n) => n.toLowerCase()));
-  const campusOf = await campusesFor(rows.filter((x) => !atEncanto(x)).map((x) => x.row.uid));
+  // Each store's sales belong to the campus the store is on, whoever bought: Encanto store -> ENCANTO,
+  // Capital store -> CAPITAL. So a campus's Pusan Mart column equals its store's 주간보고 / mart Pay List
+  // (same sales, cost and profit), and no sale is counted under two campuses.
+  const own = pusanStoreCampus(campus);
+  const wantCat = own === "ENCANTO" ? PUSANMART_ENCANTO_ITEM_CATEGORY : own === "CAPITAL" ? PUSANMART_ITEM_CATEGORY : null;
   return {
-    rows: rows.filter((x) => atEncanto(x)
-      ? encantoCampus
-      : wanted.has(String(campusOf.get(String(x.row.uid || "").toLowerCase()) || "").toLowerCase())),
+    rows: wantCat ? rows.filter((x) => String(x.row.category || "").trim().toLowerCase() === wantCat.toLowerCase()) : [],
     truncated,
   };
 }
 
-async function campusesFor(uids) {
-  const list = [...new Set(uids.filter(Boolean).map((u) => String(u)))];
-  const campuses = new Map();
-  for (const part of chunk(list, 150)) {
-    const rows = await rest(`person?select=uid,campus&uid=in.(${part.map((u) => q(u)).join(",")})&order=id.asc`);
-    for (const r of rows) {
-      const key = String(r.uid).toLowerCase();
-      if (!campuses.has(key)) campuses.set(key, r.campus); // duplicate uids: oldest person row
-    }
-  }
-  return campuses;
+// The campus a Pusan Mart store is on: "CAPITAL" / "ENCANTO", or null for a campus with no Pusan Mart.
+function pusanStoreCampus(campus) {
+  if (campusNames(campus).some((n) => sameCampus(n, "Encanto"))) return "ENCANTO";
+  if (campusNames(campus).some((n) => sameCampus(n, "Capital"))) return "CAPITAL";
+  return null;
 }
 
 // UPDATE: store every value shown on screen for that campus/day (upsert on campus+date+category).
