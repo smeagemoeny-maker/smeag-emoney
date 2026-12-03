@@ -1262,6 +1262,7 @@
     if (!S.name.trim() || price == null || qty == null) { S.message = 'Please enter a valid product name, price, and quantity.'; return; }
     var cost = String(S.cost || '').trim() ? parseNum(S.cost) : null;
     if (String(S.cost || '').trim() && (cost == null || cost < 0)) { S.message = 'Please enter a valid cost price.'; return; }
+    if (cost === 0) { rejectZeroCost('r_cost'); return; }
     if (cost != null && price < cost) { rejectPriceBelowCost('r_price'); return; }
     var wanted = S.name.trim().replace(/\s+/g, ' ').toUpperCase();
     var dup = vm.products.filter(function (p) { return String(p.sMenu || '').trim().replace(/\s+/g, ' ').toUpperCase() === wanted; })[0];
@@ -1435,6 +1436,16 @@
     S.message = '판매가 ≥ 원가로 다시 입력하세요. / Enter selling price ≥ cost again.';
     render(); focusLater(priceId);
   }
+  // Cost 0 is not allowed: notify, clear the cost field and ask for it again (blank = not set is still allowed).
+  function isZeroCost(cost) { var t = String(cost == null ? '' : cost).trim(); return t !== '' && parseNum(t) === 0; }
+  function rejectZeroCost(costId) {
+    window.alert('원가가 0입니다. / Cost price is 0.\n\n' +
+      '원가 0으로는 저장할 수 없습니다. 원가를 다시 입력하세요.\n' +
+      'A cost of 0 cannot be saved. Please enter the cost price again.');
+    S.cost = '';
+    S.message = '원가를 0보다 크게 입력하세요. / Enter a cost price above 0.';
+    render(); focusLater(costId);
+  }
   // Check when leaving a price/cost field (not when just moving to its partner field).
   var rendering = false; // re-render replaces the inputs and fires focusout: not a real "left the field"
   function onPriceBlur(e) {
@@ -1442,6 +1453,7 @@
     var id = e.target && e.target.id, other = PRICE_PAIRS[id];
     if (!other || !S || (route !== 'register' && route !== 'modify')) return;
     if (e.relatedTarget && e.relatedTarget.id === other) return;
+    if (/_cost$/.test(id) && isZeroCost(S.cost)) { setTimeout(function () { rejectZeroCost(id); }, 0); return; }
     if (priceBelowCost(S.price, S.cost)) setTimeout(function () { rejectPriceBelowCost(id.charAt(0) + '_price'); }, 0);
   }
   function saveModify(p) {
@@ -1454,6 +1466,7 @@
     if (np != null) changes.payment = np;
     var rawCost = String(S.cost || '').trim(), nc = rawCost ? parseNum(rawCost) : null;
     if (rawCost && (nc == null || nc < 0)) { S.message = 'Please enter a valid cost price.'; return; }
+    if (nc === 0) { rejectZeroCost('m_cost'); return; }
     if (nc != null && (np != null ? np : p.payment) < nc) { rejectPriceBelowCost('m_price'); return; }
     if (nc !== p.cost) changes.cost = nc;
     if (isPusan(S.campus) && cleanCode(S.barcode) !== (p.barcode || '')) {
