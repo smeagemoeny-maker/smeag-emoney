@@ -1262,6 +1262,7 @@
     if (!S.name.trim() || price == null || qty == null) { S.message = 'Please enter a valid product name, price, and quantity.'; return; }
     var cost = String(S.cost || '').trim() ? parseNum(S.cost) : null;
     if (String(S.cost || '').trim() && (cost == null || cost < 0)) { S.message = 'Please enter a valid cost price.'; return; }
+    if (cost != null && price < cost) { rejectPriceBelowCost('r_price'); return; }
     var wanted = S.name.trim().replace(/\s+/g, ' ').toUpperCase();
     var dup = vm.products.filter(function (p) { return String(p.sMenu || '').trim().replace(/\s+/g, ' ').toUpperCase() === wanted; })[0];
     if (dup && !window.confirm('"' + dup.sMenu + '" is already registered (' + (dup.mMenu || '-') + ', stock ' + dup.stock + ').\n' +
@@ -1418,6 +1419,31 @@
     return txt('Profit ₱' + money(profit) + ' per unit · margin ' + pct + '%',
       'font-size:11.5px;padding:0 0 8px;color:' + (profit < 0 ? 'var(--out)' : 'var(--ink2)'));
   }
+  // Selling price must be >= cost price. On a violation: notify, clear both fields and ask for them again.
+  var PRICE_PAIRS = { r_price: 'r_cost', r_cost: 'r_price', m_price: 'm_cost', m_cost: 'm_price' };
+  function priceBelowCost(price, cost) {
+    var pr = parseNum(price), c = String(cost == null ? '' : cost).trim() ? parseNum(cost) : null;
+    return pr != null && c != null && pr < c;
+  }
+  function rejectPriceBelowCost(priceId) {
+    var pr = parseNum(S.price), c = parseNum(S.cost);
+    window.alert('판매가가 원가보다 낮습니다. / Selling price is lower than cost.\n\n' +
+      '판매가 Selling ₱' + money(pr) + ' < 원가 Cost ₱' + money(c) + '\n\n' +
+      '판매가는 원가보다 크거나 같아야 합니다. 판매가와 원가를 다시 입력하세요.\n' +
+      'Selling price must be equal to or higher than cost. Please enter both again.');
+    S.price = ''; S.cost = '';
+    S.message = '판매가 ≥ 원가로 다시 입력하세요. / Enter selling price ≥ cost again.';
+    render(); focusLater(priceId);
+  }
+  // Check when leaving a price/cost field (not when just moving to its partner field).
+  var rendering = false; // re-render replaces the inputs and fires focusout: not a real "left the field"
+  function onPriceBlur(e) {
+    if (rendering) return;
+    var id = e.target && e.target.id, other = PRICE_PAIRS[id];
+    if (!other || !S || (route !== 'register' && route !== 'modify')) return;
+    if (e.relatedTarget && e.relatedTarget.id === other) return;
+    if (priceBelowCost(S.price, S.cost)) setTimeout(function () { rejectPriceBelowCost(id.charAt(0) + '_price'); }, 0);
+  }
   function saveModify(p) {
     var ns = parseIntStrict(S.stock), nm = parseIntStrict(S.minStock), np = parseNum(S.price);
     if (ns == null || nm == null) { S.message = 'Please enter a valid stock quantity.'; return; }
@@ -1428,6 +1454,7 @@
     if (np != null) changes.payment = np;
     var rawCost = String(S.cost || '').trim(), nc = rawCost ? parseNum(rawCost) : null;
     if (rawCost && (nc == null || nc < 0)) { S.message = 'Please enter a valid cost price.'; return; }
+    if (nc != null && (np != null ? np : p.payment) < nc) { rejectPriceBelowCost('m_price'); return; }
     if (nc !== p.cost) changes.cost = nc;
     if (isPusan(S.campus) && cleanCode(S.barcode) !== (p.barcode || '')) {
       var nb = cleanCode(S.barcode);
@@ -2782,7 +2809,7 @@
     }
     if (ui.dropdown) body += dropdownOverlay();
     if (ui.toast) body += '<div class="toast">' + esc(ui.toast) + '</div>';
-    root.innerHTML = body;
+    rendering = true; root.innerHTML = body; rendering = false;
     var dlg = root.querySelector('.dlgscrim'); if (dlg) root.appendChild(dlg); // dialogs cover the whole window incl. nav bar
 
     if (!resetScroll) root.querySelectorAll('.vscroll').forEach(function (el, i) { if (scrolls[i] != null) el.scrollTop = scrolls[i]; });
@@ -2965,6 +2992,7 @@
     root.addEventListener('click', onClick);
     root.addEventListener('input', onInput);
     root.addEventListener('keydown', onKeyDown);
+    root.addEventListener('focusout', onPriceBlur);
     document.addEventListener('keydown', onWeekKey);
     root.addEventListener('error', onImgError, true);
     if (PARAMS.get('demo') === '1') {
