@@ -143,6 +143,8 @@
     deleteProduct: function (id) { return apiCall('DELETE', '/api/products/' + id); },
     // Add Stock (kind 'in', optional expiry date) / remove expired stock (kind 'expired'). Returns { move, product }.
     stockMove: function (id, body) { return apiCall('POST', '/api/products/' + id + '/stock-moves', body); },
+    // Return (kind 'return', consignee = Banilad / Encanto / Capital): lowers stock. Returns { refNo, moves, products }.
+    stockOut: function (body) { return apiCall('POST', '/api/stock-out', body); },
     fetchStockMoves: function (campus, s, e, productId) {
       return apiCall('GET', '/api/stock-moves' + q({ from: s, to: e, campus: campus, productId: productId })).then(function (r) { return (r && r.moves) || []; });
     },
@@ -657,7 +659,7 @@
   function reportTabs() {
     if (REPORT_ONLY) return ''; // the nav bar already switches Summary / History / Pay List
     var h = '<div class="chips tabs" style="padding-bottom:8px">';
-    [['report', 'Summary'], ['history', 'History'], ['inventory', 'Stock Status'], ['restock', 'Restock'], ['stock', 'Stock In/Exp'], ['paylist', 'Pay List']].filter(function (c) { return routeAllowed(c[0]); }).forEach(function (c) {
+    [['report', 'Summary'], ['history', 'History'], ['inventory', 'Stock Status'], ['restock', 'Restock'], ['stock', 'Stock In/Exp/Ret'], ['paylist', 'Pay List']].filter(function (c) { return routeAllowed(c[0]); }).forEach(function (c) {
       h += '<div class="chip' + (route === c[0] ? ' sel' : '') + '" data-act="' + act(function () {
         if (route !== c[0]) navigate(c[0], true);
       }) + '">' + c[1] + '</div>';
@@ -779,7 +781,7 @@
         S = { campus: campus, start: ymd(today), end: ymd(today), report: null };
         runReport(); break;
       case 'stock':
-        S = { campus: campus, start: ymd(today), end: ymd(today), moves: null, expiring: [], expDays: 7 };
+        S = { campus: campus, start: ymd(today), end: ymd(today), moves: null, expiring: [], expDays: 7, retFilter: 'All' };
         loadProducts(S.campus); runStock(); break;
       case 'inventory':
         S = { campus: campus, category: 'All', status: 'All', q: '' };
@@ -1345,7 +1347,7 @@
           if (isSel) S.selected = null;
           else {
             S.selected = p.id; S.editName = p.sMenu || ''; S.stock = String(p.stock); S.minStock = String(p.minStock); S.price = String(p.payment); S.cost = p.cost == null ? '' : String(p.cost); S.barcode = p.barcode || ''; S.message = null;
-            S.inQty = ''; S.inExp = ''; S.outQty = ''; S.outExp = ''; S.moveMsg = null; S.moving = false; S.pMoves = null;
+            S.inQty = ''; S.inExp = ''; S.outQty = ''; S.outExp = ''; S.retQty = ''; S.retTo = ''; S.retNote = ''; S.moveMsg = null; S.moving = false; S.pMoves = null;
             loadProductMoves(p);
           }
         }) + '">' + thumb(p, 40) + '<div class="info"><div style="font-size:12.5px;font-weight:700">' + esc(p.sMenu || '-') + '</div>' +
@@ -1538,12 +1540,21 @@
       half(labeledField('m_outqty', 'Quantity expired', S.outQty, function (v) { S.outQty = v; }, 'e.g. 3', 'numeric'),
         dateField('Expiry Date (optional)', S.outExp, function (v) { S.outExp = v; })) +
       secondaryBtn(S.moving === 'expired' ? 'Saving...' : '− Remove Expired', function () { doStockMove(p, 'expired'); }, !!S.moving, ' style="height:40px;color:var(--out)"') +
+      '</div>' +
+      '<div style="' + box + '">' +
+      '<div style="font-size:12.5px;font-weight:800;padding-bottom:6px">↩ Return (반품)</div>' +
+      half(labeledField('m_retqty', 'Quantity to return', S.retQty, function (v) { S.retQty = v; }, 'e.g. 5', 'numeric'),
+        dropdown('m_retto', S.retTo || 'Select ▾', RETURN_TO, function (v) { S.retTo = v; }, 'Return to')) +
+      labeledField('m_retnote', 'Reason / note (optional)', S.retNote, function (v) { S.retNote = v; }, 'e.g. damaged, wrong item') +
+      secondaryBtn(S.moving === 'return' ? 'Saving...' : '↩ Return', function () { doReturn(p); }, !!S.moving, ' style="height:40px;color:var(--low)"') +
       '</div>';
     if (S.moveMsg) h += txt(S.moveMsg.text, 'font-size:12px;padding-bottom:8px;color:' + (S.moveMsg.ok ? 'var(--brand)' : 'var(--out)'));
     if (S.pMoves && S.pMoves.length) {
-      h += '<div style="font-size:11px;color:var(--ink2);padding-bottom:8px"><div style="font-weight:800;padding-bottom:2px">Recent stock in / expired</div>';
+      h += '<div style="font-size:11px;color:var(--ink2);padding-bottom:8px"><div style="font-weight:800;padding-bottom:2px">Recent stock in / expired / return</div>';
       S.pMoves.forEach(function (m) {
-        h += '<div>' + esc(m.date.slice(0, 16)) + ' · ' + (m.kind === 'in' ? '<b style="color:var(--brand)">+' + m.quantity + ' in</b>' : '<b style="color:var(--out)">−' + m.quantity + ' expired</b>') +
+        h += '<div>' + esc(m.date.slice(0, 16)) + ' · ' + (m.kind === 'in' ? '<b style="color:var(--brand)">+' + m.quantity + ' in</b>'
+          : m.kind === 'return' ? '<b style="color:var(--low)">−' + m.quantity + ' return → ' + esc(m.consignee || '-') + '</b>'
+          : '<b style="color:var(--out)">−' + m.quantity + ' ' + esc(m.kind) + '</b>') +
           (m.expiryDate ? ' · ' + expiryTag(m.expiryDate) : '') + (m.staff ? ' · ' + esc(m.staff) : '') + '</div>';
       });
       h += '</div>';
@@ -1570,6 +1581,31 @@
       .then(function () { s.moving = false; render(); });
   }
 
+  // Return destinations (consignee of a 'return' stock-out). Stock Report filters by these.
+  var RETURN_TO = ['Banilad', 'Encanto', 'Capital'];
+  function doReturn(p) {
+    var qty = parseIntStrict(S.retQty);
+    if (qty == null || qty <= 0) { S.moveMsg = { ok: false, text: 'Please enter a quantity of 1 or more.' }; return; }
+    if (qty > p.stock) { S.moveMsg = { ok: false, text: 'Only ' + p.stock + ' in stock.' }; return; }
+    if (RETURN_TO.indexOf(S.retTo) < 0) { S.moveMsg = { ok: false, text: 'Please choose where to return: ' + RETURN_TO.join(' / ') + '.' }; return; }
+    if (!window.confirm('Return ' + qty + ' × "' + (p.sMenu || '') + '" to ' + S.retTo + '?\nStock ' + p.stock + ' → ' + (p.stock - qty))) return;
+    var s = S, to = S.retTo;
+    s.moving = 'return'; s.moveMsg = null;
+    repo.stockOut({ campus: p.campus || s.campus, kind: 'return', consignee: to, note: String(s.retNote || '').trim() || undefined,
+      lines: [{ productId: p.id, quantity: qty }] }).then(function (r) {
+      var np2 = normProduct((r.products || [])[0]);
+      vm.products = vm.products.map(function (x) { return x.id === np2.id ? np2 : x; });
+      s.stock = String(np2.stock);
+      s.retQty = ''; s.retNote = '';
+      var mv = (r.moves || [])[0] || {};
+      s.moveMsg = { ok: true, text: '✅ Returned ' + qty + ' to ' + to + (r.refNo ? ' (' + r.refNo + ')' : '') + ' · Stock ' + mv.stockBefore + ' → ' + mv.stockAfter };
+      toast(s.moveMsg.text, 2500);
+      if (S === s) loadProductMoves(np2);
+    }, function (e) { s.moveMsg = { ok: false, text: 'Failed: ' + e.message }; })
+      .then(function () { s.moving = false; render(); });
+  }
+  function retMatch(m) { return m.kind === 'return' && (!S.retFilter || S.retFilter === 'All' || String(m.consignee || '').toUpperCase() === S.retFilter.toUpperCase()); }
+
   function runStock() {
     var s = S;
     s.error = null;
@@ -1582,7 +1618,7 @@
   function stockGroups(moves, kind) {
     var map = {}, list = [];
     moves.forEach(function (m) {
-      if (m.kind !== kind) return;
+      if (kind === 'return' ? !retMatch(m) : m.kind !== kind) return;
       var k = m.productId;
       if (!map[k]) { map[k] = { name: m.productName || '-', category: m.category || '', barcode: m.barcode || '', qty: 0, value: 0, uncosted: false, lines: [] }; list.push(map[k]); }
       var g = map[k];
@@ -1595,34 +1631,38 @@
   function stockScreen() {
     var moves = S.moves || [];
     var ins = moves.filter(function (m) { return m.kind === 'in'; }), outs = moves.filter(function (m) { return m.kind === 'expired'; });
+    var rets = moves.filter(retMatch);
     var sum = function (l) { return l.reduce(function (a, m) { return a + m.quantity; }, 0); };
     var val = function (l) { return l.reduce(function (a, m) { return a + (m.unitCost || 0) * m.quantity; }, 0); };
-    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock In / Expired') + reportTabs() +
+    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock In / Expired / Return') + reportTabs() +
       '<div class="filterbar">' + pillDropdown('st_campus', S.campus, allowedCampuses(), function (v) { S.campus = v; loadProducts(v); runStock(); }, '📍') +
       pillDropdown('st_exp', 'Expiring ≤ ' + S.expDays + 'd', ['3', '7', '14', '30'].map(function (d) { return 'Expiring ≤ ' + d + 'd'; }),
-        function (v) { S.expDays = parseInt(v.replace(/\D/g, ''), 10) || 7; runStock(); }, '⏰') + '</div>' +
+        function (v) { S.expDays = parseInt(v.replace(/\D/g, ''), 10) || 7; runStock(); }, '⏰') +
+      pillDropdown('st_ret', S.retFilter || 'All', ['All'].concat(RETURN_TO), function (v) { S.retFilter = v; }, '↩ Return to') + '</div>' +
       rangeBar(runStock) + errorLine();
     if (S.moves == null) return h + loadingOr('', 'font-size:12px;color:var(--ink3)') + '</div></div>';
     h += primaryBtn('🖨 Print Daily Report', function () { printHtml(stockReportHtml(S.start, S.end)); }, false, ' style="height:38px"') + spacer(10) +
       '<div class="row" style="gap:8px">' +
       '<div class="stat"><div class="lab">Stock In</div><div class="val" style="color:var(--brand)">+' + comma(sum(ins)) + '</div><div class="lab">' + ins.length + ' entries · ₱' + comma(val(ins), 2) + '</div></div>' +
       '<div class="stat"><div class="lab">Expired</div><div class="val" style="color:var(--out)">−' + comma(sum(outs)) + '</div><div class="lab">' + outs.length + ' entries · ₱' + comma(val(outs), 2) + '</div></div>' +
+      '<div class="stat"><div class="lab">Return' + (S.retFilter && S.retFilter !== 'All' ? ' → ' + esc(S.retFilter) : '') + '</div><div class="val" style="color:var(--low)">−' + comma(sum(rets)) + '</div><div class="lab">' + rets.length + ' entries · ₱' + comma(val(rets), 2) + '</div></div>' +
       '</div>' + spacer(14);
     var section = function (label, kind) {
       var groups = stockGroups(moves, kind);
       var out = eyebrow(label + ' (' + groups.length + ' items)') + spacer(6);
-      if (!groups.length) return out + txt(kind === 'in' ? 'No stock added in this period.' : 'No expired stock in this period.', 'font-size:12px;color:var(--ink3);padding-bottom:10px');
+      if (!groups.length) return out + txt(kind === 'in' ? 'No stock added in this period.' : kind === 'return' ? 'No returns in this period.' : 'No expired stock in this period.', 'font-size:12px;color:var(--ink3);padding-bottom:10px');
       groups.forEach(function (g) {
-        out += '<div class="card histrow"><div class="sb"><b>' + esc(g.name) + '</b><b style="color:' + (kind === 'in' ? 'var(--brand)' : 'var(--out)') + '">' + (kind === 'in' ? '+' : '−') + g.qty + '</b></div>';
+        out += '<div class="card histrow"><div class="sb"><b>' + esc(g.name) + '</b><b style="color:' + (kind === 'in' ? 'var(--brand)' : kind === 'return' ? 'var(--low)' : 'var(--out)') + '">' + (kind === 'in' ? '+' : '−') + g.qty + '</b></div>';
         g.lines.forEach(function (m) {
-          out += '<div class="sb sub"><span>' + esc(m.date.slice(5, 16)) + ' · ' + (kind === 'in' ? '+' : '−') + m.quantity + (m.staff ? ' · ' + esc(m.staff) : '') +
+          out += '<div class="sb sub"><span>' + esc(m.date.slice(5, 16)) + ' · ' + (kind === 'in' ? '+' : '−') + m.quantity + (kind === 'return' ? ' → ' + esc(m.consignee || '-') : '') + (m.staff ? ' · ' + esc(m.staff) : '') +
             ' · stock ' + m.stockBefore + '→' + m.stockAfter + '</span><span>' + (m.expiryDate ? expiryTag(m.expiryDate) : '') + '</span></div>';
         });
         out += '</div>';
       });
       return out + spacer(10);
     };
-    h += section('Stock In', 'in') + section('Expired', 'expired');
+    h += section('Stock In', 'in') + section('Expired', 'expired') +
+      section('Return' + (S.retFilter && S.retFilter !== 'All' ? ' → ' + S.retFilter : ''), 'return');
     h += eyebrow('Expiring within ' + S.expDays + ' days (stock-in records)') + spacer(6);
     if (!S.expiring.length) h += txt('Nothing expiring soon.', 'font-size:12px;color:var(--ink3)');
     S.expiring.forEach(function (m) {
@@ -1636,24 +1676,24 @@
     var moves = S.moves || [], now = new Date();
     var by = session.manager ? (session.manager.login_id || session.manager.loginId || '') + ' ' + (session.manager.name || '') : '';
     var table = function (kind) {
-      var rows = moves.filter(function (m) { return m.kind === kind; });
-      var out = '<div class="rsec">=== ' + (kind === 'in' ? 'STOCK IN (입고)' : 'EXPIRED (폐기)') + ' — ' + rows.length + ' entries ===</div>';
+      var rows = moves.filter(function (m) { return kind === 'return' ? retMatch(m) : m.kind === kind; });
+      var out = '<div class="rsec">=== ' + (kind === 'in' ? 'STOCK IN (입고)' : kind === 'return' ? 'RETURN (반품)' + (S.retFilter && S.retFilter !== 'All' ? ' → ' + esc(S.retFilter.toUpperCase()) : '') : 'EXPIRED (폐기)') + ' — ' + rows.length + ' entries ===</div>';
       if (!rows.length) return out + '<div class="rsm">None.</div>';
       var tq = 0, tv = 0;
-      out += '<table class="rtbl"><thead><tr><th>Time</th><th>Product</th><th class="n">Qty</th><th>Expiry</th><th class="n">Stock</th><th class="n">Value</th><th>Staff</th></tr></thead><tbody>';
+      out += '<table class="rtbl"><thead><tr><th>Time</th><th>Product</th><th class="n">Qty</th><th>' + (kind === 'return' ? 'Return to' : 'Expiry') + '</th><th class="n">Stock</th><th class="n">Value</th><th>Staff</th></tr></thead><tbody>';
       rows.forEach(function (m) {
         var v = m.unitCost == null ? null : m.unitCost * m.quantity;
         tq += m.quantity; tv += v || 0;
         out += '<tr><td>' + esc(from === to ? m.date.slice(11, 16) : m.date.slice(5, 16)) + '</td><td>' + esc(m.productName || '-') + (m.note ? '<br><span class="rsub">' + esc(m.note) + '</span>' : '') + '</td>' +
-          '<td class="n">' + (kind === 'in' ? '+' : '−') + m.quantity + '</td><td>' + esc(m.expiryDate || '') + '</td>' +
+          '<td class="n">' + (kind === 'in' ? '+' : '−') + m.quantity + '</td><td>' + esc(kind === 'return' ? (m.consignee || '') + (m.refNo ? ' · ' + m.refNo : '') : (m.expiryDate || '')) + '</td>' +
           '<td class="n">' + m.stockBefore + '→' + m.stockAfter + '</td><td class="n">' + (v == null ? '-' : peso(v)) + '</td><td>' + esc(m.staff || '') + '</td></tr>';
       });
       return out + '</tbody><tfoot><tr><td></td><td>Total</td><td class="n">' + (kind === 'in' ? '+' : '−') + tq + '</td><td></td><td></td><td class="n">' + peso(tv) + '</td><td></td></tr></tfoot></table>';
     };
     var h = '<div class="rpt rpt-sales">' +
       '<div class="rhead"><div><div class="rbrand">부산마트</div><div class="rsub">PUSAN MART · SMEAG</div></div>' +
-      '<div style="text-align:right"><div class="rtitle">Stock In / Expired Report</div><div class="rsub">' + esc(campusLabel(S.campus)) + ' · ' + esc(rangeText(from, to)) + '</div></div></div>' +
-      table('in') + table('expired');
+      '<div style="text-align:right"><div class="rtitle">Stock In / Expired / Return Report</div><div class="rsub">' + esc(campusLabel(S.campus)) + ' · ' + esc(rangeText(from, to)) + '</div></div></div>' +
+      table('in') + table('expired') + table('return');
     if (S.expiring.length) {
       h += '<div class="rsec">=== EXPIRING WITHIN ' + S.expDays + ' DAYS ===</div><table class="rtbl"><thead><tr><th>Product</th><th>Stock-in date</th><th class="n">Qty in</th><th>Expiry</th></tr></thead><tbody>';
       S.expiring.forEach(function (m) {
