@@ -189,7 +189,7 @@ const STOCK_OUT_KINDS = ["pullout", "transfer", "return"];
 const MISSING_STOCK_OUT = "Stock Out is not set up yet: run api/migrations/supabase_pusanmart_stock_out.sql in the Supabase SQL Editor.";
 
 // Product Stock-Out document (Pull Out / Transfer / Return): several lines, one ref no, all-or-nothing.
-// Returns { refNo, moves, products }.
+// Returns { refNo, moves, received, products }.
 export async function createStockOut({ campus, kind, consignee, approvedBy, note, lines } = {}, staffLoginId) {
   if (!STOCK_OUT_KINDS.includes(kind)) throw httpError(400, "kind must be pullout, transfer or return.");
   if (!String(consignee || "").trim()) throw httpError(400, "Consignee (branch / stock room / supplier) is required.");
@@ -223,7 +223,8 @@ export async function createStockOut({ campus, kind, consignee, approvedBy, note
     throw e;
   }
   const products = await Promise.all(body.map((l) => getProduct(l.product_id)));
-  return { refNo: result.refNo, moves: (result.moves || []).map(mapMove), products };
+  // received: kind 'in' rows at the other Pusan Mart for a return to Encanto / Capital (supabase_pusanmart_return_receive.sql).
+  return { refNo: result.refNo, moves: (result.moves || []).map(mapMove), received: (result.received || []).map(mapMove), products };
 }
 
 export async function listStockMoves({ from, to, campus, productId: pid }) {

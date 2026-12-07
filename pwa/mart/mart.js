@@ -1588,7 +1588,7 @@
     if (qty == null || qty <= 0) { S.moveMsg = { ok: false, text: 'Please enter a quantity of 1 or more.' }; return; }
     if (qty > p.stock) { S.moveMsg = { ok: false, text: 'Only ' + p.stock + ' in stock.' }; return; }
     if (RETURN_TO.indexOf(S.retTo) < 0) { S.moveMsg = { ok: false, text: 'Please choose where to return: ' + RETURN_TO.join(' / ') + '.' }; return; }
-    if (!window.confirm('Return ' + qty + ' × "' + (p.sMenu || '') + '" to ' + S.retTo + '?\nStock ' + p.stock + ' → ' + (p.stock - qty))) return;
+    if (!window.confirm('Return ' + qty + ' × "' + (p.sMenu || '') + '" to ' + S.retTo + '?\nStock ' + p.stock + ' → ' + (p.stock - qty) + (S.retTo === 'Banilad' ? '' : '\n' + S.retTo + ' Pusan Mart stock +' + qty))) return;
     var s = S, to = S.retTo;
     s.moving = 'return'; s.moveMsg = null;
     repo.stockOut({ campus: p.campus || s.campus, kind: 'return', consignee: to, note: String(s.retNote || '').trim() || undefined,
@@ -1598,7 +1598,9 @@
       s.stock = String(np2.stock);
       s.retQty = ''; s.retNote = '';
       var mv = (r.moves || [])[0] || {};
-      s.moveMsg = { ok: true, text: '✅ Returned ' + qty + ' to ' + to + (r.refNo ? ' (' + r.refNo + ')' : '') + ' · Stock ' + mv.stockBefore + ' → ' + mv.stockAfter };
+      var rc = (r.received || [])[0];
+      s.moveMsg = { ok: true, text: '✅ Returned ' + qty + ' to ' + to + (r.refNo ? ' (' + r.refNo + ')' : '') + ' · Stock ' + mv.stockBefore + ' → ' + mv.stockAfter +
+        (rc ? ' · ' + to + ' stock ' + rc.stockBefore + ' → ' + rc.stockAfter : '') };
       toast(s.moveMsg.text, 2500);
       if (S === s) loadProductMoves(np2);
     }, function (e) { s.moveMsg = { ok: false, text: 'Failed: ' + e.message }; })
@@ -1654,7 +1656,7 @@
       groups.forEach(function (g) {
         out += '<div class="card histrow"><div class="sb"><b>' + esc(g.name) + '</b><b style="color:' + (kind === 'in' ? 'var(--brand)' : kind === 'return' ? 'var(--low)' : 'var(--out)') + '">' + (kind === 'in' ? '+' : '−') + g.qty + '</b></div>';
         g.lines.forEach(function (m) {
-          out += '<div class="sb sub"><span>' + esc(m.date.slice(5, 16)) + ' · ' + (kind === 'in' ? '+' : '−') + m.quantity + (kind === 'return' ? ' → ' + esc(m.consignee || '-') : '') + (m.staff ? ' · ' + esc(m.staff) : '') +
+          out += '<div class="sb sub"><span>' + esc(m.date.slice(5, 16)) + ' · ' + (kind === 'in' ? '+' : '−') + m.quantity + (kind === 'return' ? ' → ' + esc(m.consignee || '-') : kind === 'in' && m.refNo ? ' ← ' + esc(m.consignee || '') + ' ' + esc(m.refNo) : '') + (m.staff ? ' · ' + esc(m.staff) : '') +
             ' · stock ' + m.stockBefore + '→' + m.stockAfter + '</span><span>' + (m.expiryDate ? expiryTag(m.expiryDate) : '') + '</span></div>';
         });
         out += '</div>';
