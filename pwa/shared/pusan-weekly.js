@@ -56,6 +56,9 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function money(n) { return num(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  // Totals (weekly column, period row, daily PUSAN total) drop the centavos: truncated, not rounded.
+  function whole(n) { return Math.trunc(r2(num(n))); }
+  function moneyW(n) { return whole(n).toLocaleString('en-US'); }
 
   // One name per store on every printout (office REPORT sends 'PUSAN MART ENCANTO', the mart app 'Pusan Mart Encanto').
   function storeLabel(c) {
@@ -116,6 +119,8 @@
     return loadSheetJs().then(function (XLSX) {
       var wb = XLSX.utils.book_new(), pct = Math.round(P.share * 100);
       var PESO = '₱#,##0.00;[Red]"-₱"#,##0.00', NUM = '#,##0.00;[Red]#,##0.00';
+      var PESO0 = '₱#,##0;[Red]"-₱"#,##0', NUM0 = '#,##0;[Red]#,##0';   // totals: whole pesos (TRUNC)
+      function whole0(st) { return Object.assign({}, st, { numFmt: st.numFmt === NUM ? NUM0 : PESO0 }); }
       function side(st, rgb) { return { style: st || 'thin', color: { rgb: rgb || '000000' } }; }
       var BOX = { top: side(), bottom: side(), left: side(), right: side() };
       function fill(rgb) { return { patternType: 'solid', fgColor: { rgb: rgb } }; }
@@ -175,18 +180,19 @@
           if (has) { s.s += d.sales; s.c += d.cost; } s.n += n; s.m += m; s.p += p;
         });
         [[sR, s.s, SUMC], [cR, s.c, SUMC], [nR, s.n, SUMC], [mR, s.m, SUMC], [pR, s.p, PMT]].forEach(function (a) {
-          put(ws, 'I' + a[0], r2(a[1]), a[2], 'SUM(B' + a[0] + ':H' + a[0] + ')');
+          put(ws, 'I' + a[0], whole(a[1]), whole0(a[2]), 'TRUNC(ROUND(SUM(B' + a[0] + ':H' + a[0] + '),2))');
         });
         rows[h - 1] = { hpt: 16.5 }; rows[pR - 1] = { hpt: 19.5 };
         r += 7;
       });
       // period total under the last block
-      var sumRefs = function (off) { var a = []; for (var k = 0; k < P.weeks.length; k++) a.push('I' + (4 + k * 7 + off)); return a.join('+'); };
+      // TRUNC of the summed daily cells (not of the already-truncated weekly totals)
+      var sumRefs = function (off) { var a = []; for (var k = 0; k < P.weeks.length; k++) { var w = 4 + k * 7 + off; a.push('SUM(B' + w + ':H' + w + ')'); } return 'TRUNC(ROUND(' + a.join('+') + ',2))'; };
       r += 1;
       put(ws, 'A' + r, t.periodTot, HEAD);
       t.totHd(pct).forEach(function (lbl, i) { put(ws, COLS[i] + r, lbl, HEAD); });
       [[2, P.tot.sales], [3, P.tot.cost], [4, P.tot.net], [5, P.tot.sme], [6, P.tot.pusan]].forEach(function (a, i) {
-        put(ws, COLS[i] + (r + 1), a[1], i === 4 ? PMT : SUMC, sumRefs(a[0]));
+        put(ws, COLS[i] + (r + 1), whole(a[1]), whole0(i === 4 ? PMT : SUMC), sumRefs(a[0]));
       });
       put(ws, 'A' + (r + 1), P.from + ' ~ ' + P.to, LBL);
       var lastRow = r + 1;
@@ -230,8 +236,8 @@
       rr++;   // blank row, then the thick line and the PUSAN total
       var TOTB = { top: side('medium'), bottom: side('double') };
       'ABCDEG'.split('').forEach(function (C) { put(ws2, C + rr, '', { border: TOTB }); });
-      put(ws2, 'F' + rr, P.tot.pusan, { font: font({ bold: true, color: { rgb: '2E75B6' } }), fill: fill('E7E6E6'), alignment: right,
-        numFmt: '#,##0.00', border: TOTB }, 'SUM(F3:F' + (rr - 2) + ')');
+      put(ws2, 'F' + rr, whole(P.tot.pusan), { font: font({ bold: true, color: { rgb: '2E75B6' } }), fill: fill('E7E6E6'), alignment: right,
+        numFmt: '#,##0', border: TOTB }, 'TRUNC(ROUND(SUM(F3:F' + (rr - 2) + '),2))');
       ws2['!ref'] = 'A1:G' + rr;
       ws2['!cols'] = [{ wch: 13 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }];
       XLSX.utils.book_append_sheet(wb, ws2, 'DAILY');
@@ -257,7 +263,7 @@
           if (key === 'date') return cell(x.dt.getDate(), 'in c');
           var v = has ? d[key] : (key === 'sales' || key === 'cost' ? '' : 0);
           return cell(v === '' ? '' : m(v), (key === 'sales' || key === 'cost' ? 'in' : '') + (cls ? ' ' + cls : '') + (has && key === 'cost' && d.missing > 0 ? ' miss' : ''));
-        }).join('') + cell(k == null ? '' : m(r2(s[k])), 'tot' + (cls ? ' ' + cls + ' red' : '')) + '</tr>';
+        }).join('') + cell(k == null ? '' : moneyW(s[k]), 'tot' + (cls ? ' ' + cls + ' red' : '')) + '</tr>';
       }
       h += '<tr class="hd"><th>' + esc(t.item) + '</th>' + wk.map(function (x) { return '<th>' + wdOf(t, x.dt) + '</th>'; }).join('') + '<th>' + esc(t.weekTot) + '</th></tr>' +
         line('DATE', null, 'date') + line(t.sales, 's', 'sales') + line(t.cost, 'c', 'cost') +
@@ -266,8 +272,8 @@
     });
     var th = t.totHd(pct);
     h += '<tr class="hd"><th>' + esc(t.periodTot) + '</th>' + th.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '<th colspan="3" class="nob"></th></tr>' +
-      '<tr>' + cell(esc(P.from) + '<br>~ ' + esc(P.to), 'lbl wrap') + [P.tot.sales, P.tot.cost, P.tot.net, P.tot.sme].map(function (v) { return cell(m(v), 'tot'); }).join('') +
-      cell(m(P.tot.pusan), 'tot pm red') + '<td colspan="3" class="nob"></td></tr>';
+      '<tr>' + cell(esc(P.from) + '<br>~ ' + esc(P.to), 'lbl wrap') + [P.tot.sales, P.tot.cost, P.tot.net, P.tot.sme].map(function (v) { return cell(moneyW(v), 'tot'); }).join('') +
+      cell(moneyW(P.tot.pusan), 'tot pm red') + '<td colspan="3" class="nob"></td></tr>';
     h += '</table>';
     h += '<div class="dl"><div class="mon">' + esc(P.months.join(' - ')) + '</div><table class="daily"><tr><th class="k">DATE</th><th>COSTING</th><th>SME ' + pct +
       '%</th><th>NET</th><th>SALES</th><th>PUSAN</th><th></th></tr>' +
@@ -277,7 +283,7 @@
                  : cell('') + cell('') + cell('') + cell('0')) +
           cell(d.has ? m(d.pusan) : '0') + cell(d.has || d.date >= todayIso() ? '' : 'CLOSE', 'close') + '</tr>';
       }).join('') +
-      '<tr class="sum"><td></td><td></td><td></td><td></td><td></td><td class="pt">' + m(P.tot.pusan) + '</td><td></td></tr></table></div>';
+      '<tr class="sum"><td></td><td></td><td></td><td></td><td></td><td class="pt">' + moneyW(P.tot.pusan) + '</td><td></td></tr></table></div>';
     if (P.missingDays.length) h += '<div class="warn">' + esc(t.missP(P.missingDays.map(function (d) { return mdy(d.dt); }).join(', '))) + '</div>';
     return h + '</div>';
   }
