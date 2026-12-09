@@ -58,8 +58,8 @@
       tabRequests: 'Requests', tabStudents: 'Students', tabNotices: 'Notices', tabCatalog: 'Prices & options', tabScores: 'Scores', tabFaq: 'SMEAG Bot FAQ',
       stOpen: 'Open (sent, reviewing, approved)', stAll: 'All', allTypes: 'All types', searchPh: 'Name or student ID', refresh: 'Refresh', loading: 'Loading…',
       nRequests: function (n) { return n + (n === 1 ? ' request' : ' requests'); }, noRequests: 'No requests.', option: 'Option',
-      markReviewing: 'Mark reviewing', approve: 'Approve', approveCharge: function (p) { return 'Approve & charge ' + p; }, reject: 'Reject', markDone: 'Mark done',
-      sentAt: function (d) { return 'sent ' + d; }, charged: 'charged', notCharged: 'not charged yet', free: 'free',
+      markReviewing: 'Mark reviewing', approve: 'Approve', approveCharge: function (p) { return 'Approve & charge ' + p; }, approveFree: 'Approve without charging', reject: 'Reject', markDone: 'Mark done',
+      sentAt: function (d) { return 'sent ' + d; }, charged: 'charged', notCharged: 'not charged yet', waived: 'Fee waived', free: 'free',
       noteToStudent: 'Note to student:', lastChange: 'Last change by', notePh: 'Note for the student (required to reject)',
       rejectNeedsNote: 'Write the reason for the student before rejecting.',
       decided: function (id, st, fee) { return 'Request #' + id + ' → ' + st + (fee ? ' (charged ' + fee + ')' : '') + '.'; },
@@ -98,8 +98,8 @@
       tabRequests: '신청', tabStudents: '학생', tabNotices: '공지', tabCatalog: '가격과 항목', tabScores: '점수', tabFaq: 'SMEAG 봇 FAQ',
       stOpen: '진행 중 (접수·검토중·승인)', stAll: '전체', allTypes: '모든 종류', searchPh: '이름 또는 학번', refresh: '새로고침', loading: '불러오는 중…',
       nRequests: function (n) { return n + '건'; }, noRequests: '신청이 없습니다.', option: '선택 항목',
-      markReviewing: '검토중으로', approve: '승인', approveCharge: function (p) { return '승인 + ' + p + ' 차감'; }, reject: '반려', markDone: '완료로',
-      sentAt: function (d) { return d + ' 접수'; }, charged: '차감됨', notCharged: '아직 차감 안 됨', free: '무료',
+      markReviewing: '검토중으로', approve: '승인', approveCharge: function (p) { return '승인 + ' + p + ' 차감'; }, approveFree: '차감 없이 승인', reject: '반려', markDone: '완료로',
+      sentAt: function (d) { return d + ' 접수'; }, charged: '차감됨', notCharged: '아직 차감 안 됨', waived: '추가비용 면제', free: '무료',
       noteToStudent: '학생에게 메모:', lastChange: '마지막 변경:', notePh: '학생에게 남길 메모 (반려 시 필수)',
       rejectNeedsNote: '반려하기 전에 학생에게 보낼 사유를 적어 주세요.',
       decided: function (id, st, fee) { return '신청 #' + id + ' → ' + st + (fee ? ' (' + fee + ' 차감)' : '') + '.'; },
@@ -138,8 +138,8 @@
       tabRequests: '申請', tabStudents: '学生', tabNotices: 'お知らせ', tabCatalog: '料金と項目', tabScores: 'スコア', tabFaq: 'SMEAG Bot FAQ',
       stOpen: '処理中(受付・確認中・承認)', stAll: 'すべて', allTypes: 'すべての種類', searchPh: '名前または学籍番号', refresh: '更新', loading: '読み込み中…',
       nRequests: function (n) { return n + '件'; }, noRequests: '申請はありません。', option: '選択項目',
-      markReviewing: '確認中にする', approve: '承認', approveCharge: function (p) { return '承認して' + p + 'を引き落とし'; }, reject: '却下', markDone: '完了にする',
-      sentAt: function (d) { return d + ' 受付'; }, charged: '引き落とし済み', notCharged: 'まだ引き落とされていません', free: '無料',
+      markReviewing: '確認中にする', approve: '承認', approveCharge: function (p) { return '承認して' + p + 'を引き落とし'; }, approveFree: '引き落とさずに承認', reject: '却下', markDone: '完了にする',
+      sentAt: function (d) { return d + ' 受付'; }, charged: '引き落とし済み', notCharged: 'まだ引き落とされていません', waived: '料金免除', free: '無料',
       noteToStudent: '学生へのメモ:', lastChange: '最終変更:', notePh: '学生へのメモ(却下の場合は必須)',
       rejectNeedsNote: '却下する前に、学生への理由を書いてください。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(' + fee + ' 引き落とし)' : '') + '。'; },
@@ -178,8 +178,8 @@
       tabRequests: '申請', tabStudents: '學生', tabNotices: '公告', tabCatalog: '價格與項目', tabScores: '成績', tabFaq: 'SMEAG Bot FAQ',
       stOpen: '處理中(已送出、審核中、已核准)', stAll: '全部', allTypes: '所有類型', searchPh: '姓名或學號', refresh: '重新整理', loading: '載入中…',
       nRequests: function (n) { return n + ' 件申請'; }, noRequests: '沒有申請。', option: '選項',
-      markReviewing: '設為審核中', approve: '核准', approveCharge: function (p) { return '核准並扣款 ' + p; }, reject: '駁回', markDone: '設為完成',
-      sentAt: function (d) { return d + ' 送出'; }, charged: '已扣款', notCharged: '尚未扣款', free: '免費',
+      markReviewing: '設為審核中', approve: '核准', approveCharge: function (p) { return '核准並扣款 ' + p; }, approveFree: '核准但不扣款', reject: '駁回', markDone: '設為完成',
+      sentAt: function (d) { return d + ' 送出'; }, charged: '已扣款', notCharged: '尚未扣款', waived: '費用已免除', free: '免費',
       noteToStudent: '給學生的備註:', lastChange: '最後修改:', notePh: '給學生的備註(駁回時必填)',
       rejectNeedsNote: '駁回前請先寫下給學生的理由。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(已扣 ' + fee + ')' : '') + '。'; },
@@ -218,8 +218,8 @@
       tabRequests: 'Yêu cầu', tabStudents: 'Học viên', tabNotices: 'Thông báo', tabCatalog: 'Giá & mục chọn', tabScores: 'Điểm', tabFaq: 'FAQ SMEAG Bot',
       stOpen: 'Đang mở (đã gửi, đang xem xét, đã duyệt)', stAll: 'Tất cả', allTypes: 'Mọi loại', searchPh: 'Tên hoặc mã học viên', refresh: 'Làm mới', loading: 'Đang tải…',
       nRequests: function (n) { return n + ' yêu cầu'; }, noRequests: 'Không có yêu cầu.', option: 'Mục chọn',
-      markReviewing: 'Chuyển sang xem xét', approve: 'Duyệt', approveCharge: function (p) { return 'Duyệt & trừ ' + p; }, reject: 'Từ chối', markDone: 'Đánh dấu hoàn tất',
-      sentAt: function (d) { return 'gửi lúc ' + d; }, charged: 'đã trừ', notCharged: 'chưa trừ', free: 'miễn phí',
+      markReviewing: 'Chuyển sang xem xét', approve: 'Duyệt', approveCharge: function (p) { return 'Duyệt & trừ ' + p; }, approveFree: 'Duyệt không trừ tiền', reject: 'Từ chối', markDone: 'Đánh dấu hoàn tất',
+      sentAt: function (d) { return 'gửi lúc ' + d; }, charged: 'đã trừ', notCharged: 'chưa trừ', waived: 'Đã miễn phí', free: 'miễn phí',
       noteToStudent: 'Ghi chú cho học viên:', lastChange: 'Thay đổi cuối bởi', notePh: 'Ghi chú cho học viên (bắt buộc khi từ chối)',
       rejectNeedsNote: 'Hãy ghi lý do cho học viên trước khi từ chối.',
       decided: function (id, st, fee) { return 'Yêu cầu #' + id + ' → ' + st + (fee ? ' (đã trừ ' + fee + ')' : '') + '.'; },
@@ -258,8 +258,8 @@
       tabRequests: 'Заявки', tabStudents: 'Студенты', tabNotices: 'Объявления', tabCatalog: 'Цены и варианты', tabScores: 'Баллы', tabFaq: 'FAQ SMEAG Bot',
       stOpen: 'Открытые (отправлены, на рассмотрении, одобрены)', stAll: 'Все', allTypes: 'Все типы', searchPh: 'Имя или номер студента', refresh: 'Обновить', loading: 'Загрузка…',
       nRequests: function (n) { return 'Заявок: ' + n; }, noRequests: 'Заявок нет.', option: 'Вариант',
-      markReviewing: 'На рассмотрение', approve: 'Одобрить', approveCharge: function (p) { return 'Одобрить и списать ' + p; }, reject: 'Отклонить', markDone: 'Выполнено',
-      sentAt: function (d) { return 'отправлено ' + d; }, charged: 'списано', notCharged: 'ещё не списано', free: 'бесплатно',
+      markReviewing: 'На рассмотрение', approve: 'Одобрить', approveCharge: function (p) { return 'Одобрить и списать ' + p; }, approveFree: 'Одобрить без списания', reject: 'Отклонить', markDone: 'Выполнено',
+      sentAt: function (d) { return 'отправлено ' + d; }, charged: 'списано', notCharged: 'ещё не списано', waived: 'Плата отменена', free: 'бесплатно',
       noteToStudent: 'Сообщение студенту:', lastChange: 'Последнее изменение:', notePh: 'Сообщение студенту (обязательно при отклонении)',
       rejectNeedsNote: 'Перед отклонением напишите причину для студента.',
       decided: function (id, st, fee) { return 'Заявка #' + id + ' → ' + st + (fee ? ' (списано ' + fee + ')' : '') + '.'; },
@@ -381,7 +381,7 @@
     var d = TYPES[r.type] || { en: r.type };
     var p = r.payload || {};
     var order = ((TYPES[r.type] || {}).fields || []).map(function (f) { return f.name; });
-    var rows = Object.keys(p).filter(function (k) { return k !== 'item'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) {
+    var rows = Object.keys(p).filter(function (k) { return k !== 'item' && k !== 'feeWaived' && k !== 'feeWaivedBy'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) {
       var fd = fieldDef(r.type, k);
       // Attachments live in private storage: a button fetches a short-lived link.
       var dd = fd && fd.kind === 'file' ? '<button type="button" class="btn small ghost" data-file="' + r.id + '" data-field="' + esc(k) + '">📎 ' + esc(fieldName(r.type, k)) + '</button>' : esc(fieldText(r.type, k, p[k]));
@@ -392,11 +392,12 @@
     var label = { reviewing: t('markReviewing'), approved: r.fee ? t('approveCharge')(peso(r.fee)) : t('approve'), rejected: t('reject'), done: t('markDone') };
     return '<article class="card reqcard"><div class="head"><b>' + esc(L(d)) + '</b><span class="pill ' + esc(r.status) + '">' + esc(statusName(r.status)) + '</span></div>' +
       '<div class="small"><b>' + esc(r.name) + '</b> · ' + esc(r.studentId) + ' · ' + esc(r.campus) + '</div>' +
-      '<div class="small muted">#' + r.id + ' · ' + esc(t('sentAt')(r.created)) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span> ' + esc(r.charged ? t('charged') : t('notCharged')) : ' · ' + esc(t('free'))) + '</div>' +
+      '<div class="small muted">#' + r.id + ' · ' + esc(t('sentAt')(r.created)) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span> ' + esc(r.charged ? t('charged') : t('notCharged')) : p.feeWaived ? ' · <s>' + esc(peso(p.feeWaived)) + '</s> ' + esc(t('waived')) + (p.feeWaivedBy ? ' (' + esc(p.feeWaivedBy) + ')' : '') : ' · ' + esc(t('free'))) + '</div>' +
       '<dl>' + rows.join('') + '</dl>' +
       (r.staffNote ? '<div class="note"><b>' + esc(t('noteToStudent')) + '</b> ' + esc(r.staffNote) + (r.handledBy ? ' — ' + esc(r.handledBy) + ' ' + esc(r.handled) : '') + '</div>' : (r.handledBy ? '<div class="small muted" style="margin-top:6px">' + esc(t('lastChange')) + ' ' + esc(r.handledBy) + ' ' + esc(r.handled) + '</div>' : '')) +
       (next.length ? '<div class="act"><textarea class="input" id="note' + r.id + '" maxlength="500" placeholder="' + esc(t('notePh')) + '"></textarea><div class="row">' +
-        next.map(function (s) { return '<button type="button" class="btn small' + (s === 'rejected' ? ' danger' : s === 'reviewing' ? ' ghost' : '') + '" data-decide="' + r.id + '" data-status="' + s + '">' + esc(label[s]) + '</button>'; }).join('') +
+        next.map(function (s) { return '<button type="button" class="btn small' + (s === 'rejected' ? ' danger' : s === 'reviewing' ? ' ghost' : '') + '" data-decide="' + r.id + '" data-status="' + s + '">' + esc(label[s]) + '</button>' +
+          (s === 'approved' && r.fee && !r.charged ? '<button type="button" class="btn small ghost" data-decide="' + r.id + '" data-status="approved" data-waive="1">' + esc(t('approveFree')) + '</button>' : ''); }).join('') +
       '</div></div>' : '') + '</article>';
   }
 
@@ -581,7 +582,8 @@
       var note = (document.getElementById('note' + rid) || {}).value || '';
       if (st === 'rejected' && !note.trim()) return flash(t('rejectNeedsNote'));
       b.disabled = true;
-      return api('POST', '/api/campus-admin/requests/' + rid, { status: st, note: note }).then(function (d) {
+      var waive = b.hasAttribute('data-waive');
+      return api('POST', '/api/campus-admin/requests/' + rid, { status: st, note: note, waive: waive }).then(function (d) {
         flash(t('decided')(rid, statusName(d.request.status), d.request.charged && st === 'approved' ? peso(d.request.fee) : ''), true); loadRequests();
       }).catch(function (err) { b.disabled = false; flash(err.message); });
     }

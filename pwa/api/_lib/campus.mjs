@@ -598,6 +598,43 @@ const HK_ALREADY = tx(
 );
 const HK_TAKEN = tx("booked", "예약됨", "予約済み", "已預約", "đã đặt", "занято", "已预约", "reservado");
 
+// Room change: a flat ₱500, charged on approval (staff can approve without charging it).
+const ROOM_CHANGE_FEE = 500;
+const ROOM_CHANGE_NOTE = tx(
+  "A room change costs ₱500. It is taken from your e-money when the office approves it.",
+  "방 이동은 ₱500 추가 비용이 있습니다. 오피스 승인 시 이머니에서 차감됩니다.",
+  "部屋の移動は₱500かかります。オフィスが承認したときにEマネーから引き落とされます。",
+  "換房需額外支付₱500，辦公室核准時從電子錢包扣款。",
+  "Đổi phòng tốn ₱500, trừ từ ví điện tử khi văn phòng duyệt.",
+  "Переезд в другую комнату стоит ₱500. Сумма списывается с e-money после одобрения офисом.",
+  "换房需额外支付₱500，办公室批准时从电子钱包扣款。",
+  "El cambio de habitación cuesta ₱500. Se cobra de tu e-money cuando la oficina lo aprueba.",
+);
+// Clinic: the nurse is on campus most of the day, the doctor comes around lunch at a different time each day,
+// so students pick only the day (Mon-Sat) and the SMEAG nurse approves it.
+const CLINIC_NOTE = tx(
+  "Choose the day only (Monday to Saturday). The doctor's visiting time changes every day, so the SMEAG nurse will confirm your request.",
+  "날짜만 선택하세요 (월~토). 의사 방문 시간이 매일 달라서 SMEAG 간호사가 확인 후 승인합니다.",
+  "日付のみ選んでください(月〜土)。医師の来訪時間は毎日変わるため、SMEAGの看護師が確認して承認します。",
+  "只需選擇日期(週一至週六)。醫生每天到訪時間不同，將由SMEAG護理師確認後核准。",
+  "Chỉ chọn ngày (thứ Hai đến thứ Bảy). Giờ bác sĩ đến thay đổi mỗi ngày nên y tá SMEAG sẽ xác nhận yêu cầu.",
+  "Выберите только день (с понедельника по субботу). Врач приходит каждый день в разное время, поэтому заявку подтвердит медсестра SMEAG.",
+  "只需选择日期(周一至周六)。医生每天到访时间不同，将由SMEAG护士确认后批准。",
+  "Elige solo el día (de lunes a sábado). La hora de visita del médico cambia cada día, así que la enfermera de SMEAG confirmará tu solicitud.",
+);
+// E-money settlement (type key "refund"): the remaining balance is paid out at the office on working days only,
+// Mon-Fri 8:30 AM to before 5 PM.
+const REFUND_NOTE = tx(
+  "E-money settlement is done at the office on weekdays only (Monday to Friday, 8:30 AM - 5 PM). Not on weekends.",
+  "이머니 정산은 평일(월~금) 오전 8시 30분 ~ 오후 5시 전에만 오피스에서 가능합니다. 주말은 불가합니다.",
+  "Eマネーの精算は平日(月〜金)午前8時30分〜午後5時前のみオフィスで行えます。週末は不可です。",
+  "電子錢包結算僅限平日(週一至週五)上午8:30至下午5點前於辦公室辦理，週末不受理。",
+  "Quyết toán ví điện tử chỉ vào ngày thường (thứ Hai - thứ Sáu, 8:30 - trước 17:00) tại văn phòng. Không làm cuối tuần.",
+  "Расчёт по e-money проводится в офисе только в будни (пн-пт, с 8:30 до 17:00). В выходные нельзя.",
+  "电子钱包结算仅限工作日(周一至周五)上午8:30至下午5点前在办公室办理，周末不办理。",
+  "La liquidación del e-money se hace en la oficina solo entre semana (lunes a viernes, 8:30 a 17:00). No los fines de semana.",
+);
+
 export const REQUEST_TYPES = {
   activity: {
     group: "life", en: "Activity sign-up", ko: "액티비티 신청", catalog: "activity",
@@ -605,6 +642,7 @@ export const REQUEST_TYPES = {
   },
   room_change: {
     group: "life", en: "Room change", ko: "방 이동 신청",
+    pricing: { flat: ROOM_CHANGE_FEE }, intro: [ROOM_CHANGE_NOTE],
     fields: [
       f("currentRoom", "text", "Current room", "현재 방 번호", { max: 20 }),
       f("roomType", "select", "Room type you want", "원하는 방 타입", {
@@ -633,17 +671,14 @@ export const REQUEST_TYPES = {
     ],
   },
   clinic: {
-    group: "life", en: "Clinic class", ko: "클리닉 신청",
+    // days: allowed weekdays (0 = Sunday); ahead: the app lists that many days from today to pick from.
+    group: "life", ...tx("Clinic", "클리닉 신청", "クリニック申込", "診所申請", "Đăng ký phòng khám", "Запись в клинику", "诊所申请", "Solicitud de clínica"),
+    intro: [CLINIC_NOTE],
     fields: [
-      f("subject", "select", "Subject", "과목", {
-        options: [opt("speaking", "Speaking", "스피킹"), opt("writing", "Writing", "라이팅"), opt("listening", "Listening", "리스닝"),
-          opt("reading", "Reading", "리딩"), opt("grammar", "Grammar", "문법"), opt("ielts", "IELTS", "IELTS"), opt("toefl", "TOEFL", "TOEFL")],
+      f("date", "date", "Date", "날짜", { min: "today", days: [1, 2, 3, 4, 5, 6], ahead: 14 }),
+      f("symptoms", "textarea", "Symptoms / reason", "증상 / 사유", {
+        max: 500, ...tx("Symptoms / reason", "증상 / 사유", "症状 / 理由", "症狀 / 原因", "Triệu chứng / lý do", "Симптомы / причина", "症状 / 原因", "Síntomas / motivo"),
       }),
-      f("date", "date", "Preferred date", "희망 날짜", { min: "today" }),
-      f("slot", "select", "Preferred time", "희망 시간대", {
-        options: [opt("morning", "Morning", "오전"), opt("afternoon", "Afternoon", "오후"), opt("evening", "Evening", "저녁")],
-      }),
-      f("note", "textarea", "What do you want to work on?", "보충하고 싶은 내용", optional),
     ],
   },
   overnight: {
@@ -732,20 +767,13 @@ export const REQUEST_TYPES = {
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
-  car_rental: {
-    group: "departure", en: "Car rental", ko: "차량 렌탈 신청", catalog: "car",
-    fields: [
-      f("startDate", "date", "From", "시작일", { min: "today" }),
-      f("endDate", "date", "To", "종료일", { min: "today" }),
-      f("destination", "text", "Where to", "목적지", { max: 120 }),
-      f("passengers", "number", "Passengers", "인원", { min: 1, max: 15, prefillValue: 1 }),
-      f("note", "textarea", "Note", "메모", optional),
-    ],
-  },
   refund: {
-    group: "departure", en: "Balance refund", ko: "잔액 환불 신청", once: true,
+    // Key stays "refund" so older requests keep their type.
+    group: "departure", ...tx("E-money settlement", "이머니 정산", "Eマネー精算", "電子錢包結算", "Quyết toán ví điện tử", "Расчёт по e-money", "电子钱包结算", "Liquidación de e-money"),
+    once: true, intro: [REFUND_NOTE],
     fields: [
-      f("date", "date", "When will you pick up the cash?", "환불 수령 희망일", { min: "today", prefill: "endDate" }),
+      f("date", "date", "Settlement date", "정산 희망일", { ...tx("Settlement date", "정산 희망일", "精算希望日", "結算日期", "Ngày quyết toán", "Дата расчёта", "结算日期", "Fecha de liquidación"), min: "today", prefill: "endDate", days: [1, 2, 3, 4, 5], ahead: 60, pair: true }),
+      f("time", "time", "Time", "시간", { step: 30, from: "08:30", until: "16:30", ...tx("Time", "시간", "時間", "時間", "Giờ", "Время", "时间", "Hora") }),
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
@@ -794,12 +822,16 @@ function validatePayload(type, input, ctx) {
         v = String(raw);
         if (!isDay(v)) throw httpError(400, `${field.en} must be a real date.`);
         if (field.min === "today" && v < today) throw httpError(400, `${field.en} cannot be in the past.`);
-        if (v > addDays(today, 400)) throw httpError(400, `${field.en} is too far ahead.`);
+        if (v > addDays(today, field.ahead || 400)) throw httpError(400, `${field.en} is too far ahead.`);
+        if (field.days && !field.days.includes(new Date(`${v}T00:00:00Z`).getUTCDay())) {
+          throw httpError(400, `${field.en}: choose ${field.days.length === 5 ? "a weekday (Monday to Friday)" : "Monday to Saturday"}.`);
+        }
         break;
       case "time":
         v = String(raw);
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw httpError(400, `${field.en} must be a time like 14:30.`);
         if (field.step && Number(v.slice(3)) % field.step) throw httpError(400, `${field.en} must be on the ${field.step}-minute mark.`);
+        if ((field.from && v < field.from) || (field.until && v > field.until)) throw httpError(400, `${field.en} must be from ${field.from} to ${field.until}.`);
         break;
       case "number":
         v = Number(raw);
@@ -837,18 +869,15 @@ function validatePayload(type, input, ctx) {
     throw httpError(400, "The return must be after the leave date and time.");
   }
   if (type === "overnight" && out.contactType === "phone" && !/^[+\d][\d\s()-]{5,}$/.test(out.contact)) throw httpError(400, "The phone number does not look right.");
-  if (type === "car_rental" && out.endDate < out.startDate) throw httpError(400, "The end date must be on or after the start date.");
   return out;
 }
 
 function feeFor(type, item, payload) {
   if (type === "pickup") return emaxFee(payload);
+  const flat = REQUEST_TYPES[type]?.pricing?.flat;
+  if (flat != null) return flat;
   if (!item) return 0;
   const fee = Number(item.fee || 0);
-  if (item.fee_unit === "day" && type === "car_rental") {
-    const days = Math.round((Date.parse(payload.endDate) - Date.parse(payload.startDate)) / 86400e3) + 1;
-    return round2(fee * days);
-  }
   if (item.fee_unit === "week" && payload.weeks) return round2(fee * payload.weeks);
   return round2(fee);
 }
@@ -1044,11 +1073,21 @@ export async function staffListRequests(campuses, { status, type, search, from, 
   return { requests: rows.map((r) => ({ ...requestView(r), name: r.name, studentId: r.studentid, campus: r.campus, handledBy: r.handled_by })) };
 }
 
-export async function staffDecide(campuses, id, { status, note }, staffLoginId) {
+// waive: approve without charging the fee (e.g. the room change was the school's idea). The fee goes to 0
+// before the approval, so campus_decide_request charges nothing; the payload keeps what it would have been.
+export async function staffDecide(campuses, id, { status, note, waive }, staffLoginId) {
   if (!["reviewing", "approved", "rejected", "done"].includes(status)) throw httpError(400, "Unknown status.");
-  const [current] = await rest(`campus_requests?select=campus&id=eq.${Number(id)}&limit=1`);
+  const [current] = await rest(`campus_requests?select=campus,status,fee,payload,charge_bank_id&id=eq.${Number(id)}&limit=1`);
   if (!current) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, current.campus);
+  if (waive && status === "approved" && Number(current.fee) > 0) {
+    if (current.charge_bank_id != null || !["submitted", "reviewing"].includes(current.status)) throw httpError(409, "This request can no longer be approved without charging.");
+    const payload = { ...(current.payload || {}), feeWaived: num(current.fee), feeWaivedBy: staffLoginId };
+    const done = await rest(`campus_requests?id=eq.${Number(id)}&status=in.(submitted,reviewing)&charge_bank_id=is.null`, {
+      method: "PATCH", body: { fee: 0, payload }, headers: { Prefer: "return=representation" },
+    });
+    if (!done.length) throw httpError(409, "This request changed just now. Refresh and try again.");
+  }
   const row = await rest("rpc/campus_decide_request", {
     method: "POST", body: { p_id: Number(id), p_status: status, p_staff: staffLoginId, p_note: clean(note, 500) || null },
   });
