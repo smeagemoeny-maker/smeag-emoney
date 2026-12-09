@@ -665,6 +665,9 @@
     var keys = Object.keys(p).filter(function (k) { return order.length ? order.indexOf(k) >= 0 : k !== 'item' && k.indexOf('feeWaived') !== 0; }).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
     var rows = keys.map(function (k) { return '<dt>' + esc(fieldLabel(d, k)) + '</dt><dd>' + esc(fieldValue(d, k, p[k])) + '</dd>'; });
     if (p.item) rows.unshift('<dt>' + esc(t('option')) + '</dt><dd>' + esc(L(p.item, 'title')) + '</dd>');
+    // Review reward: what the office gave when approving.
+    var rw = p.reward && d.rewards && d.rewards.filter(function (o) { return o.value === p.reward; })[0];
+    if (rw) rows.push('<dt>' + esc(L(d.rewardLabel)) + '</dt><dd><b>' + esc(L(rw)) + '</b></dd>');
     var canCancel = r.status === 'submitted' || r.status === 'reviewing';
     return '<article class="card reqcard"><div class="head"><b>' + esc(L(d)) + '</b><span class="pill ' + esc(r.status) + '">' + esc(statusLabel(r.status)) + '</span></div>' +
       '<div class="small muted">#' + r.id + ' · ' + esc(r.created) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span>' + (r.charged ? ' ' + esc(t('paidTag')) : '') : p.feeWaived ? ' · ' + esc(t('feeWaived')) : '') + '</div>' +
@@ -856,7 +859,7 @@
       } else if (f.kind === 'textarea') {
         ctl = '<textarea class="input" id="' + id + '" data-f="' + f.name + '" maxlength="' + (f.max || 1000) + '"' + req + '>' + esc(val) + '</textarea>';
       } else {
-        var type = f.kind === 'tel' ? 'tel' : f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : f.kind === 'time' ? 'time' : 'text';
+        var type = f.kind === 'tel' ? 'tel' : f.kind === 'url' ? 'url' : f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : f.kind === 'time' ? 'time' : 'text';
         var extra = f.kind === 'date' && f.min === 'today' ? ' min="' + todayPH() + '"' : f.kind === 'number' ? ' min="' + (f.min || 0) + '" max="' + fieldMax(f, vals) + '" inputmode="numeric"' : f.max ? ' maxlength="' + f.max + '"' : '';
         ctl = '<input class="input" type="' + type + '" id="' + id + '" data-f="' + f.name + '" value="' + esc(val) + '"' + extra + req + '>';
       }

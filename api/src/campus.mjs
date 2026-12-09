@@ -635,6 +635,23 @@ const REFUND_NOTE = tx(
   "La liquidación del e-money se hace en la oficina solo entre semana (lunes a viernes, 8:30 a 17:00). No los fines de semana.",
 );
 
+// Review reward: the student writes a review and sends its link; staff check it and approve with one reward.
+const REVIEW_NOTE = tx(
+  "Write a review of SMEAG and send its link here. After the office checks it, you get one reward: 30% off your electricity bill or one free night.",
+  "SMEAG 리뷰를 작성하고 링크를 올려주세요. 오피스에서 확인 후 전기세 30% 차감 또는 1박 무료 중 하나를 드립니다.",
+  "SMEAGのレビューを書いて、そのリンクを送ってください。オフィスが確認後、電気代30%割引または1泊無料のどちらかを差し上げます。",
+  "請撰寫SMEAG評論並上傳連結。辦公室確認後，將提供電費折抵30%或免費住宿1晚其中一項。",
+  "Hãy viết đánh giá về SMEAG và gửi đường link tại đây. Sau khi văn phòng kiểm tra, bạn nhận một ưu đãi: giảm 30% tiền điện hoặc miễn phí 1 đêm.",
+  "Напишите отзыв о SMEAG и пришлите ссылку. После проверки офисом вы получите один бонус: скидку 30% на электричество или одну бесплатную ночь.",
+  "请撰写SMEAG评论并上传链接。办公室确认后，将提供电费减免30%或免费住宿1晚其中一项。",
+  "Escribe una reseña de SMEAG y envía el enlace aquí. Tras revisarla, la oficina te dará un beneficio: 30% de descuento en la luz o una noche gratis.",
+);
+const REVIEW_REWARDS = [
+  { value: "electricity30", ...tx("30% off electricity bill", "전기세 30% 차감", "電気代30%割引", "電費折抵30%", "Giảm 30% tiền điện", "Скидка 30% на электричество", "电费减免30%", "30% de descuento en la luz") },
+  { value: "freeNight", ...tx("One free night", "1박 무료", "1泊無料", "免費住宿1晚", "Miễn phí 1 đêm", "Одна бесплатная ночь", "免费住宿1晚", "Una noche gratis") },
+];
+const REVIEW_REWARD_LABEL = tx("Reward", "혜택", "特典", "優惠", "Ưu đãi", "Бонус", "优惠", "Beneficio");
+
 export const REQUEST_TYPES = {
   activity: {
     group: "life", en: "Activity sign-up", ko: "액티비티 신청", catalog: "activity",
@@ -777,6 +794,22 @@ export const REQUEST_TYPES = {
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
+  review: {
+    // rewards: staff pick one when approving (staffDecide); it is saved as payload.reward.
+    group: "departure", ...tx("Review reward", "리뷰 확인", "レビュー特典", "評論優惠", "Ưu đãi đánh giá", "Бонус за отзыв", "评论优惠", "Beneficio por reseña"),
+    once: true, intro: [REVIEW_NOTE], rewards: REVIEW_REWARDS, rewardLabel: REVIEW_REWARD_LABEL,
+    fields: [
+      f("platform", "select", "Where did you post it?", "작성한 곳", {
+        ...tx("Where did you post it?", "작성한 곳", "投稿先", "發布平台", "Bạn đăng ở đâu?", "Где вы опубликовали?", "发布平台", "¿Dónde la publicaste?"),
+        options: [opt("google", "Google", "구글"),
+          { value: "xiaohongshu", ...tx("Xiaohongshu (RED)", "샤오홍슈", "小紅書", "小紅書", "Xiaohongshu", "Сяохуншу", "小红书", "Xiaohongshu") },
+          { value: "douyin", ...tx("Douyin", "도우인", "抖音", "抖音", "Douyin", "Douyin", "抖音", "Douyin") }],
+      }),
+      f("link", "url", "Review link", "리뷰 링크", { max: 500, ...tx("Review link", "리뷰 링크", "レビューのリンク", "評論連結", "Link đánh giá", "Ссылка на отзыв", "评论链接", "Enlace de la reseña") }),
+      f("screenshot", "file", "Screenshot", "캡처 화면", { ...optional, ...tx("Screenshot", "캡처 화면", "スクリーンショット", "截圖", "Ảnh chụp màn hình", "Скриншот", "截图", "Captura de pantalla") }),
+      f("note", "textarea", "Note", "메모", optional),
+    ],
+  },
   course_change: {
     group: "academic", en: "Course change & payment", ko: "교육과정 변경·결제", catalog: "course",
     fields: [
@@ -854,6 +887,10 @@ function validatePayload(type, input, ctx) {
         if (!(ctx.week || hkWeek()).days.includes(v)) throw httpError(400, `${field.en} must be a day of next week (Monday to Friday).`);
         break;
       }
+      case "url":
+        v = clean(raw, field.max || 500);
+        if (!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v)) throw httpError(400, `${field.en} must be a web link (https://...).`);
+        break;
       case "tel":
         v = clean(raw, field.max || 30);
         if (!/^[+\d][\d\s()-]{5,}$/.test(v)) throw httpError(400, `${field.en} does not look like a phone number.`);
@@ -1075,11 +1112,21 @@ export async function staffListRequests(campuses, { status, type, search, from, 
 
 // waive: approve without charging the fee (e.g. the room change was the school's idea). The fee goes to 0
 // before the approval, so campus_decide_request charges nothing; the payload keeps what it would have been.
-export async function staffDecide(campuses, id, { status, note, waive }, staffLoginId) {
+export async function staffDecide(campuses, id, { status, note, waive, reward }, staffLoginId) {
   if (!["reviewing", "approved", "rejected", "done"].includes(status)) throw httpError(400, "Unknown status.");
-  const [current] = await rest(`campus_requests?select=campus,status,fee,payload,charge_bank_id&id=eq.${Number(id)}&limit=1`);
+  const [current] = await rest(`campus_requests?select=type,campus,status,fee,payload,charge_bank_id&id=eq.${Number(id)}&limit=1`);
   if (!current) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, current.campus);
+  // Review reward: approving needs the reward the office gives; it is saved before the status changes.
+  const rewards = REQUEST_TYPES[current.type]?.rewards;
+  if (rewards && status === "approved") {
+    if (!rewards.some((r) => r.value === reward)) throw httpError(400, "Choose the reward first.");
+    if (!["submitted", "reviewing"].includes(current.status)) throw httpError(409, "This request can no longer be approved.");
+    const done = await rest(`campus_requests?id=eq.${Number(id)}&status=in.(submitted,reviewing)`, {
+      method: "PATCH", body: { payload: { ...(current.payload || {}), reward, rewardBy: staffLoginId } }, headers: { Prefer: "return=representation" },
+    });
+    if (!done.length) throw httpError(409, "This request changed just now. Refresh and try again.");
+  }
   if (waive && status === "approved" && Number(current.fee) > 0) {
     if (current.charge_bank_id != null || !["submitted", "reviewing"].includes(current.status)) throw httpError(409, "This request can no longer be approved without charging.");
     const payload = { ...(current.payload || {}), feeWaived: num(current.fee), feeWaivedBy: staffLoginId };

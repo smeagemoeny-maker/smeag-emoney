@@ -36,3 +36,15 @@ test("refund: a weekday between 08:30 and 16:30", () => {
 test("car rental is no longer a request type (E-MAX covers it)", () => {
   assert.equal(REQUEST_TYPES.car_rental, undefined);
 });
+
+test("review reward: a web link is required; staff pick one of two rewards", () => {
+  const person = { id: 42 };
+  const ok = validatePayload("review", { platform: "google", link: "https://maps.app.goo.gl/abc123" }, { person });
+  assert.equal(ok.link, "https://maps.app.goo.gl/abc123");
+  assert.throws(() => validatePayload("review", { platform: "google", link: "not a link" }, { person }), /web link/);
+  assert.throws(() => validatePayload("review", { platform: "google", link: "javascript:alert(1)" }, { person }), /web link/);
+  assert.throws(() => validatePayload("review", { platform: "google" }, { person }), /required/);
+  assert.deepEqual(REQUEST_TYPES.review.rewards.map((r) => r.value), ["electricity30", "freeNight"]);
+  assert.equal(REQUEST_TYPES.review.group, "departure");
+  assert.equal(feeFor("review", null, ok), 0);
+});
