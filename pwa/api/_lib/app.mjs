@@ -421,6 +421,8 @@ const routes = [
   studentRoute("POST", /^\/api\/campus\/card$/, ({ student, body }) => campus.setFrozen(student, body)),
   studentRoute("GET", /^\/api\/campus\/notices$/, ({ student }) => campus.notices(student)),
   studentRoute("GET", /^\/api\/campus\/catalog$/, ({ student, url }) => campus.catalog(student, query(url, "kind"))),
+  studentRoute("GET", /^\/api\/campus\/housekeeping$/, () => campus.housekeeping()),
+  studentRoute("POST", /^\/api\/campus\/upload$/, ({ student, body }) => campus.uploadFile(student, body || {})),
   studentRoute("GET", /^\/api\/campus\/requests$/, ({ student }) => campus.listRequests(student)),
   studentRoute("POST", /^\/api\/campus\/requests$/, ({ student, body }) => campus.submitRequest(student, body)),
   studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/cancel$/, ({ student, match }) => campus.cancelRequest(student, match[1])),
@@ -432,6 +434,8 @@ const routes = [
     campus.staffListRequests(campuses, query(url, "status", "type", "search", "from", "to"))),
   campusStaffRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)$/, ({ campuses, match, body, session }) =>
     campus.staffDecide(campuses, match[1], body, session.loginId)),
+  campusStaffRoute("GET", /^\/api\/campus-admin\/requests\/(\d+)\/file$/, ({ campuses, match, url }) =>
+    campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment")),
   campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match }) => campus.staffList(match[1], campuses)),
   campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match, body, session }) =>
     campus.staffCreate(match[1], campuses, body, session.loginId)),

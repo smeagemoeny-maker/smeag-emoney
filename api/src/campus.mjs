@@ -456,6 +456,138 @@ const opt = (value, en, ko) => ({ value, en, ko });
 const f = (name, kind, en, ko, extra = {}) => ({ name, kind, en, ko, required: true, ...extra });
 const optional = { required: false };
 
+// A label in every app language.
+const tx = (en, ko, ja, zh, vi, ru, cn, es) => ({ en, ko, ja, zh, vi, ru, cn, es });
+const peso = (n) => `₱${n.toLocaleString("en-US")}`;
+// E-MAX service prices. Sending = airport drop-off, priced per person by party size (one way or round trip);
+// car service = car with driver, priced per car by hours or as a south-Cebu day package.
+const EMAX_SENDING_PER_PERSON = { 1: 800, 2: 600, 3: 500, 4: 400, 5: 400, 6: 400 };         // one way
+const EMAX_SENDING_ROUND_PER_PERSON = { 1: 1200, 2: 1000, 3: 800, 4: 550, 5: 550, 6: 550 }; // round trip
+const EMAX_CAR_MAX = 6;
+// [hours, price]: the poster prices 1, 1.5 and 2 hours, then whole hours to 12, and 24 hours.
+const EMAX_CAR_RATES = [[1, 390], [1.5, 580], [2, 770], [3, 1200], [4, 1600], [5, 2000], [6, 2400], [7, 2800], [8, 3200], [9, 3600], [10, 4000], [11, 4400], [12, 4800], [24, 6000]];
+// South-Cebu packages, round trip only (one way is not offered).
+const EMAX_SOUTH = [
+  { value: "south1", price: 4800, hours: 17, label: ["Moalboal or Oslob (17 h)", "모알보알 또는 오슬롭 (17시간 기준)", "モアルボアル または オスロブ (17時間)", "墨寶 或 歐斯陸 (17小時)", "Moalboal hoặc Oslob (17 giờ)", "Моалбоал или Ослоб (17 ч)", "墨宝 或 奥斯陆 (17小时)", "Moalboal u Oslob (17 h)"] },
+  { value: "south2", price: 5800, hours: 20, label: ["Moalboal + Oslob (20 h)", "모알보알 + 오슬롭 (20시간 기준)", "モアルボアル + オスロブ (20時間)", "墨寶 + 歐斯陸 (20小時)", "Moalboal + Oslob (20 giờ)", "Моалбоал + Ослоб (20 ч)", "墨宝 + 奥斯陆 (20小时)", "Moalboal + Oslob (20 h)"] },
+  { value: "south2d", price: 8000, hours: 36, label: ["South 2 days 1 night (36 h)", "남부 1박 2일 (36시간 기준)", "南部 1泊2日 (36時間)", "南部 兩天一夜 (36小時)", "Miền Nam 2 ngày 1 đêm (36 giờ)", "Юг, 2 дня 1 ночь (36 ч)", "南部 两天一夜 (36小时)", "Sur 2 días 1 noche (36 h)"] },
+];
+const southOpt = ({ value, price, label }) => ({ value, ...tx(...label.map((l) => `${l} · ${peso(price)}`)) });
+const EMAX_CAR_HOURS = Object.fromEntries([...EMAX_CAR_RATES.map(([h, p]) => [String(h), p]), ...EMAX_SOUTH.map((o) => [o.value, o.price])]);
+const hourOpt = ([h, price]) => {
+  const whole = Math.floor(h), half = h % 1 !== 0, p = ` · ${peso(price)}`;
+  return {
+    value: String(h),
+    ...tx(`${h} hour${h > 1 ? "s" : ""}${p}`, `${half ? `${whole}시간 30분` : `${h}시간`}${p}`, `${half ? `${whole}時間30分` : `${h}時間`}${p}`, `${h}小時${p}`,
+      `${h} giờ${p}`, `${h} ч${p}`, `${h}小时${p}`, `${h} h${p}`),
+  };
+};
+const CCLEX_NOTE = tx(
+  "CCLEX (3rd bridge) toll: ₱107 per way (the amount may vary), paid directly by the passenger.",
+  "CCLEX(3번째 다리) 이용 시 통행료 편도 ₱107(금액 상이할 수 있음)은 탑승자가 직접 지불합니다.",
+  "CCLEX(第3の橋)を通る場合、通行料 片道₱107(金額は変わる場合があります)は乗客が直接お支払いください。",
+  "行經CCLEX(第三座橋)時，單程過路費₱107(金額可能有所不同)由乘客直接支付。",
+  "Đi qua CCLEX (cầu thứ 3): phí cầu đường ₱107 mỗi chiều (số tiền có thể thay đổi), hành khách tự trả trực tiếp.",
+  "Проезд по CCLEX (3-й мост): сбор ₱107 в одну сторону (сумма может отличаться), оплачивает пассажир напрямую.",
+  "经过CCLEX(第三座桥)时，单程过路费₱107(金额可能有所不同)由乘客直接支付。",
+  "Peaje del CCLEX (3.er puente): ₱107 por trayecto (el importe puede variar), lo paga directamente el pasajero.",
+);
+const SOUTH_NOTE = tx(
+  "South Cebu (Moalboal / Oslob): one way is not offered.",
+  "남부(모알보알·오슬롭)는 1way(편도)가 제공되지 않습니다.",
+  "南部(モアルボアル・オスロブ)は片道(1way)のご利用はできません。",
+  "南部(墨寶・歐斯陸)不提供單程(1way)。",
+  "Miền Nam (Moalboal / Oslob): không có dịch vụ một chiều.",
+  "Юг Себу (Моалбоал / Ослоб): поездка в одну сторону не предоставляется.",
+  "南部(墨宝・奥斯陆)不提供单程(1way)。",
+  "Sur de Cebú (Moalboal / Oslob): no se ofrece solo ida.",
+);
+// Headings of the hours list (the client shows them as option groups).
+const CITY_GROUP = tx("Cebu City & Mactan (by the hour)", "세부시티 & 막탄 (시간 단위)", "セブシティ & マクタン (時間単位)", "宿霧市 & 麥克坦 (按小時)",
+  "Thành phố Cebu & Mactan (theo giờ)", "Себу-Сити и Мактан (почасово)", "宿务市 & 麦克坦 (按小时)", "Ciudad de Cebú y Mactan (por horas)");
+const SOUTH_GROUP = tx("South Cebu tours (Moalboal · Oslob)", "남부 투어 (모알보알 · 오슬롭)", "南部ツアー (モアルボアル · オスロブ)", "南部之旅 (墨寶 · 歐斯陸)",
+  "Tour miền Nam (Moalboal · Oslob)", "Туры по югу (Моалбоал · Ослоб)", "南部之旅 (墨宝 · 奥斯陆)", "Tours por el sur (Moalboal · Oslob)");
+const SENDING_NOTE = tx(
+  "No parking fee for one-way sending. Round trip: a parking / airport waiting fee may be added depending on the waiting time.",
+  "편도 샌딩은 주차비가 없습니다. 왕복은 공항 대기 시간에 따라 주차비·대기비가 추가될 수 있습니다.",
+  "片道の送りは駐車料金なし。往復は空港での待ち時間により駐車料金・待機料金が加算される場合があります。",
+  "單程送機不收停車費。來回則依機場等候時間，可能加收停車費或等候費。",
+  "Đưa một chiều không tính phí đỗ xe. Khứ hồi có thể tính thêm phí đỗ xe / phí chờ tùy thời gian chờ ở sân bay.",
+  "Для поездки в одну сторону плата за парковку не взимается. Туда и обратно: может добавиться плата за парковку / ожидание в аэропорту.",
+  "单程送机不收停车费。往返则根据机场等候时间，可能加收停车费或等候费。",
+  "Sin cargo de aparcamiento para el traslado de ida. Ida y vuelta: puede añadirse aparcamiento / espera en el aeropuerto según el tiempo de espera.",
+);
+// How long each car-service choice keeps the car, in hours (for the drop-off time).
+const EMAX_CAR_SPAN = Object.fromEntries([...EMAX_CAR_RATES.map(([h]) => [String(h), h]), ...EMAX_SOUTH.map((o) => [o.value, o.hours])]);
+// Pickup date + time plus the hours booked -> "YYYY-MM-DD HH:MM" (Philippine wall clock, no time zone maths needed).
+function emaxDropTime(date, time, hours) {
+  const at = new Date(Date.parse(`${date}T${time}:00Z`) + hours * 3600e3);
+  return Number.isNaN(at.getTime()) ? "" : at.toISOString().slice(0, 16).replace("T", " ");
+}
+function emaxFee(payload) {
+  const n = payload.passengers;
+  if (payload.service === "sending") return ((payload.trip === "round" ? EMAX_SENDING_ROUND_PER_PERSON : EMAX_SENDING_PER_PERSON)[n] || 0) * n;
+  if (payload.service === "car") return EMAX_CAR_HOURS[payload.hours] || 0;
+  return 0;
+}
+
+// Housekeeping (dormitory room cleaning), like the paper sheet at the dorm office: one 30-minute slot a week.
+// Students book next week's cleaning (Mon-Fri) until this week's Friday 17:00 (PH time). Each slot can be
+// taken once per campus (the student picks the campus, then types the room).
+const HK_SLOTS = ["08:40~09:10", "09:10~09:40", "09:40~10:10", "10:25~10:55", "10:55~11:25", "11:25~12:00", "13:00~13:30",
+  "13:30~14:00", "14:00~14:30", "14:45~15:15", "15:15~15:45", "15:45~16:15", "16:25~16:55", "16:55~17:25"];
+const HK_LIVE = ["submitted", "reviewing", "approved", "done"];
+// Next week's Mon-Fri, and whether booking it is still open (until this Friday 17:00 PH).
+export function hkWeek(nowMs = Date.now()) {
+  const today = new Date(nowMs + PH_MS).toISOString().slice(0, 10);
+  const monday = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+  const friday = addDays(monday, 4);
+  const nextMonday = addDays(monday, 7);
+  return {
+    days: [0, 1, 2, 3, 4].map((i) => addDays(nextMonday, i)),
+    open: nowMs < Date.parse(`${friday}T17:00:00Z`) - PH_MS,
+    deadline: `${friday} 17:00`,
+    reopens: nextMonday,
+  };
+}
+const HK_RULES = [
+  tx("Book next week's cleaning by Friday 5 PM. Housekeeping is only once a week.",
+    "다음 주 청소는 이번 주 금요일 오후 5시까지 신청하세요. 하우스키핑은 주 1회만 가능합니다.",
+    "翌週の清掃は今週金曜日の午後5時までに申し込んでください。ハウスキーピングは週1回のみです。",
+    "下週的打掃請在本週五下午5點前申請。房務清潔每週僅限一次。",
+    "Đăng ký dọn phòng tuần sau trước 17:00 thứ Sáu. Mỗi tuần chỉ được dọn một lần.",
+    "Запишитесь на уборку следующей недели до 17:00 пятницы. Уборка — только раз в неделю.",
+    "下周的打扫请在本周五下午5点前申请。客房清洁每周仅限一次。",
+    "Reserva la limpieza de la próxima semana antes del viernes a las 17:00. Solo una vez por semana."),
+  tx("Housekeepers wait 5 minutes only. If no one is in the room, your booking is cancelled.",
+    "하우스키퍼는 5분만 기다립니다. 방에 아무도 없으면 예약이 취소됩니다.",
+    "ハウスキーパーは5分しか待ちません。部屋に誰もいない場合、予約はキャンセルされます。",
+    "房務人員只會等候5分鐘。房內無人時，預約將被取消。",
+    "Nhân viên chỉ chờ 5 phút. Nếu không có ai trong phòng, lịch sẽ bị hủy.",
+    "Горничная ждёт только 5 минут. Если в комнате никого нет, запись отменяется.",
+    "客房人员只会等候5分钟。房内无人时，预约将被取消。",
+    "El personal espera solo 5 minutos. Si no hay nadie en la habitación, se cancela la reserva."),
+  tx("You must stay in your room during housekeeping. If you go out during the cleaning time, it will be stopped.",
+    "청소 중에는 반드시 방에 있어야 합니다. 청소 시간에 외출하면 청소가 중단됩니다.",
+    "清掃中は必ず部屋にいてください。清掃時間中に外出すると清掃は中止されます。",
+    "打掃期間必須待在房內。若在打掃時間外出，打掃將會中止。",
+    "Bạn phải ở trong phòng khi dọn. Nếu ra ngoài trong lúc dọn, việc dọn sẽ dừng lại.",
+    "Во время уборки вы должны быть в комнате. Если вы уйдёте, уборка будет прекращена.",
+    "打扫期间必须待在房内。若在打扫时间外出，打扫将会中止。",
+    "Debes quedarte en la habitación durante la limpieza. Si sales, se detendrá."),
+];
+const HK_CLOSED = tx(
+  "Sign-up for next week closed on Friday at 5 PM. It opens again on Monday for the week after.",
+  "다음 주 신청은 금요일 오후 5시에 마감되었습니다. 월요일부터 그다음 주 신청이 열립니다.",
+  "来週分の受付は金曜日午後5時で締め切りました。月曜日から再来週分の受付が始まります。",
+  "下週的申請已於週五下午5點截止。週一起開放再下一週的申請。",
+  "Đăng ký cho tuần sau đã đóng lúc 17:00 thứ Sáu. Thứ Hai sẽ mở đăng ký cho tuần kế tiếp.",
+  "Запись на следующую неделю закрыта в пятницу в 17:00. С понедельника откроется запись на неделю после.",
+  "下周的申请已于周五下午5点截止。周一起开放再下一周的申请。",
+  "La reserva para la próxima semana cerró el viernes a las 17:00. El lunes se abre la de la semana siguiente.",
+);
+const HK_TAKEN = tx("booked", "예약됨", "予約済み", "已預約", "đã đặt", "занято", "已预约", "reservado");
+
 export const REQUEST_TYPES = {
   activity: {
     group: "life", en: "Activity sign-up", ko: "액티비티 신청", catalog: "activity",
@@ -473,11 +605,20 @@ export const REQUEST_TYPES = {
     ],
   },
   cleaning: {
-    group: "life", en: "Room cleaning", ko: "방청소 신청",
+    // Key stays "cleaning" so older room-cleaning requests keep their type.
+    group: "life", ...tx("Housekeeping", "하우스키핑 신청", "ハウスキーピング申込", "房務清潔申請", "Đăng ký dọn phòng", "Уборка комнаты", "客房清洁申请", "Limpieza de habitación"),
+    slots: "housekeeping", intro: HK_RULES, closedNote: HK_CLOSED,
     fields: [
-      f("room", "text", "Room", "방 번호", { max: 20 }),
-      f("date", "date", "Date", "날짜", { min: "today" }),
-      f("slot", "select", "Time", "시간대", { options: [opt("morning", "Morning (9-12)", "오전 (9-12시)"), opt("afternoon", "Afternoon (1-5)", "오후 (1-5시)")] }),
+      f("campus", "select", "Campus", "캠퍼스", {
+        ...tx("Campus", "캠퍼스", "キャンパス", "校區", "Cơ sở", "Кампус", "校区", "Campus"), prefill: "campus",
+        options: [opt("capital", "SMEAG CAPITAL", "SMEAG CAPITAL"), opt("encanto", "ENCANTO", "ENCANTO"), opt("baydream", "BAYDREAM", "BAYDREAM")],
+      }),
+      f("room", "text", "Room", "방 번호", { max: 10 }),
+      f("date", "weekday", "Date", "날짜"),
+      f("slot", "select", "Time", "시간대", {
+        takenBy: ["campus", "date"], takenLabel: HK_TAKEN,
+        options: HK_SLOTS.map((s) => ({ value: s, ...tx(s, s, s, s, s, s, s, s) })),
+      }),
       f("note", "textarea", "Note for the cleaner", "요청 사항", optional),
     ],
   },
@@ -496,12 +637,24 @@ export const REQUEST_TYPES = {
     ],
   },
   overnight: {
-    group: "life", en: "Overnight leave", ko: "외박 신청서",
+    // pair: this field and the next one share a row in the app.
+    group: "life", ...tx("Stay-out permission", "외박 신청서", "外泊申請", "外宿申請", "Xin ngủ ngoài", "Ночёвка вне кампуса", "外宿申请", "Permiso para dormir fuera"),
     fields: [
-      f("destination", "text", "Where are you staying?", "숙박 장소", { max: 120 }),
-      f("leaveDate", "date", "Leave date", "외박 시작일", { min: "today" }),
-      f("returnDate", "date", "Return date", "복귀일", { min: "today" }),
-      f("contact", "tel", "Phone number while away", "외박 중 연락처", { max: 30 }),
+      f("destination", "text", "Where are you staying?", "숙박 장소", { max: 120, pair: true }),
+      f("attachment", "file", "Attach a file", "파일 첨부", { ...optional, ...tx("Attach a file", "파일 첨부", "ファイル添付", "附加檔案", "Đính kèm tệp", "Прикрепить файл", "附加文件", "Adjuntar archivo") }),
+      f("leaveDate", "date", "Leave date", "외박 시작일", { min: "today", pair: true }),
+      f("leaveTime", "time", "Leave time", "시작 시간", { step: 30, ...tx("Leave time", "시작 시간", "出発時間", "出發時間", "Giờ đi", "Время ухода", "出发时间", "Hora de salida") }),
+      f("returnDate", "date", "Return date", "복귀일", { min: "today", pair: true }),
+      f("returnTime", "time", "Return time", "복귀 시간", { step: 30, ...tx("Return time", "복귀 시간", "帰寮時間", "返回時間", "Giờ về", "Время возвращения", "返回时间", "Hora de regreso") }),
+      f("contactType", "select", "Contact while away", "외박 중 연락처", {
+        ...tx("Contact while away", "외박 중 연락처", "外泊中の連絡先", "外宿期間聯絡方式", "Liên lạc khi vắng mặt", "Связь на время отсутствия", "外宿期间联系方式", "Contacto mientras estás fuera"), pair: true,
+        options: [
+          { value: "phone", ...tx("Phone number", "전화번호", "電話番号", "電話號碼", "Số điện thoại", "Номер телефона", "电话号码", "Número de teléfono") },
+          opt("kakao", "KakaoTalk ID", "카카오톡 ID"), opt("wechat", "WeChat ID", "위챗 ID"), opt("whatsapp", "WhatsApp", "왓츠앱"), opt("line", "LINE ID", "라인 ID"),
+          { value: "other", ...tx("Other", "기타", "その他", "其他", "Khác", "Другое", "其他", "Otro") },
+        ],
+      }),
+      f("contact", "text", "Number / ID", "번호 / ID", { max: 60, ...tx("Number / ID", "번호 / ID", "番号 / ID", "號碼 / ID", "Số / ID", "Номер / ID", "号码 / ID", "Número / ID") }),
       f("companion", "text", "Going with (names)", "동행자", { ...optional, max: 120 }),
       f("note", "textarea", "Note", "메모", optional),
     ],
@@ -522,13 +675,49 @@ export const REQUEST_TYPES = {
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
+  // E-MAX service (was "Airport pickup"; the key stays "pickup" so older requests keep their type).
+  // showWhen: the field is only asked (and only validated) when another field has that value.
   pickup: {
-    group: "departure", en: "Airport pickup", ko: "픽업 요청", catalog: "pickup",
+    group: "departure", en: "E-MAX service", ko: "E-MAX 서비스",
+    pricing: { sendingPerPerson: EMAX_SENDING_PER_PERSON, sendingRoundPerPerson: EMAX_SENDING_ROUND_PER_PERSON, carHours: EMAX_CAR_HOURS, carSpan: EMAX_CAR_SPAN },
     fields: [
+      f("service", "select", "Service", "서비스", {
+        cards: true,
+        options: [
+          { ...opt("sending", "SENDING", "SENDING"), note: [SENDING_NOTE, CCLEX_NOTE],
+            detail: tx("To the airport · one way or round trip · max 6 persons", "공항 샌딩 · 편도/왕복 · 최대 6명", "空港への送り · 片道/往復 · 最大6名", "送機 · 單程/來回 · 最多6人",
+              "Ra sân bay · một chiều/khứ hồi · tối đa 6 người", "В аэропорт · в одну сторону / туда и обратно · до 6 человек", "送机 · 单程/往返 · 最多6人", "Al aeropuerto · ida o ida y vuelta · máx. 6 personas") },
+          { ...opt("car", "CAR SERVICE", "CAR SERVICE"), note: [SOUTH_NOTE, CCLEX_NOTE],
+            detail: tx("Car with driver · Cebu City & Mactan by the hour, or a south-Cebu tour · max 6 persons", "기사 포함 차량 · 세부시티&막탄 시간 단위 또는 남부 투어 · 최대 6명", "ドライバー付き車両・時間単位 · 最大6名", "含司機的包車，按小時計 · 最多6人",
+              "Xe có tài xế, theo giờ · tối đa 6 người", "Машина с водителем, почасово · до 6 человек", "含司机的包车，按小时计 · 最多6人", "Coche con conductor, por horas · máx. 6 personas") },
+        ],
+      }),
+      f("trip", "select", "Trip", "편도/왕복", {
+        showWhen: { service: "sending" }, prefillValue: "oneway",
+        options: [
+          { value: "oneway", ...tx("One way", "편도", "片道", "單程", "Một chiều", "В одну сторону", "单程", "Solo ida") },
+          { value: "round", ...tx("Round trip", "왕복", "往復", "來回", "Khứ hồi", "Туда и обратно", "往返", "Ida y vuelta") },
+        ],
+      }),
+      f("hours", "select", "Hours", "이용 시간", { showWhen: { service: "car" }, options: [
+        ...EMAX_CAR_RATES.map((r) => ({ ...hourOpt(r), group: CITY_GROUP })),
+        ...EMAX_SOUTH.map((o) => ({ ...southOpt(o), group: SOUTH_GROUP })),
+      ] }),
       f("date", "date", "Pickup date", "픽업 날짜", { min: "today" }),
-      f("time", "time", "Pickup time", "픽업 시간"),
-      f("flight", "text", "Flight number", "항공편", { max: 20 }),
-      f("passengers", "number", "Passengers", "인원", { min: 1, max: 10, prefillValue: 1 }),
+      f("time", "time", "Pickup time", "픽업 시간", { step: 30 }),
+      // Worked out from pickup date + time + hours; shown to the student and saved for staff.
+      f("dropTime", "endtime", "Drop-off time", "드랍 시간", { showWhen: { service: "car" } }),
+      f("place", "select", "Pickup place", "픽업 장소", {
+        options: [opt("capital", "SMEAG CAPITAL", "SMEAG CAPITAL"), opt("encanto", "ENCANTO", "ENCANTO"), opt("baydream", "BAYDREAM", "BAYDREAM")],
+      }),
+      f("flight", "text", "Flight number", "항공편", { max: 20, showWhen: { service: "sending" } }),
+      f("dropoff", "select", "Drop-off place", "드랍 장소", {
+        showWhen: { service: "car" },
+        options: [opt("capital", "SMEAG CAPITAL", "SMEAG CAPITAL"), opt("encanto", "ENCANTO", "ENCANTO"), opt("baydream", "BAYDREAM", "BAYDREAM"),
+          { value: "other", ...tx("Other", "기타", "その他", "其他", "Khác", "Другое", "其他", "Otro") }],
+      }),
+      f("dropoffOther", "text", "Other drop-off place", "기타 드랍 장소", { max: 120, showWhen: { service: "car", dropoff: "other" } }),
+      f("passengers", "number", "Passengers", "인원", { min: 1, max: EMAX_CAR_MAX, prefillValue: 1 }),
       f("luggage", "number", "Bags", "짐 개수", { min: 0, max: 20, prefillValue: 1 }),
       f("note", "textarea", "Note", "메모", optional),
     ],
@@ -581,6 +770,8 @@ function validatePayload(type, input, ctx) {
   const today = phToday();
   for (const field of def.fields) {
     if (field.onlyWhenUnit && ctx.item?.fee_unit !== field.onlyWhenUnit) continue;
+    if (field.showWhen && Object.entries(field.showWhen).some(([k, want]) => out[k] !== want)) continue;
+    if (field.kind === "endtime") continue; // filled in below, never taken from the student
     const raw = input?.[field.name];
     const empty = raw === undefined || raw === null || String(raw).trim() === "";
     if (empty) {
@@ -598,6 +789,7 @@ function validatePayload(type, input, ctx) {
       case "time":
         v = String(raw);
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw httpError(400, `${field.en} must be a time like 14:30.`);
+        if (field.step && Number(v.slice(3)) % field.step) throw httpError(400, `${field.en} must be on the ${field.step}-minute mark.`);
         break;
       case "number":
         v = Number(raw);
@@ -609,6 +801,17 @@ function validatePayload(type, input, ctx) {
         v = String(raw);
         if (!field.options.some((o) => o.value === v)) throw httpError(400, `Choose a valid ${field.en.toLowerCase()}.`);
         break;
+      case "file":
+        // A file this student uploaded first (POST /api/campus/upload); the payload keeps its storage path.
+        v = String(raw);
+        if (!ctx.person || !new RegExp(`^${ctx.person.id}/[A-Za-z0-9_-]+\\.(jpg|png|webp|pdf)$`).test(v)) throw httpError(400, "Attach the file again.");
+        break;
+      case "weekday": {
+        // One of next week's Mon-Fri (see hkWeek).
+        v = String(raw);
+        if (!(ctx.week || hkWeek()).days.includes(v)) throw httpError(400, `${field.en} must be a day of next week (Monday to Friday).`);
+        break;
+      }
       case "tel":
         v = clean(raw, field.max || 30);
         if (!/^[+\d][\d\s()-]{5,}$/.test(v)) throw httpError(400, `${field.en} does not look like a phone number.`);
@@ -619,12 +822,17 @@ function validatePayload(type, input, ctx) {
     out[field.name] = v;
   }
   // Cross-field rules.
-  if (type === "overnight" && out.returnDate < out.leaveDate) throw httpError(400, "The return date must be on or after the leave date.");
+  if (type === "pickup" && out.service === "car") out.dropTime = emaxDropTime(out.date, out.time, EMAX_CAR_SPAN[out.hours]);
+  if (type === "overnight" && `${out.returnDate} ${out.returnTime || ""}` <= `${out.leaveDate} ${out.leaveTime || ""}`) {
+    throw httpError(400, "The return must be after the leave date and time.");
+  }
+  if (type === "overnight" && out.contactType === "phone" && !/^[+\d][\d\s()-]{5,}$/.test(out.contact)) throw httpError(400, "The phone number does not look right.");
   if (type === "car_rental" && out.endDate < out.startDate) throw httpError(400, "The end date must be on or after the start date.");
   return out;
 }
 
 function feeFor(type, item, payload) {
+  if (type === "pickup") return emaxFee(payload);
   if (!item) return 0;
   const fee = Number(item.fee || 0);
   if (item.fee_unit === "day" && type === "car_rental") {
@@ -652,7 +860,9 @@ export async function submitRequest({ person }, { type, catalogId, payload, clie
     if (!item || (item.campus && campusKey(item.campus) !== campusKey(person.campus))) throw httpError(404, "That option is not available.");
     if (item.starts_at && Date.parse(item.starts_at) <= Date.now()) throw httpError(409, "This activity has already started.");
   }
-  const data = validatePayload(type, payload, { item });
+  const week = type === "cleaning" ? hkWeek() : null;
+  if (week && !week.open) throw httpError(409, "Housekeeping sign-up for next week closed on Friday at 5 PM. It opens again on Monday.");
+  const data = validatePayload(type, payload, { item, week, person });
 
   const mine = await myRequests(person.id);
   const live = (t) => mine.filter((r) => r.type === t && ["submitted", "reviewing", "approved", "done"].includes(r.status));
@@ -671,6 +881,12 @@ export async function submitRequest({ person }, { type, catalogId, payload, clie
       if (taken.length >= item.capacity) throw httpError(409, "This activity is full.");
     }
   }
+  if (type === "cleaning") {
+    if (live("cleaning").some((r) => week.days.includes(r.payload?.date) && r.client_key !== key)) {
+      throw httpError(409, "You already booked housekeeping for next week. It is once a week.");
+    }
+    if ((await hkTaken(week.days)).has(hkKey(data))) throw httpError(409, HK_SLOT_TAKEN);
+  }
   if (type === "overnight") {
     const access = await rest(`student_access?select=perm_prohibited&student_uid=eq.${enc(String(person.uid || "").toUpperCase())}&limit=1`);
     if (access[0] && Number(access[0].perm_prohibited) === 1) {
@@ -685,8 +901,76 @@ export async function submitRequest({ person }, { type, catalogId, payload, clie
   const row = await rest("rpc/campus_submit_request", {
     method: "POST",
     body: { p_person_id: person.id, p_type: type, p_catalog_id: item?.id ?? null, p_payload: data, p_fee: fee, p_client_key: key },
+  }).catch((e) => {
+    // Two students sending the same slot at once: the unique index campus_requests_hk_slot lets only one in.
+    if (type === "cleaning" && /duplicate key|campus_requests_hk_slot/.test(e.message)) throw httpError(409, HK_SLOT_TAKEN);
+    throw e;
   });
   return { request: requestView(row) };
+}
+
+const HK_SLOT_TAKEN = "Someone already booked that time. Please choose another time.";
+const hkKey = (p) => `${p.campus}|${p.date}|${p.slot}`;
+// Slots already booked on these days, as "campus|date|slot" keys (never who booked them).
+async function hkTaken(days) {
+  const rows = await rest(`campus_requests?select=payload&type=eq.cleaning&status=in.(${HK_LIVE.join(",")})&payload->>date=in.(${days.join(",")})&limit=5000`);
+  return new Set(rows.map((r) => r.payload || {}).filter((p) => p.campus && p.slot).map(hkKey));
+}
+
+// GET /api/campus/housekeeping: next week's days, whether booking is open, and the slots already taken.
+export async function housekeeping() {
+  const week = hkWeek();
+  return { ...week, taken: [...(await hkTaken(week.days))] };
+}
+
+// ---------- file attachments (private Supabase Storage bucket; staff open them through signed links) ----------
+
+const FILE_BUCKET = "campus-files";
+const FILE_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
+const storageBase = () => `${String(process.env.SUPABASE_URL || "").replace(/\/+$/, "")}/storage/v1`;
+function storage(path, { method = "GET", body, headers = {} } = {}) {
+  const key = process.env.SUPABASE_SERVICE_KEY;
+  return fetch(`${storageBase()}/${path}`, { method, headers: { apikey: key, authorization: `Bearer ${key}`, ...headers }, body });
+}
+let fileBucketReady = false;
+async function ensureFileBucket() {
+  if (fileBucketReady) return;
+  if ((await storage(`bucket/${FILE_BUCKET}`)).status !== 200) {
+    const res = await storage("bucket", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id: FILE_BUCKET, name: FILE_BUCKET, public: false, file_size_limit: 4 * 1024 * 1024 }),
+    });
+    const text = await res.text();
+    if (!res.ok && !/already exists/i.test(text)) throw httpError(500, `Cannot create the file storage: ${text}`);
+  }
+  fileBucketReady = true;
+}
+
+// POST /api/campus/upload { dataUrl } -> { file: "<personId>/<name>.<ext>" } (image or PDF, max 3 MB)
+export async function uploadFile({ person }, { dataUrl }) {
+  const m = /^data:([a-z]+\/[a-z+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+  const ext = m && FILE_TYPES[m[1]];
+  if (!ext) throw httpError(400, "Attach a photo (JPG, PNG, WebP) or a PDF.");
+  const bytes = Buffer.from(m[2], "base64");
+  if (bytes.length > 3 * 1024 * 1024) throw httpError(400, "The file is too large (max 3 MB).");
+  const file = `${person.id}/${new Date(Date.now() + PH_MS).toISOString().replace(/\D/g, "").slice(0, 14)}_${crypto.randomBytes(4).toString("hex")}.${ext}`;
+  await ensureFileBucket();
+  const res = await storage(`object/${FILE_BUCKET}/${file}`, { method: "POST", headers: { "content-type": m[1] }, body: bytes });
+  if (!res.ok) throw httpError(500, `Upload failed: ${await res.text()}`);
+  return { file };
+}
+
+// Staff: a 10-minute link to a request's attachment (only for requests of their own campus).
+export async function staffFileLink(campuses, requestId, field) {
+  const [r] = await rest(`campus_requests?select=campus,payload&id=eq.${Number(requestId)}&limit=1`);
+  if (!r) throw httpError(404, "Request not found.");
+  assertStaffCampus(campuses, r.campus);
+  const file = r.payload?.[field];
+  if (!file || !/^\d+\/[A-Za-z0-9_-]+\.(jpg|png|webp|pdf)$/.test(file)) throw httpError(404, "This request has no file.");
+  const res = await storage(`object/sign/${FILE_BUCKET}/${file}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 600 }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.signedURL) throw httpError(500, "Cannot open the file.");
+  return { url: `${storageBase()}${data.signedURL}` };
 }
 
 function requestView(r) {
@@ -929,3 +1213,5 @@ export async function studentContext({ account, person }) {
     notices: nt.notices.slice(0, 8).map((n) => ({ title: n.title_en, body: n.body_en.slice(0, 600), published: n.published })),
   };
 }
+
+export const _test = { validatePayload, feeFor };

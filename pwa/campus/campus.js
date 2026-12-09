@@ -48,7 +48,7 @@
       cancel: 'Cancel', frozenToast: 'Card frozen', unfrozenToast: 'Card unfrozen', topUpWhere: 'Top up with cash at the SMEAG office.',
       newRequest: 'New request', myRequests: 'My requests', send: 'Send request', sending: 'Sending…', sent: 'Request sent',
       fee: 'Fee', free: 'Free', total: 'Charged on approval', notEnough: 'Not enough e-money for this request.',
-      chooseOption: 'Choose one', option: 'Option', noOptions: 'No options are open right now. Ask the office.', cancelReq: 'Cancel request', cancelled: 'Request cancelled',
+      chooseOption: 'Choose one', pickFile: 'Choose a photo or PDF', uploading: 'Uploading…', fileTooBig: 'The file is too large (max 3 MB).', removeFile: 'Remove', option: 'Option', noOptions: 'No options are open right now. Ask the office.', cancelReq: 'Cancel request', cancelled: 'Request cancelled',
       needsFirst: 'Needs an approved', staffSays: 'Office note', paidTag: 'Paid', chargedNote: 'Charged from e-money',
       noScores: 'No mock test scores yet. They appear here after the academic office uploads them.', overall: 'Overall',
       listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking',
@@ -85,7 +85,7 @@
       cancel: '취소', frozenToast: '카드를 정지했습니다', unfrozenToast: '정지를 해제했습니다', topUpWhere: '충전은 SMEAG 오피스에서 현금으로 합니다.',
       newRequest: '새 신청', myRequests: '내 신청 내역', send: '신청하기', sending: '보내는 중…', sent: '신청했습니다',
       fee: '금액', free: '무료', total: '승인 시 차감', notEnough: '이머니 잔액이 부족합니다.',
-      chooseOption: '선택하세요', option: '선택 항목', noOptions: '지금 신청할 수 있는 항목이 없습니다. 오피스에 문의하세요.', cancelReq: '신청 취소', cancelled: '신청을 취소했습니다',
+      chooseOption: '선택하세요', pickFile: '사진 또는 PDF 선택', uploading: '올리는 중…', fileTooBig: '파일이 너무 큽니다 (최대 3MB).', removeFile: '삭제', option: '선택 항목', noOptions: '지금 신청할 수 있는 항목이 없습니다. 오피스에 문의하세요.', cancelReq: '신청 취소', cancelled: '신청을 취소했습니다',
       needsFirst: '먼저 승인 필요:', staffSays: '오피스 메모', paidTag: '결제됨', chargedNote: '이머니에서 차감됨',
       noScores: '아직 모의고사 점수가 없습니다. 학업 오피스가 올리면 여기에 표시됩니다.', overall: '종합',
       listening: '리스닝', reading: '리딩', writing: '라이팅', speaking: '스피킹',
@@ -118,7 +118,7 @@
       cancel: 'キャンセル', frozenToast: 'カードを停止しました', unfrozenToast: '停止を解除しました', topUpWhere: 'チャージはSMEAGオフィスで現金で行います。',
       newRequest: '新しい申請', myRequests: '自分の申請', send: '申請する', sending: '送信中…', sent: '申請しました',
       fee: '料金', free: '無料', total: '承認時に引き落とし', notEnough: 'この申請にはEマネーが足りません。',
-      chooseOption: '選んでください', option: '選択項目', noOptions: '今申請できる項目はありません。オフィスに聞いてください。', cancelReq: '申請を取り消す', cancelled: '申請を取り消しました',
+      chooseOption: '選んでください', pickFile: '写真またはPDFを選択', uploading: 'アップロード中…', fileTooBig: 'ファイルが大きすぎます(最大3MB)。', removeFile: '削除', option: '選択項目', noOptions: '今申請できる項目はありません。オフィスに聞いてください。', cancelReq: '申請を取り消す', cancelled: '申請を取り消しました',
       needsFirst: '先に承認が必要:', staffSays: 'オフィスのメモ', paidTag: '支払い済み', chargedNote: 'Eマネーから引き落とし',
       noScores: 'まだ模試のスコアはありません。学業オフィスがアップロードするとここに表示されます。', overall: '総合',
       listening: 'リスニング', reading: 'リーディング', writing: 'ライティング', speaking: 'スピーキング',
@@ -151,7 +151,7 @@
       cancel: '取消', frozenToast: '已停用卡片', unfrozenToast: '已解除停用', topUpWhere: '請到SMEAG辦公室用現金儲值。',
       newRequest: '新申請', myRequests: '我的申請', send: '送出申請', sending: '送出中…', sent: '已送出申請',
       fee: '費用', free: '免費', total: '核准時扣款', notEnough: '電子錢包餘額不足。',
-      chooseOption: '請選擇', option: '選項', noOptions: '目前沒有可申請的項目，請洽辦公室。', cancelReq: '取消申請', cancelled: '已取消申請',
+      chooseOption: '請選擇', pickFile: '選擇照片或PDF', uploading: '上傳中…', fileTooBig: '檔案太大(最大3MB)。', removeFile: '刪除', option: '選項', noOptions: '目前沒有可申請的項目，請洽辦公室。', cancelReq: '取消申請', cancelled: '已取消申請',
       needsFirst: '需要先核准:', staffSays: '辦公室備註', paidTag: '已付款', chargedNote: '已從電子錢包扣款',
       noScores: '目前還沒有模擬考成績，學術辦公室上傳後會顯示在這裡。', overall: '總分',
       listening: '聽力', reading: '閱讀', writing: '寫作', speaking: '口說',
@@ -184,7 +184,7 @@
       cancel: 'Hủy', frozenToast: 'Đã khóa thẻ', unfrozenToast: 'Đã mở khóa thẻ', topUpWhere: 'Nạp tiền mặt tại văn phòng SMEAG.',
       newRequest: 'Yêu cầu mới', myRequests: 'Yêu cầu của tôi', send: 'Gửi yêu cầu', sending: 'Đang gửi…', sent: 'Đã gửi yêu cầu',
       fee: 'Phí', free: 'Miễn phí', total: 'Trừ khi được duyệt', notEnough: 'Không đủ tiền trong ví cho yêu cầu này.',
-      chooseOption: 'Chọn một mục', option: 'Mục chọn', noOptions: 'Hiện chưa có mục nào. Hãy hỏi văn phòng.', cancelReq: 'Hủy yêu cầu', cancelled: 'Đã hủy yêu cầu',
+      chooseOption: 'Chọn một mục', pickFile: 'Chọn ảnh hoặc PDF', uploading: 'Đang tải lên…', fileTooBig: 'Tệp quá lớn (tối đa 3MB).', removeFile: 'Xóa', option: 'Mục chọn', noOptions: 'Hiện chưa có mục nào. Hãy hỏi văn phòng.', cancelReq: 'Hủy yêu cầu', cancelled: 'Đã hủy yêu cầu',
       needsFirst: 'Cần được duyệt trước:', staffSays: 'Ghi chú của văn phòng', paidTag: 'Đã thanh toán', chargedNote: 'Đã trừ từ ví điện tử',
       noScores: 'Chưa có điểm thi thử. Điểm sẽ hiện ở đây sau khi phòng học vụ tải lên.', overall: 'Tổng',
       listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói',
@@ -217,7 +217,7 @@
       cancel: 'Отмена', frozenToast: 'Карта заблокирована', unfrozenToast: 'Карта разблокирована', topUpWhere: 'Пополнение — наличными в офисе SMEAG.',
       newRequest: 'Новая заявка', myRequests: 'Мои заявки', send: 'Отправить заявку', sending: 'Отправка…', sent: 'Заявка отправлена',
       fee: 'Стоимость', free: 'Бесплатно', total: 'Списывается при одобрении', notEnough: 'Недостаточно e-money для этой заявки.',
-      chooseOption: 'Выберите', option: 'Вариант', noOptions: 'Сейчас нет доступных вариантов. Спросите в офисе.', cancelReq: 'Отменить заявку', cancelled: 'Заявка отменена',
+      chooseOption: 'Выберите', pickFile: 'Выберите фото или PDF', uploading: 'Загрузка…', fileTooBig: 'Файл слишком большой (макс. 3 МБ).', removeFile: 'Удалить', option: 'Вариант', noOptions: 'Сейчас нет доступных вариантов. Спросите в офисе.', cancelReq: 'Отменить заявку', cancelled: 'Заявка отменена',
       needsFirst: 'Сначала нужно одобрение:', staffSays: 'Заметка офиса', paidTag: 'Оплачено', chargedNote: 'Списано с e-money',
       noScores: 'Баллов пробных тестов пока нет. Они появятся здесь после загрузки учебным офисом.', overall: 'Итог',
       listening: 'Аудирование', reading: 'Чтение', writing: 'Письмо', speaking: 'Говорение',
@@ -250,7 +250,7 @@
       cancel: '取消', frozenToast: '已停用卡片', unfrozenToast: '已解除停用', topUpWhere: '请到SMEAG办公室用现金充值。',
       newRequest: '新申请', myRequests: '我的申请', send: '提交申请', sending: '提交中…', sent: '已提交申请',
       fee: '费用', free: '免费', total: '批准时扣款', notEnough: '电子钱包余额不足。',
-      chooseOption: '请选择', option: '选项', noOptions: '目前没有可申请的项目，请咨询办公室。', cancelReq: '取消申请', cancelled: '已取消申请',
+      chooseOption: '请选择', pickFile: '选择照片或PDF', uploading: '上传中…', fileTooBig: '文件太大(最大3MB)。', removeFile: '删除', option: '选项', noOptions: '目前没有可申请的项目，请咨询办公室。', cancelReq: '取消申请', cancelled: '已取消申请',
       needsFirst: '需要先批准:', staffSays: '办公室备注', paidTag: '已付款', chargedNote: '已从电子钱包扣款',
       noScores: '还没有模拟考成绩，学术办公室上传后会显示在这里。', overall: '总分',
       listening: '听力', reading: '阅读', writing: '写作', speaking: '口语',
@@ -283,7 +283,7 @@
       cancel: 'Cancelar', frozenToast: 'Tarjeta bloqueada', unfrozenToast: 'Tarjeta desbloqueada', topUpWhere: 'Recarga con efectivo en la oficina de SMEAG.',
       newRequest: 'Nueva solicitud', myRequests: 'Mis solicitudes', send: 'Enviar solicitud', sending: 'Enviando…', sent: 'Solicitud enviada',
       fee: 'Precio', free: 'Gratis', total: 'Se cobra al aprobarse', notEnough: 'No tienes suficiente e-money para esta solicitud.',
-      chooseOption: 'Elige una', option: 'Opción', noOptions: 'Ahora no hay opciones disponibles. Pregunta en la oficina.', cancelReq: 'Cancelar solicitud', cancelled: 'Solicitud cancelada',
+      chooseOption: 'Elige una', pickFile: 'Elige una foto o un PDF', uploading: 'Subiendo…', fileTooBig: 'El archivo es demasiado grande (máx. 3 MB).', removeFile: 'Quitar', option: 'Opción', noOptions: 'Ahora no hay opciones disponibles. Pregunta en la oficina.', cancelReq: 'Cancelar solicitud', cancelled: 'Solicitud cancelada',
       needsFirst: 'Primero necesitas aprobación de:', staffSays: 'Nota de la oficina', paidTag: 'Pagado', chargedNote: 'Cobrado del e-money',
       noScores: 'Todavía no hay notas de exámenes de práctica. Aparecerán aquí cuando la oficina académica las suba.', overall: 'Total',
       listening: 'Comprensión auditiva', reading: 'Lectura', writing: 'Escritura', speaking: 'Expresión oral',
@@ -640,7 +640,7 @@
       '<div class="tiles">' + types.map(function (d) {
         var locked = d.needs && !mine.some(function (r) { return r.type === d.needs && (r.status === 'approved' || r.status === 'done'); });
         var hasOnce = d.once && mine.some(function (r) { return r.type === d.key && ['submitted', 'reviewing', 'approved', 'done'].indexOf(r.status) >= 0; });
-        var sub = locked ? t('needsFirst') + ' ' + L(typeDef(d.needs)) : hasOnce ? statusLabel(mine.filter(function (r) { return r.type === d.key; })[0].status) : (d.catalog ? '₱' : t('free'));
+        var sub = locked ? t('needsFirst') + ' ' + L(typeDef(d.needs)) : hasOnce ? statusLabel(mine.filter(function (r) { return r.type === d.key; })[0].status) : (d.catalog || d.pricing ? '₱' : t('free'));
         return '<button type="button" class="tile' + (locked ? ' locked' : '') + '" data-new="' + d.key + '"><b>' + esc(L(d)) + '</b><small>' + esc(sub) + '</small></button>';
       }).join('') + '</div>' +
       '<div class="sectionlabel">' + esc(t('myRequests')) + '</div>' +
@@ -682,10 +682,47 @@
     if (d.catalog && !S.catalog[d.catalog]) {
       api('GET', '/api/campus/catalog?kind=' + d.catalog).then(function (res) { S.catalog[d.catalog] = res.items; drawSheet(); }).catch(function (e) { toast(e.message); });
     }
+    if (d.slots === 'housekeeping') {
+      // Next week's days, open/closed and the slots other students already took (fresh every time the form opens).
+      api('GET', '/api/campus/housekeeping').then(function (res) { if (sheet && sheet.type === typeKey) { sheet.hk = res; drawSheet(); } }).catch(function (e) { toast(e.message); });
+    }
     drawSheet();
   }
   function closeForm() { sheet = null; var w = document.querySelector('.sheetwrap'); if (w) w.remove(); document.body.style.overflow = ''; }
+  // Fixed-price request types (E-MAX service): the server sends the price table in the type's `pricing`.
+  function pricedFee(d, values) {
+    var pr = d && d.pricing; if (!pr) return null;
+    if (values.service === 'sending') {
+      var n = Number(values.passengers) || 0;
+      return ((values.trip === 'round' ? pr.sendingRoundPerPerson : pr.sendingPerPerson)[n] || 0) * n;
+    }
+    if (values.service === 'car') return pr.carHours[values.hours] || 0;
+    return 0;
+  }
+  // Car service: pickup date + time + hours booked -> drop-off "YYYY-MM-DD HH:MM" (same maths as the server).
+  function dropTime(d, values) {
+    var h = d && d.pricing && d.pricing.carSpan && d.pricing.carSpan[values.hours];
+    if (!h || !values.date || !values.time) return '';
+    var at = new Date(Date.parse(values.date + 'T' + values.time + ':00Z') + h * 3600e3);
+    if (isNaN(at.getTime())) return '';
+    var s = at.toISOString().slice(0, 16).replace('T', ' ');
+    return s.slice(0, 10) === values.date ? s.slice(11) : s; // same day: just the time
+  }
+  // The student's own campus as one of the field's options ("CAPITAL" -> "capital"), or nothing.
+  function campusOption(f, campus) {
+    var v = String(campus || '').toLowerCase();
+    return f.options.some(function (o) { return o.value === v; }) ? v : '';
+  }
+  function shown(f, values) {
+    return !f.showWhen || Object.keys(f.showWhen).every(function (k) { return values[k] === f.showWhen[k]; });
+  }
+  function fieldMax(f, values) {
+    var m = f.max || 1000;
+    if (f.maxWhen) Object.keys(f.maxWhen).forEach(function (k) { var v = f.maxWhen[k][values[k]]; if (v != null) m = v; });
+    return m;
+  }
   function itemFee(item, values) {
+    var pf = sheet && pricedFee(typeDef(sheet.type), values); if (pf != null) return pf;
     if (!item) return 0;
     var fee = Number(item.fee || 0);
     if (item.feeUnit === 'day' && values.startDate && values.endDate) {
@@ -719,25 +756,85 @@
               '<b>' + esc(L(it, 'title')) + '</b><span class="fee">' + (it.fee ? esc(peso(it.fee)) + esc(unit) : esc(t('free'))) + '</span>' + (det ? '<span class="d">' + esc(det) + '</span>' : '') + '</label>';
           }).join('') + '</div>') + '</div>';
     }
+    if (d.intro) html += '<div class="note"><ul class="rules">' + d.intro.map(function (n) { return '<li>' + esc(L(n)) + '</li>'; }).join('') + '</ul></div>';
+    if (d.slots && sheet.hk && !sheet.hk.open && d.closedNote) html += '<div class="note bad">' + esc(L(d.closedNote)) + '</div>';
+    var vals = keep || {}, pairOpen = false;
     (d.fields || []).forEach(function (f) {
       if (f.onlyWhenUnit && (!item || item.feeUnit !== f.onlyWhenUnit)) return;
+      if (!shown(f, vals)) return;
       var id = 'f_' + f.name;
-      var val = keep && keep[f.name] != null ? keep[f.name] : f.prefill === 'endDate' ? (p.endDate && p.endDate >= todayPH() ? p.endDate : '') : f.prefillValue != null ? String(f.prefillValue) : '';
+      var val = keep && keep[f.name] != null ? keep[f.name] : f.prefill === 'endDate' ? (p.endDate && p.endDate >= todayPH() ? p.endDate : '') : f.prefill === 'campus' ? campusOption(f, p.campus) : f.prefillValue != null ? String(f.prefillValue) : '';
+      if (f.kind === 'number' && val !== '' && Number(val) > fieldMax(f, vals)) val = String(fieldMax(f, vals));
       var req = f.required ? ' required' : '';
       var lbl = L(f) + (f.required ? '' : t('optional'));
       var ctl;
-      if (f.kind === 'select') {
+      if (f.kind === 'select' && f.cards) {
+        ctl = '<input type="hidden" id="' + id + '" data-f="' + f.name + '" value="' + esc(val) + '"><div class="opts">' + f.options.map(function (o) {
+          return '<label class="opt' + (o.value === val ? ' on' : '') + '" data-pick="' + esc(f.name) + '" data-val="' + esc(o.value) + '"><input type="radio" name="pick_' + esc(f.name) + '"' + (o.value === val ? ' checked' : '') + '>' +
+            '<b>' + esc(L(o)) + '</b><span></span>' + (o.detail ? '<span class="d">' + esc(L(o.detail)) + '</span>' : '') + '</label>';
+        }).join('') + '</div>';
+        // Extra-charge notes of the chosen option (parking, waiting, CCLEX toll).
+        var picked = f.options.filter(function (o) { return o.value === val; })[0];
+        if (picked && picked.note) ctl += picked.note.map(function (n) { return '<div class="note">' + esc(L(n)) + '</div>'; }).join('');
+      } else if (f.kind === 'select') {
         ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + '><option value="">' + esc(t('chooseOption')) + '</option>' +
-          f.options.map(function (o) { return '<option value="' + esc(o.value) + '"' + (o.value === val ? ' selected' : '') + '>' + esc(L(o)) + '</option>'; }).join('') + '</select>';
+          f.options.map(function (o, i) {
+            // Options with a group heading are wrapped in <optgroup>, one per run of the same heading.
+            var prev = f.options[i - 1], next = f.options[i + 1], g = o.group ? L(o.group) : '';
+            var open = g && (!prev || !prev.group || L(prev.group) !== g) ? '<optgroup label="' + esc(g) + '">' : '';
+            var close = g && (!next || !next.group || L(next.group) !== g) ? '</optgroup>' : '';
+            return open + '<option value="' + esc(o.value) + '"' + (o.value === val ? ' selected' : '') + '>' + esc(L(o)) + '</option>' + close;
+          }).join('') + '</select>';
+      } else if (f.kind === 'time' && f.step) {
+        // A list of slots every f.step minutes (the browser's own time picker ignores the step).
+        var slots = [], pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        for (var mins = 0; mins < 1440; mins += f.step) slots.push(pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60));
+        ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + '><option value="">' + esc(t('chooseOption')) + '</option>' +
+          slots.map(function (s) { return '<option value="' + s + '"' + (s === val ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>';
+      } else if (f.kind === 'weekday') {
+        // Next week's Mon-Fri from /api/campus/housekeeping, shown as e.g. "12. 14. (월)".
+        var days = (sheet.hk && sheet.hk.open && sheet.hk.days) || [];
+        if (days.indexOf(val) < 0) val = '';
+        ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + '><option value="">' + esc(days.length ? t('chooseOption') : '…') + '</option>' +
+          days.map(function (day) {
+            var label = new Date(day + 'T00:00:00Z').toLocaleDateString(HTML_LANG[S.lang] || S.lang, { timeZone: 'UTC', month: 'numeric', day: 'numeric', weekday: 'short' });
+            return '<option value="' + day + '"' + (day === val ? ' selected' : '') + '>' + esc(label) + '</option>';
+          }).join('') + '</select>';
+      } else if (f.kind === 'select' && f.takenBy) {
+        // Slots someone else already booked (same keys as the server: "wing|date|slot") are shown but cannot be picked.
+        var ready = f.takenBy.every(function (k) { return vals[k]; });
+        var takenSet = {}; ((sheet.hk && sheet.hk.taken) || []).forEach(function (k) { takenSet[k] = true; });
+        var isTaken = function (o) { return ready && takenSet[f.takenBy.map(function (k) { return vals[k]; }).concat(o.value).join('|')]; };
+        if (!ready || f.options.some(function (o) { return o.value === val && isTaken(o); })) val = '';
+        ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + (ready ? '' : ' disabled') + '><option value="">' + esc(t('chooseOption')) + '</option>' +
+          f.options.map(function (o) {
+            var off = isTaken(o);
+            return '<option value="' + esc(o.value) + '"' + (o.value === val ? ' selected' : '') + (off ? ' disabled' : '') + '>' + esc(L(o)) + (off ? ' — ' + esc(L(f.takenLabel)) : '') + '</option>';
+          }).join('') + '</select>';
+      } else if (f.kind === 'file') {
+        // Upload happens as soon as a file is picked (POST /api/campus/upload); the form only sends its path.
+        var fname = val && sheet.files && sheet.files[f.name];
+        ctl = '<input type="hidden" id="' + id + '" data-f="' + f.name + '" value="' + esc(val) + '"><div class="filepick">' +
+          (val ? '<span class="fname">📎 ' + esc(fname || t('pickFile')) + '</span><button type="button" class="btn ghost small" data-unfile="' + esc(f.name) + '">' + esc(t('removeFile')) + '</button>'
+            : '<label class="btn ghost small">' + esc(sheet.uploading === f.name ? t('uploading') : t('pickFile')) +
+              '<input type="file" accept="image/*,application/pdf" data-upload="' + esc(f.name) + '" hidden></label>') + '</div>';
+      } else if (f.kind === 'endtime') {
+        // Read-only and without data-f, so it is never sent; refreshFee keeps it current.
+        ctl = '<input class="input" id="' + id + '" data-endtime readonly tabindex="-1" value="' + esc(dropTime(d, vals) || '—') + '">';
       } else if (f.kind === 'textarea') {
         ctl = '<textarea class="input" id="' + id + '" data-f="' + f.name + '" maxlength="' + (f.max || 1000) + '"' + req + '>' + esc(val) + '</textarea>';
       } else {
         var type = f.kind === 'tel' ? 'tel' : f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : f.kind === 'time' ? 'time' : 'text';
-        var extra = f.kind === 'date' && f.min === 'today' ? ' min="' + todayPH() + '"' : f.kind === 'number' ? ' min="' + (f.min || 0) + '" max="' + (f.max || 1000) + '" inputmode="numeric"' : f.max ? ' maxlength="' + f.max + '"' : '';
+        var extra = f.kind === 'date' && f.min === 'today' ? ' min="' + todayPH() + '"' : f.kind === 'number' ? ' min="' + (f.min || 0) + '" max="' + fieldMax(f, vals) + '" inputmode="numeric"' : f.max ? ' maxlength="' + f.max + '"' : '';
         ctl = '<input class="input" type="' + type + '" id="' + id + '" data-f="' + f.name + '" value="' + esc(val) + '"' + extra + req + '>';
       }
-      html += field(id, lbl, ctl);
+      // pair: this field and the next shown one share a row.
+      var one = field(id, lbl, ctl);
+      if (pairOpen) { html += one + '</div>'; pairOpen = false; }
+      else if (f.pair) { html += '<div class="pair">' + one; pairOpen = true; }
+      else html += one;
     });
+    if (pairOpen) html += '</div>';
     var fee = itemFee(item, keep || {});
     var avail = S.me.wallet.available;
     html += '<div class="summary"><div><div class="small muted">' + esc(fee ? t('total') : t('fee')) + '</div><b id="feeTotal">' + esc(fee ? peso(fee) : t('free')) + '</b></div>' +
@@ -751,7 +848,9 @@
     var d = sheet && typeDef(sheet.type); if (!d) return;
     var items = d.catalog ? S.catalog[d.catalog] : null;
     var item = items && items.filter(function (x) { return x.id === sheet.itemId; })[0];
-    var fee = itemFee(item, currentValues());
+    var cur = currentValues();
+    var fee = itemFee(item, cur);
+    var et = document.querySelector('#reqForm [data-endtime]'); if (et) et.value = dropTime(d, cur) || '—';
     var el = document.getElementById('feeTotal'); if (el) el.textContent = fee ? peso(fee) : t('free');
     var err = document.getElementById('formErr'); if (err) err.textContent = fee > S.me.wallet.available ? t('notEnough') : '';
   }
@@ -892,6 +991,12 @@
       return openForm(el.getAttribute('data-new'));
     }
     if (el.id === 'closeSheet') return closeForm();
+    if (el.matches('label.opt[data-pick]')) {
+      e.preventDefault();
+      var hid = document.getElementById('f_' + el.getAttribute('data-pick'));
+      if (hid) { hid.value = el.getAttribute('data-val'); drawSheet(); }
+      return;
+    }
     if (el.matches('label.opt')) {
       var input = el.querySelector('input'); if (!input) return;
       sheet.itemId = Number(input.value); drawSheet(); return;
@@ -916,7 +1021,52 @@
     if (el.id === 'qrSignin') { var sid = S.me && S.me.person.studentId; if (sid) lsSet('smeagCampusSid', sid); location.hash = '#home'; return signOut(); }
   });
   document.addEventListener('click', function (e) { if (e.target.id === 'sheetwrap') closeForm(); });
-  document.addEventListener('input', function (e) { if (sheet && e.target.closest('#reqForm')) refreshFee(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-unfile]'); if (!b || !sheet) return;
+    var h = document.querySelector('#reqForm [data-f="' + b.getAttribute('data-unfile') + '"]'); if (h) h.value = '';
+    drawSheet();
+  });
+  document.addEventListener('change', function (e) {
+    var inp = e.target.closest('input[data-upload]'); if (!inp || !sheet || !inp.files[0]) return;
+    var name = inp.getAttribute('data-upload'), file = inp.files[0], key = sheet.key;
+    sheet.uploading = name; drawSheet();
+    fileToDataUrl(file).then(function (dataUrl) {
+      if (dataUrl.length > 4.2e6) throw new Error(t('fileTooBig'));
+      return api('POST', '/api/campus/upload', { dataUrl: dataUrl });
+    }).then(function (res) {
+      if (!sheet || sheet.key !== key) return;
+      var h = document.querySelector('#reqForm [data-f="' + name + '"]'); if (h) h.value = res.file;
+      sheet.files = sheet.files || {}; sheet.files[name] = file.name;
+    }).catch(function (err) { toast(err.message); }).then(function () {
+      if (sheet && sheet.key === key) { sheet.uploading = null; drawSheet(); }
+    });
+  });
+  // Photos are shrunk to at most 1600 px (JPEG) before upload; PDFs go as they are.
+  function fileToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onerror = function () { reject(new Error(t('fileTooBig'))); };
+      r.onload = function () {
+        if (!/^image\//.test(file.type)) return resolve(r.result);
+        var img = new Image();
+        img.onerror = function () { resolve(r.result); };
+        img.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  document.addEventListener('input', function (e) {
+    if (!sheet || !e.target.closest('#reqForm')) return;
+    var name = e.target.getAttribute('data-f'), d = typeDef(sheet.type);
+    var drives = name && (d.fields || []).some(function (f) { return (f.showWhen && name in f.showWhen) || (f.takenBy && f.takenBy.indexOf(name) >= 0); });
+    if (drives && e.target.tagName === 'SELECT') drawSheet(); else refreshFee();
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet) closeForm(); });
   document.addEventListener('submit', function (e) {
     e.preventDefault();

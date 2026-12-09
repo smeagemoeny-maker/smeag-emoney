@@ -381,7 +381,12 @@
     var d = TYPES[r.type] || { en: r.type };
     var p = r.payload || {};
     var order = ((TYPES[r.type] || {}).fields || []).map(function (f) { return f.name; });
-    var rows = Object.keys(p).filter(function (k) { return k !== 'item'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) { return '<dt>' + esc(fieldName(r.type, k)) + '</dt><dd>' + esc(fieldText(r.type, k, p[k])) + '</dd>'; });
+    var rows = Object.keys(p).filter(function (k) { return k !== 'item'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) {
+      var fd = fieldDef(r.type, k);
+      // Attachments live in private storage: a button fetches a short-lived link.
+      var dd = fd && fd.kind === 'file' ? '<button type="button" class="btn small ghost" data-file="' + r.id + '" data-field="' + esc(k) + '">📎 ' + esc(fieldName(r.type, k)) + '</button>' : esc(fieldText(r.type, k, p[k]));
+      return '<dt>' + esc(fieldName(r.type, k)) + '</dt><dd>' + dd + '</dd>';
+    });
     if (p.item) rows.unshift('<dt>' + esc(t('option')) + '</dt><dd>' + esc(itemTitle(p.item)) + (p.item.startsAt ? ' (' + esc(p.item.startsAt) + ')' : '') + '</dd>');
     var next = { submitted: ['reviewing', 'approved', 'rejected'], reviewing: ['approved', 'rejected'], approved: ['done'] }[r.status] || [];
     var label = { reviewing: t('markReviewing'), approved: r.fee ? t('approveCharge')(peso(r.fee)) : t('approve'), rejected: t('reject'), done: t('markDone') };
@@ -565,6 +570,12 @@
     if (b.id === 'logout') { saveSession(null); return renderLogin(); }
     if (b.hasAttribute('data-tab')) { tab = b.getAttribute('data-tab'); return show(); }
     if (b.id === 'reload') { state.search = document.getElementById('fSearch').value.trim(); return loadRequests(); }
+    if (b.hasAttribute('data-file')) {
+      var win = window.open('', '_blank'); // opened now so the browser does not block it
+      return api('GET', '/api/campus-admin/requests/' + b.getAttribute('data-file') + '/file?field=' + encodeURIComponent(b.getAttribute('data-field')))
+        .then(function (d) { if (win) win.location = d.url; else location.href = d.url; })
+        .catch(function (err) { if (win) win.close(); flash(err.message); });
+    }
     if (b.hasAttribute('data-decide')) {
       var rid = b.getAttribute('data-decide'), st = b.getAttribute('data-status');
       var note = (document.getElementById('note' + rid) || {}).value || '';
