@@ -586,6 +586,16 @@ const HK_CLOSED = tx(
   "下周的申请已于周五下午5点截止。周一起开放再下一周的申请。",
   "La reserva para la próxima semana cerró el viernes a las 17:00. El lunes se abre la de la semana siguiente.",
 );
+const HK_ALREADY = tx(
+  "You already booked housekeeping for next week (once a week):",
+  "다음 주 하우스키핑을 이미 신청했습니다 (주 1회):",
+  "来週のハウスキーピングはすでに申し込み済みです(週1回):",
+  "您已申請下週的房務清潔(每週一次):",
+  "Bạn đã đăng ký dọn phòng tuần sau (mỗi tuần một lần):",
+  "Вы уже записались на уборку на следующей неделе (раз в неделю):",
+  "您已申请下周的客房清洁(每周一次):",
+  "Ya reservaste la limpieza de la próxima semana (una vez por semana):",
+);
 const HK_TAKEN = tx("booked", "예약됨", "予約済み", "已預約", "đã đặt", "занято", "已预约", "reservado");
 
 export const REQUEST_TYPES = {
@@ -607,7 +617,7 @@ export const REQUEST_TYPES = {
   cleaning: {
     // Key stays "cleaning" so older room-cleaning requests keep their type.
     group: "life", ...tx("Housekeeping", "하우스키핑 신청", "ハウスキーピング申込", "房務清潔申請", "Đăng ký dọn phòng", "Уборка комнаты", "客房清洁申请", "Limpieza de habitación"),
-    slots: "housekeeping", intro: HK_RULES, closedNote: HK_CLOSED,
+    slots: "housekeeping", intro: HK_RULES, closedNote: HK_CLOSED, alreadyNote: HK_ALREADY,
     fields: [
       f("campus", "select", "Campus", "캠퍼스", {
         ...tx("Campus", "캠퍼스", "キャンパス", "校區", "Cơ sở", "Кампус", "校区", "Campus"), prefill: "campus",

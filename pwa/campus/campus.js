@@ -709,6 +709,10 @@
     return s.slice(0, 10) === values.date ? s.slice(11) : s; // same day: just the time
   }
   // The student's own campus as one of the field's options ("CAPITAL" -> "capital"), or nothing.
+  // "2026-12-14" -> "12. 14. (월)" in the app language.
+  function dayLabel(day) {
+    return new Date(day + 'T00:00:00Z').toLocaleDateString(HTML_LANG[S.lang] || S.lang, { timeZone: 'UTC', month: 'numeric', day: 'numeric', weekday: 'short' });
+  }
   function campusOption(f, campus) {
     var v = String(campus || '').toLowerCase();
     return f.options.some(function (o) { return o.value === v; }) ? v : '';
@@ -758,6 +762,14 @@
     }
     if (d.intro) html += '<div class="note"><ul class="rules">' + d.intro.map(function (n) { return '<li>' + esc(L(n)) + '</li>'; }).join('') + '</ul></div>';
     if (d.slots && sheet.hk && !sheet.hk.open && d.closedNote) html += '<div class="note bad">' + esc(L(d.closedNote)) + '</div>';
+    // Once a week: a live booking of this student for next week blocks the form before they even pick a time.
+    var myBooking = d.slots && sheet.hk && (S.requests || []).filter(function (r) {
+      return r.type === sheet.type && ['submitted', 'reviewing', 'approved', 'done'].indexOf(r.status) >= 0 && r.payload && sheet.hk.days.indexOf(r.payload.date) >= 0;
+    })[0];
+    if (myBooking && d.alreadyNote) {
+      var bp = myBooking.payload;
+      html += '<div class="note bad">' + esc(L(d.alreadyNote)) + ' <b>' + esc(dayLabel(bp.date) + ' ' + bp.slot) + '</b></div>';
+    }
     var vals = keep || {}, pairOpen = false;
     (d.fields || []).forEach(function (f) {
       if (f.onlyWhenUnit && (!item || item.feeUnit !== f.onlyWhenUnit)) return;
@@ -797,13 +809,19 @@
         if (days.indexOf(val) < 0) val = '';
         ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + '><option value="">' + esc(days.length ? t('chooseOption') : '…') + '</option>' +
           days.map(function (day) {
-            var label = new Date(day + 'T00:00:00Z').toLocaleDateString(HTML_LANG[S.lang] || S.lang, { timeZone: 'UTC', month: 'numeric', day: 'numeric', weekday: 'short' });
+            var label = dayLabel(day);
             return '<option value="' + day + '"' + (day === val ? ' selected' : '') + '>' + esc(label) + '</option>';
           }).join('') + '</select>';
       } else if (f.kind === 'select' && f.takenBy) {
         // Slots someone else already booked (same keys as the server: "wing|date|slot") are shown but cannot be picked.
         var ready = f.takenBy.every(function (k) { return vals[k]; });
         var takenSet = {}; ((sheet.hk && sheet.hk.taken) || []).forEach(function (k) { takenSet[k] = true; });
+        // The student's own live bookings count as taken too, even if the list above is a moment old.
+        (S.requests || []).forEach(function (r) {
+          if (r.type === sheet.type && r.payload && ['submitted', 'reviewing', 'approved', 'done'].indexOf(r.status) >= 0) {
+            takenSet[f.takenBy.map(function (k) { return r.payload[k]; }).concat(r.payload[f.name]).join('|')] = true;
+          }
+        });
         var isTaken = function (o) { return ready && takenSet[f.takenBy.map(function (k) { return vals[k]; }).concat(o.value).join('|')]; };
         if (!ready || f.options.some(function (o) { return o.value === val && isTaken(o); })) val = '';
         ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + (ready ? '' : ' disabled') + '><option value="">' + esc(t('chooseOption')) + '</option>' +
@@ -840,7 +858,7 @@
     html += '<div class="summary"><div><div class="small muted">' + esc(fee ? t('total') : t('fee')) + '</div><b id="feeTotal">' + esc(fee ? peso(fee) : t('free')) + '</b></div>' +
       '<div class="small muted" style="text-align:right">' + esc(t('available')) + '<br><b class="num">' + esc(peso(avail)) + '</b></div></div>' +
       '<div class="err" id="formErr" role="alert">' + esc(errMsg || (fee > avail ? t('notEnough') : '')) + '</div>' +
-      '<button class="btn block" type="submit" id="sendBtn">' + esc(t('send')) + '</button></form></div>';
+      '<button class="btn block" type="submit" id="sendBtn"' + (myBooking ? ' disabled' : '') + '>' + esc(t('send')) + '</button></form></div>';
     if (old) old.outerHTML = html; else document.body.insertAdjacentHTML('beforeend', html);
     document.body.style.overflow = 'hidden';
   }
