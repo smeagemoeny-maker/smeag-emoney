@@ -66,7 +66,8 @@ function questionLang(s, appLang) {
 }
 
 async function activeFaq(campus) {
-  const rows = await rest("campus_bot_faq?select=id,campus,question,answer,keywords&active=is.true&order=sort.asc,id.asc&limit=300");
+  // select=* so the answer_<lang> translation columns are picked up (and nothing breaks before they exist).
+  const rows = await rest("campus_bot_faq?select=*&active=is.true&order=sort.asc,id.asc&limit=300");
   const c = String(campus || "").toUpperCase();
   return rows.filter((r) => !r.campus || String(r.campus).toUpperCase() === c);
 }
@@ -146,7 +147,9 @@ export async function ask(student, { message, history, lang }) {
   }
   if (!answer) {
     const hit = scoreFaq(question, faq);
-    answer = hit ? hit.answer : OFFICE_HELP[questionLang(question, lang)] || OFFICE_HELP_EN;
+    const qLang = questionLang(question, lang);
+    // FAQ answer in the question's language when the office has written one, else the English answer.
+    answer = hit ? (qLang !== "en" && String(hit[`answer_${qLang}`] || "").trim()) || hit.answer : OFFICE_HELP[qLang] || OFFICE_HELP_EN;
   }
 
   await rest("campus_bot_log", { method: "POST", body: { person_id: person.id, question, answer, source } }).catch(() => undefined);

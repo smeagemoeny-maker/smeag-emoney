@@ -435,7 +435,11 @@
     },
     faq: {
       title: 'tabFaq', hint: 'faqHint',
-      fields: [['question', 'fQuestion', 'text', true], ['answer', 'fAnswer', 'textarea', true], ['keywords', 'fKeywords', 'text'], ['campus', 'fCampus', 'campus'], ['active', 'fActive', 'bool'], ['sort', 'fSort', 'number']],
+      // Translated answers: the bot sends the one in the question's language when it answers from the FAQ.
+      fields: [['question', 'fQuestion', 'text', true], ['answer', 'fAnswer', 'textarea', true, 'English'],
+        ['answer_ko', 'fAnswer', 'textarea', false, '한국어'], ['answer_ja', 'fAnswer', 'textarea', false, '日本語'], ['answer_zh', 'fAnswer', 'textarea', false, '繁體中文'],
+        ['answer_cn', 'fAnswer', 'textarea', false, '简体中文'], ['answer_vi', 'fAnswer', 'textarea', false, 'Tiếng Việt'], ['answer_ru', 'fAnswer', 'textarea', false, 'Русский'],
+        ['answer_es', 'fAnswer', 'textarea', false, 'Español'], ['keywords', 'fKeywords', 'text'], ['campus', 'fCampus', 'campus'], ['active', 'fActive', 'bool'], ['sort', 'fSort', 'number']],
       line: function (r) { return '<b>' + esc(r.question) + '</b>' + (r.active ? '' : ' <span class="pill cancelled">' + esc(t('off')) + '</span>') + '<div class="small muted">' + esc(String(r.answer || '').slice(0, 160)) + '</div>'; }
     }
   };
@@ -471,7 +475,7 @@
     editing = { name: name, id: row ? row.id : null };
     var c = CRUD[name];
     document.getElementById('crudForm').innerHTML = '<form class="card stack" id="crudSave" style="margin-bottom:12px"><b>' + esc(row ? t('editTitle') : t('addTitle')) + '</b><div class="formgrid">' +
-      c.fields.map(function (f) { return '<div class="field"' + (f[2] === 'textarea' ? ' style="grid-column:1/-1"' : '') + '><label for="c_' + f[0] + '">' + esc(t(f[1])) + (f[3] ? ' *' : '') + '</label>' + input(f, row ? row[f[0]] : (f[0] === 'active' ? true : f[0] === 'fee_unit' ? 'once' : undefined)) + '</div>'; }).join('') +
+      c.fields.map(function (f) { return '<div class="field"' + (f[2] === 'textarea' ? ' style="grid-column:1/-1"' : '') + '><label for="c_' + f[0] + '">' + esc(t(f[1])) + (f[4] ? ' (' + esc(f[4]) + ')' : '') + (f[3] ? ' *' : '') + '</label>' + input(f, row ? row[f[0]] : (f[0] === 'active' ? true : f[0] === 'fee_unit' ? 'once' : undefined)) + '</div>'; }).join('') +
       '</div><div class="row"><button class="btn small" type="submit">' + esc(t('save')) + '</button><button class="btn ghost small" type="button" data-cancelform>' + esc(t('cancel')) + '</button>' + (row ? '<button class="btn danger small" type="button" data-delete="' + row.id + '" style="margin-left:auto">' + esc(t('del')) + '</button>' : '') + '</div></form>';
     document.getElementById('crudForm').scrollIntoView({ block: 'nearest' });
   }

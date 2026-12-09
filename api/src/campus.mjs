@@ -766,7 +766,7 @@ export async function staffDecide(campuses, id, { status, note }, staffLoginId) 
 const TABLES = {
   notices: { table: "campus_notices", fields: ["campus", "title_en", "title_ko", "body_en", "body_ko", "pinned", "published_at", "expires_at"], required: ["title_en", "body_en"], order: "pinned.desc,published_at.desc" },
   catalog: { table: "campus_catalog", fields: ["kind", "campus", "title_en", "title_ko", "detail_en", "detail_ko", "fee", "fee_unit", "starts_at", "capacity", "active", "sort"], required: ["kind", "title_en"], order: "kind.asc,sort.asc,id.asc" },
-  faq: { table: "campus_bot_faq", fields: ["campus", "question", "answer", "keywords", "active", "sort"], required: ["question", "answer"], order: "sort.asc,id.asc" },
+  faq: { table: "campus_bot_faq", fields: ["campus", "question", "answer", "answer_ko", "answer_ja", "answer_zh", "answer_cn", "answer_vi", "answer_ru", "answer_es", "keywords", "active", "sort"], required: ["question", "answer"], order: "sort.asc,id.asc" },
 };
 
 function pick(def, body, creating) {
