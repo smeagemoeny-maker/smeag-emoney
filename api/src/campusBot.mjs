@@ -38,10 +38,14 @@ How to answer:
 function scoreFaq(question, faq) {
   const words = (s) => String(s || "").toLowerCase().normalize("NFKC").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
   const qWords = new Set(words(question));
+  const qText = String(question || "").toLowerCase().normalize("NFKC");
+  const cjk = /[぀-ヿ一-鿿]/;
   let best = null;
   for (const item of faq) {
     const hay = new Set(words(`${item.question} ${item.keywords || ""}`));
     let score = 0;
+    // Japanese and Chinese are written without spaces: a keyword found inside the question counts as a word match.
+    for (const h of hay) if (h.length >= 2 && cjk.test(h) && !qWords.has(h) && qText.includes(h)) score += 2;
     for (const w of qWords) {
       if (hay.has(w)) score += 2;
       // Prefix match catches "분실했어요" ~ "분실" and "refunds" ~ "refund" (Korean words are often 2 letters).
