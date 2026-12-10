@@ -75,6 +75,8 @@ const ACTIONS = [
   ["POST", /^\/api\/office\/sme-refunds\/\d+\/link$/, "Office: link card to passport"],
   ["POST", /^\/api\/office\/sme-refunds\/\d+\/pay$/, "Office: pay smeadmin refund"],
   ["GET", /^\/api\/admin\/activity-log$/, "Admin: view activity log"],
+  ["GET", /^\/api\/office\/manual$/, "Office: open manual / 911"],
+  ["POST", /^\/api\/office\/bot$/, "Office: ask staff bot"],
   ["GET", /^\/api\/purchases$/, "View store purchases"],
   ["POST", /^\/api\/student\/purchases$/, "Student: view own purchases"],
   ["POST", /^\/api\/student\/qr$/, "Student: view own purchases (QR)"],
@@ -173,12 +175,24 @@ export async function recordActivity({ req, url, method, pathname, body, actor, 
   }
 }
 
+// Files (PH time): logs/activity-YYYY-MM-DD.log (everyone, by date) and logs/by-id/<loginId>/YYYY-MM-DD.log
+// (one staff member, by date). Each line carries ph_time and hour, so it can be grouped by hour.
+// The full by-ID / by-date / by-hour export from Supabase (incl. Vercel): scripts/export-staff-logs.mjs.
+export function safeLoginId(id) {
+  return String(id || "").trim().toLowerCase().replace(/[^\p{L}\p{N}._-]+/gu, "_").replace(/^\.+/, "").slice(0, 60) || "_unknown";
+}
+
 function appendFile(row) {
   try {
     const now = new Date();
-    const day = new Date(now.getTime() + PH_OFFSET_MS).toISOString().slice(0, 10);
+    const ph = new Date(now.getTime() + PH_OFFSET_MS).toISOString();
+    const day = ph.slice(0, 10);
+    const line = `${JSON.stringify({ at: now.toISOString(), ph_time: ph.slice(0, 19).replace("T", " "), hour: ph.slice(11, 13), ...row })}\n`;
     fs.mkdirSync(logDir, { recursive: true });
-    fs.appendFileSync(path.join(logDir, `activity-${day}.log`), `${JSON.stringify({ at: now.toISOString(), ...row })}\n`);
+    fs.appendFileSync(path.join(logDir, `activity-${day}.log`), line);
+    const idDir = path.join(logDir, "by-id", safeLoginId(row.login_id));
+    fs.mkdirSync(idDir, { recursive: true });
+    fs.appendFileSync(path.join(idDir, `${day}.log`), line);
   } catch (err) {
     console.error(`activity log file write failed: ${err.message}`);
   }
@@ -234,6 +248,7 @@ function mapRow(r) {
     position: r.position,
     campus: r.campus,
     action: r.action,
+    method: r.method,
     result: r.ok ? "OK" : `FAIL ${r.status}`,
     error: r.error,
     detail: r.detail ? JSON.stringify(r.detail) : "",

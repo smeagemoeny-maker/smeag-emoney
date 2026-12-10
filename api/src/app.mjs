@@ -45,6 +45,8 @@ import * as smeRefund from "./smeadminRefund.mjs";
 import * as localFee from "./localFee.mjs";
 import * as outing from "./outing.mjs";
 import * as cardRelay from "./cardRelay.mjs";
+import * as staffBot from "./staffBot.mjs";
+import { manualFor } from "./staffManual.mjs";
 
 const corsOrigin = process.env.CORS_ORIGIN || "*";
 const useMockDb = process.env.USE_MOCK_DB === "true";
@@ -398,6 +400,9 @@ const routes = [
     activityLogScope(session);
     return listActivity(activityFilter(url));
   }),
+  // Staff work manual + 911 guide (staffManual.mjs) and the staff help bot that answers from it (staffBot.mjs).
+  officeRoute("GET", /^\/api\/office\/manual$/, () => manualFor()),
+  officeRoute("POST", /^\/api\/office\/bot$/, ({ body, session }) => staffBot.ask(session, body)),
 
   // ----- SMEAG Campus app: students (campus.mjs; student token, not a staff token) -----
   ["GET", /^\/api\/campus\/config$/, async () => campus.config()],
@@ -426,6 +431,11 @@ const routes = [
   studentRoute("GET", /^\/api\/campus\/requests$/, ({ student }) => campus.listRequests(student)),
   studentRoute("POST", /^\/api\/campus\/requests$/, ({ student, body }) => campus.submitRequest(student, body)),
   studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/cancel$/, ({ student, match }) => campus.cancelRequest(student, match[1])),
+  // Airport pickup / drop-off live map: GET = state, POST {pos?, meet?} = share position / pin the meeting place.
+  studentRoute("GET", /^\/api\/campus\/requests\/(\d+)\/ride$/, ({ student, match }) => campus.studentRide(student, match[1])),
+  studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/ride$/, ({ student, match, body }) => campus.studentRide(student, match[1], body || {})),
+  // Driver's private link (no login): {token, pos?, meet?}
+  ["POST", /^\/api\/campus\/driver$/, async ({ body }) => { supabaseOnly(); return campus.driverRide(body || {}); }],
   studentRoute("GET", /^\/api\/campus\/scores$/, ({ student }) => campus.scores(student)),
   studentRoute("POST", /^\/api\/campus\/bot$/, ({ student, body }) => campusBot.ask(student, body)),
 
@@ -436,6 +446,8 @@ const routes = [
     campus.staffDecide(campuses, match[1], body, session.loginId)),
   campusStaffRoute("GET", /^\/api\/campus-admin\/requests\/(\d+)\/file$/, ({ campuses, match, url }) =>
     campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment")),
+  campusStaffRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, match, body, session }) =>
+    campus.staffAssignRide(campuses, match[1], body || {}, session.loginId)),
   campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match }) => campus.staffList(match[1], campuses)),
   campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match, body, session }) =>
     campus.staffCreate(match[1], campuses, body, session.loginId)),

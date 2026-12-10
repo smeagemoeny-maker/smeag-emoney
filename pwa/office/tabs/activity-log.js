@@ -1,7 +1,9 @@
 /* LOG tab — registers window.OfficeTabs['LOG'] (see showPage() in office.js).
    Staff activity log: every API request made from the POS / Mart / Cafe / Office screens (who, when, what, result).
    API: GET /api/office/activity-log?from&to&loginId&action&writes=1&auth=1 -> {rows, truncated}. Admin accounts only
-   (a campus Admin sees only its own campus). DOWNLOAD CSV saves the rows shown as a log file. */
+   (a campus Admin sees only its own campus). DOWNLOAD CSV saves the rows shown as a log file.
+   GROUP BY (Login ID / Date / Hour and their combinations) turns the loaded entries into totals per group
+   (actions, changes, failures, logins, first/last time); the CSV then holds those totals. */
 (function () {
   'use strict';
 
@@ -134,6 +136,60 @@
     { key: 'device', header: 'DEVICE', width: 300 }
   ];
 
+  // GROUP BY views: [label, key parts]. Totals are counted in the browser from the loaded entries.
+  var GROUPS = [
+    ['Every entry', null],
+    ['Login ID', ['loginId']],
+    ['Date', ['date']],
+    ['Hour', ['hour']],
+    ['Login ID + Date', ['loginId', 'date']],
+    ['Date + Hour', ['date', 'hour']],
+    ['Login ID + Date + Hour', ['loginId', 'date', 'hour']]
+  ];
+  var PART_COLS = {
+    loginId: [{ key: 'loginId', header: 'LOGIN ID', width: 140 }, { key: 'name', header: 'NAME', width: 140 }, { key: 'campus', header: 'CAMPUS', width: 120 }],
+    date: [{ key: 'date', header: 'DATE', width: 110 }],
+    hour: [{ key: 'hour', header: 'HOUR (PH)', width: 110 }]
+  };
+  var SUM_COLS = [
+    { key: 'actions', header: 'ACTIONS', width: 90, align: 'right', format: 'int' },
+    { key: 'changes', header: 'CHANGES', width: 90, align: 'right', format: 'int' },
+    { key: 'failures', header: 'FAILED', width: 80, align: 'right', format: 'int' },
+    { key: 'logins', header: 'LOGINS', width: 80, align: 'right', format: 'int' },
+    { key: 'staff', header: 'STAFF IDs', width: 90, align: 'right', format: 'int' },
+    { key: 'first', header: 'FIRST', width: 160 },
+    { key: 'last', header: 'LAST', width: 160 }
+  ];
+  function groupRows(rows, parts) {
+    var map = {}, order = [];
+    rows.forEach(function (r) {
+      var v = { loginId: r.loginId || '(no id)', date: String(r.time).slice(0, 10), hour: String(r.time).slice(11, 13) + ':00' };
+      var key = parts.map(function (p) { return p === 'loginId' ? v.loginId.toLowerCase() : v[p]; }).join('|');
+      var g = map[key];
+      if (!g) {
+        g = map[key] = { loginId: v.loginId, name: r.name || '', campus: r.campus || '', date: v.date, hour: v.hour,
+          actions: 0, changes: 0, failures: 0, logins: 0, ids: {}, first: r.time, last: r.time };
+        order.push(key);
+      }
+      if (!g.name && r.name) g.name = r.name;
+      g.actions++;
+      if (r.method && r.method !== 'GET') g.changes++;
+      if (r.result !== 'OK') g.failures++;
+      if (r.action === 'Login') g.logins++;
+      g.ids[(r.loginId || '').toLowerCase()] = 1;
+      if (r.time < g.first) g.first = r.time;
+      if (r.time > g.last) g.last = r.time;
+    });
+    return order.map(function (k) {
+      var g = map[k];
+      g.staff = Object.keys(g.ids).length;
+      return g;
+    }).sort(function (a, b) {
+      return parts.map(function (p) { return p === 'loginId' ? a.loginId.toLowerCase() : a[p]; }).join('|') <
+        parts.map(function (p) { return p === 'loginId' ? b.loginId.toLowerCase() : b[p]; }).join('|') ? -1 : 1;
+    });
+  }
+
   window.OfficeTabs = window.OfficeTabs || {};
   window.OfficeTabs['LOG'] = {
     mount: function (root, ctx) {
@@ -155,6 +211,8 @@
       var chkAuth = k.chk('Login / Logout only', 935, 36);
       var btnSearch = k.btn('SEARCH', 1150, 15, 120, 40, '#007ACC');
       var btnCsv = k.btn('DOWNLOAD CSV', 1290, 15, 150, 40, '#2E7D32');
+      wlbl(k, 'Group by:', 1450, 23);
+      var cboGroup = k.combo(1520, 20, 165, 25, GROUPS.map(function (g) { return g[0]; }), GROUPS[0][0]);
 
       /* ---- title band ---- */
       var band = k.box('g3-band', 0, 70, 1698, 60);
@@ -168,7 +226,25 @@
 
       var gridBox = k.box('g3-white a2-dark', 20, 166, 1658, 689);
       var grid = OfficeKit.grid(gridBox, { rowHeader: true, columns: COLUMNS });
-      var rows = [];
+      var rows = [];          // entries from the server
+      var view = { columns: COLUMNS, rows: [] };   // what the grid / CSV show (entries or group totals)
+
+      function currentGroup() {
+        return GROUPS.filter(function (g) { return g[0] === cboGroup.value; })[0] || GROUPS[0];
+      }
+      function render() {
+        var parts = currentGroup()[1];
+        var cols = parts ? [].concat.apply([], parts.map(function (p) { return PART_COLS[p]; })).concat(
+          SUM_COLS.filter(function (c) { return c.key !== 'staff' || parts.indexOf('loginId') < 0; })) : COLUMNS;
+        view = { columns: cols, rows: parts ? groupRows(rows, parts) : rows };
+        gridBox.innerHTML = '';
+        grid = OfficeKit.grid(gridBox, { rowHeader: true, columns: cols });
+        grid.setRows(view.rows);
+        var fails = rows.filter(function (r) { return r.result !== 'OK'; }).length;
+        cnt.textContent = rows.length + ' entr' + (rows.length === 1 ? 'y' : 'ies') + (fails ? ', ' + fails + ' failed' : '') +
+          (parts ? ' → ' + view.rows.length + ' group' + (view.rows.length === 1 ? '' : 's') + ' by ' + cboGroup.value : '');
+      }
+      cboGroup.addEventListener('change', function () { if (rows.length) render(); });
 
       function search() {
         var qs = 'from=' + OfficeKit.iso(dtpStart.value()) + '&to=' + OfficeKit.iso(dtpEnd.value());
@@ -178,9 +254,7 @@
         if (chkAuth.checked) qs += '&auth=1';
         return OfficeKit.busy(btnSearch, api.request('GET', '/api/office/activity-log?' + qs).then(function (res) {
           rows = res.rows || [];
-          grid.setRows(rows);
-          var fails = rows.filter(function (r) { return r.result !== 'OK'; }).length;
-          cnt.textContent = rows.length + ' entr' + (rows.length === 1 ? 'y' : 'ies') + (fails ? ', ' + fails + ' failed' : '');
+          render();
           if (res.truncated) ctx.warn('Only the newest ' + rows.length + ' entries are shown. Narrow the date range to see the rest.');
         }).catch(OfficeKit.fail(ctx, 'Error loading the activity log')));
       }
@@ -194,8 +268,11 @@
           ctx.messageBox('Press SEARCH first: the CSV contains the rows shown.', 'LOG', 'OK', 'info');
           return;
         }
-        var name = 'activity-log_' + OfficeKit.iso(dtpStart.value()) + '_' + OfficeKit.iso(dtpEnd.value()) + '.csv';
-        OfficeKit.downloadCsv(name, COLUMNS, rows);
+        var parts = currentGroup()[1];
+        var name = 'activity-log_' + (parts ? 'by-' + parts.join('-') + '_' : '') +
+          (txtLogin.value.trim() ? txtLogin.value.trim().replace(/[^\w.-]+/g, '_') + '_' : '') +
+          OfficeKit.iso(dtpStart.value()) + '_' + OfficeKit.iso(dtpEnd.value()) + '.csv';
+        OfficeKit.downloadCsv(name, view.columns, view.rows);
       });
     },
     show: function () {}

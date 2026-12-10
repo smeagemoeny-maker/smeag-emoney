@@ -11,10 +11,10 @@
     'REGISTRATION', 'INFORMATION', 'MODIFY INFO', 'MENU LIST', 'OFFICE MENU',
     'LIST MENU', 'Graduate', 'Default', 'REPORT', 'RECHARGE/CASHOUT',
     'IDCARD', 'PAYMENT INQUIRY', 'PURCHASES', 'TransData', 'SME REFUND', 'OUTING', 'LOG', 'E-MONEY BALANCE',
-    'CAMPUS REQUESTS'
+    'MANUAL', '911', 'CAMPUS REQUESTS'
   ];
   // Two tab rows: the everyday tabs on row 1 (in this order), every other tab on row 2 in TAB_NAMES order.
-  var ROW1_TABS = ['OFFICE MENU', 'REPORT', 'PAYMENT INQUIRY', 'LIST MENU', 'CAMPUS REQUESTS'];
+  var ROW1_TABS = ['OFFICE MENU', 'REPORT', 'PAYMENT INQUIRY', 'LIST MENU', 'CAMPUS REQUESTS', 'MANUAL', '911'];
   var TAB_ROW_H = 36;
   var TAB_ORDER = ROW1_TABS.map(function (n) { return TAB_NAMES.indexOf(n); })
     .concat(TAB_NAMES.map(function (n, i) { return i; }).filter(function (i) { return ROW1_TABS.indexOf(TAB_NAMES[i]) < 0; }));

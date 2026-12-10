@@ -721,6 +721,18 @@ export const REQUEST_TYPES = {
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
+  arrival: {
+    group: "entrance", en: "Airport pickup", ko: "공항 픽업", catalog: "pickup", ride: true,
+    fields: [
+      f("date", "date", "Arrival date", "도착 날짜", { min: "today" }),
+      f("time", "time", "Landing time", "도착 시간"),
+      f("flight", "text", "Flight number", "항공편", { max: 20 }),
+      f("passengers", "number", "Passengers", "인원", { min: 1, max: 10, prefillValue: 1 }),
+      f("luggage", "number", "Bags", "짐 개수", { min: 0, max: 20, prefillValue: 1 }),
+      f("phone", "tel", "Your phone (WhatsApp / Viber)", "내 연락처 (WhatsApp / Viber)", { ...optional, max: 30 }),
+      f("note", "textarea", "Note", "메모", optional),
+    ],
+  },
   graduation: {
     group: "departure", en: "Graduation check", ko: "졸업 확인", once: true,
     fields: [
@@ -740,7 +752,7 @@ export const REQUEST_TYPES = {
   // E-MAX service (was "Airport pickup"; the key stays "pickup" so older requests keep their type).
   // showWhen: the field is only asked (and only validated) when another field has that value.
   pickup: {
-    group: "departure", en: "E-MAX service", ko: "E-MAX 서비스",
+    group: "departure", en: "E-MAX service", ko: "E-MAX 서비스", ride: true,
     pricing: { sendingPerPerson: EMAX_SENDING_PER_PERSON, sendingRoundPerPerson: EMAX_SENDING_ROUND_PER_PERSON, carHours: EMAX_CAR_HOURS, carSpan: EMAX_CAR_SPAN },
     fields: [
       f("service", "select", "Service", "서비스", {
@@ -781,6 +793,7 @@ export const REQUEST_TYPES = {
       f("dropoffOther", "text", "Other drop-off place", "기타 드랍 장소", { max: 120, showWhen: { service: "car", dropoff: "other" } }),
       f("passengers", "number", "Passengers", "인원", { min: 1, max: EMAX_CAR_MAX, prefillValue: 1 }),
       f("luggage", "number", "Bags", "짐 개수", { min: 0, max: 20, prefillValue: 1 }),
+      f("phone", "tel", "Your phone (WhatsApp / Viber)", "내 연락처 (WhatsApp / Viber)", { ...optional, max: 30 }),
       f("note", "textarea", "Note", "메모", optional),
     ],
   },
@@ -824,6 +837,7 @@ export function config() {
   return withExtraLanguages({
     groups: [
       { key: "life", en: "Campus life", ko: "생활" },
+      { key: "entrance", en: "Entrance", ko: "입국" },
       { key: "departure", en: "Departure", ko: "퇴실" },
       { key: "academic", en: "Academics", ko: "학업" },
     ],
@@ -1058,12 +1072,165 @@ function requestView(r) {
 }
 
 export async function listRequests({ person }) {
-  return { requests: (await myRequests(person.id, 200)).map(requestView) };
+  const rows = await myRequests(person.id, 200);
+  const rides = await ridesFor(rows);
+  return { requests: rows.map((r) => withRide(requestView(r), rides.get(r.id), false)) };
 }
 
 export async function cancelRequest({ person }, id) {
   const row = await rest("rpc/campus_cancel_request", { method: "POST", body: { p_id: Number(id), p_person_id: person.id } });
+  if (isRideType(row.type)) await clearRidePositions(row.id);
   return { request: requestView(row) };
+}
+
+// ---------- airport rides (pickup / drop-off): driver + live map ----------
+// Office assigns a driver (name, phone) to a pickup or drop-off request. The student (in the app) and the driver
+// (through a private link, no login) then see each other's position on one map and either side can pin the
+// meeting place. Positions are shared only while the request is approved, and cleared when it is closed.
+// Table: migrations/supabase_campus_rides.sql.
+
+const RIDE_POS_TTL_MS = 3 * 3600e3; // a position older than this is not shown
+
+const isRideType = (type) => !!REQUEST_TYPES[type]?.ride;
+
+async function ridesFor(rows) {
+  const ids = rows.filter((r) => isRideType(r.type)).map((r) => r.id);
+  if (!ids.length) return new Map();
+  try {
+    const rides = await rest(`campus_rides?select=*&request_id=in.(${ids.join(",")})`);
+    return new Map(rides.map((x) => [Number(x.request_id), x]));
+  } catch (error) {
+    console.warn("campus_rides lookup skipped:", error.message); // migration not run yet
+    return new Map();
+  }
+}
+
+function withRide(view, ride, forStaff) {
+  if (!ride) return view;
+  const out = { ...view, ride: { driverName: ride.driver_name, driverPhone: ride.driver_phone, vehicle: ride.vehicle, meetLabel: ride.meet_label, hasMeet: ride.meet_lat != null } };
+  if (forStaff) out.ride.driverPath = driverPath(ride);
+  return out;
+}
+
+const driverPath = (ride) => `/campus/ride.html#d=${ride.request_id}.${ride.driver_key}`;
+
+function posView(lat, lng, acc, at) {
+  if (lat == null || lng == null || !at) return null;
+  const age = Date.now() - Date.parse(at);
+  if (!(age < RIDE_POS_TTL_MS)) return null;
+  return { lat: Number(lat), lng: Number(lng), acc: acc == null ? null : Number(acc), at: phDateTime(at), agoSec: Math.max(0, Math.round(age / 1000)) };
+}
+
+function rideState(req, ride) {
+  const live = req.status === "approved";
+  const p = req.payload || {};
+  return {
+    requestId: req.id, type: req.type, status: req.status, live,
+    title: { en: REQUEST_TYPES[req.type].en, ko: REQUEST_TYPES[req.type].ko },
+    trip: { date: p.date, time: p.time, flight: p.flight, passengers: p.passengers, luggage: p.luggage, note: p.note, route: p.item?.title_en || null },
+    student: { name: req.name, phone: p.phone || null },
+    driver: { name: ride.driver_name, phone: ride.driver_phone, vehicle: ride.vehicle },
+    positions: live ? {
+      student: posView(ride.student_lat, ride.student_lng, ride.student_acc, ride.student_at),
+      driver: posView(ride.driver_lat, ride.driver_lng, ride.driver_acc, ride.driver_at),
+    } : { student: null, driver: null },
+    meet: ride.meet_lat == null ? null : { lat: Number(ride.meet_lat), lng: Number(ride.meet_lng), label: ride.meet_label, by: ride.meet_by, at: phDateTime(ride.meet_at) },
+  };
+}
+
+function readPos(pos) {
+  const lat = Number(pos?.lat), lng = Number(pos?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw httpError(400, "That location is not valid.");
+  const acc = Number(pos?.acc);
+  return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Number.isFinite(acc) && acc >= 0 ? Math.min(Math.round(acc), 100000) : null };
+}
+
+// One call does it all: optional position update and/or meeting pin, then returns the current state.
+async function rideUpdate(req, ride, side, { pos, meet }) {
+  const patch = {};
+  const now = new Date().toISOString();
+  if (pos) {
+    if (req.status !== "approved") throw httpError(409, "Location sharing starts once the office approves this request.");
+    const v = readPos(pos);
+    Object.assign(patch, { [`${side}_lat`]: v.lat, [`${side}_lng`]: v.lng, [`${side}_acc`]: v.acc, [`${side}_at`]: now });
+  }
+  if (meet) {
+    if (["rejected", "cancelled", "done"].includes(req.status)) throw httpError(409, "This request is closed.");
+    if (meet.clear) Object.assign(patch, { meet_lat: null, meet_lng: null, meet_label: null, meet_by: side, meet_at: now });
+    else {
+      const v = readPos(meet);
+      Object.assign(patch, { meet_lat: v.lat, meet_lng: v.lng, meet_label: clean(meet.label, 120) || null, meet_by: side, meet_at: now });
+    }
+  }
+  if (Object.keys(patch).length) {
+    patch.updated_at = now;
+    [ride] = await rest(`campus_rides?request_id=eq.${req.id}`, { method: "PATCH", body: patch, headers: { Prefer: "return=representation" } });
+  }
+  return { ride: rideState(req, ride) };
+}
+
+async function rideOf(requestId) {
+  const [ride] = await rest(`campus_rides?select=*&request_id=eq.${Number(requestId)}&limit=1`);
+  return ride || null;
+}
+
+export async function studentRide({ person }, id, body = {}) {
+  const [req] = await rest(`campus_requests?select=*&id=eq.${Number(id)}&person_id=eq.${person.id}&limit=1`);
+  if (!req || !isRideType(req.type)) throw httpError(404, "Request not found.");
+  const ride = await rideOf(req.id);
+  if (!ride) throw httpError(409, "The office has not assigned a driver yet.");
+  return rideUpdate(req, ride, "student", body);
+}
+
+// Driver link token: "<requestId>.<driver_key>". Reassigning the driver makes a new key, so an old link stops working.
+export async function driverRide(body = {}) {
+  const [rid, key] = String(body.token || "").split(".");
+  if (!/^\d+$/.test(rid || "") || !/^[A-Za-z0-9_-]{20,64}$/.test(key || "")) throw httpError(401, "This driver link is not valid.");
+  const ride = await rideOf(rid);
+  if (!ride || ride.driver_key.length !== key.length || !crypto.timingSafeEqual(Buffer.from(ride.driver_key), Buffer.from(key))) {
+    throw httpError(401, "This driver link is not valid any more. Ask the office for the new link.");
+  }
+  const [req] = await rest(`campus_requests?select=*&id=eq.${ride.request_id}&limit=1`);
+  if (!req) throw httpError(404, "Request not found.");
+  return rideUpdate(req, ride, "driver", body);
+}
+
+export async function staffAssignRide(campuses, id, body, loginId) {
+  const [req] = await rest(`campus_requests?select=*&id=eq.${Number(id)}&limit=1`);
+  if (!req) throw httpError(404, "Request not found.");
+  assertStaffCampus(campuses, req.campus);
+  if (!isRideType(req.type)) throw httpError(400, "Only airport pickup and E-MAX requests get a driver.");
+  if (["rejected", "cancelled", "done"].includes(req.status)) throw httpError(409, "This request is closed.");
+  const name = clean(body.driverName, 80);
+  const phone = clean(body.driverPhone, 30);
+  if (!name) throw httpError(400, "Driver name is required.");
+  if (!/^[+\d][\d\s()-]{5,}$/.test(phone)) throw httpError(400, "Driver phone does not look like a phone number.");
+  const current = await rideOf(req.id);
+  const row = {
+    request_id: req.id, driver_name: name, driver_phone: phone, vehicle: clean(body.vehicle, 80) || null,
+    assigned_by: loginId, updated_at: new Date().toISOString(),
+  };
+  // A different driver (or "new link") gets a new key; the previous driver's link stops working.
+  if (!current || body.newLink === true || current.driver_phone !== phone) {
+    row.driver_key = crypto.randomBytes(24).toString("base64url");
+    Object.assign(row, { driver_lat: null, driver_lng: null, driver_acc: null, driver_at: null });
+  }
+  const [saved] = await rest("campus_rides?on_conflict=request_id", {
+    method: "POST", body: row, headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+  });
+  return { ride: { driverName: saved.driver_name, driverPhone: saved.driver_phone, vehicle: saved.vehicle, driverPath: driverPath(saved) } };
+}
+
+// Closed request: stop showing anyone's position.
+async function clearRidePositions(requestId) {
+  try {
+    await rest(`campus_rides?request_id=eq.${Number(requestId)}`, {
+      method: "PATCH",
+      body: { student_lat: null, student_lng: null, student_acc: null, student_at: null, driver_lat: null, driver_lng: null, driver_acc: null, driver_at: null },
+    });
+  } catch (error) {
+    console.warn("campus_rides clear skipped:", error.message);
+  }
 }
 
 // ---------- scores ----------
@@ -1107,7 +1274,8 @@ export async function staffListRequests(campuses, { status, type, search, from, 
   if (from && isDay(from)) filters.push(`created_at=gte.${enc(`${from}T00:00:00+08:00`)}`);
   if (to && isDay(to)) filters.push(`created_at=lte.${enc(`${to}T23:59:59+08:00`)}`);
   const rows = await rest(`campus_requests?select=*&${filters.join("&")}&order=created_at.desc&limit=500`);
-  return { requests: rows.map((r) => ({ ...requestView(r), name: r.name, studentId: r.studentid, campus: r.campus, handledBy: r.handled_by })) };
+  const rides = await ridesFor(rows);
+  return { requests: rows.map((r) => withRide({ ...requestView(r), name: r.name, studentId: r.studentid, campus: r.campus, handledBy: r.handled_by }, rides.get(r.id), true)) };
 }
 
 // waive: approve without charging the fee (e.g. the room change was the school's idea). The fee goes to 0
@@ -1138,6 +1306,7 @@ export async function staffDecide(campuses, id, { status, note, waive, reward },
   const row = await rest("rpc/campus_decide_request", {
     method: "POST", body: { p_id: Number(id), p_status: status, p_staff: staffLoginId, p_note: clean(note, 500) || null },
   });
+  if (["rejected", "done"].includes(row.status) && isRideType(row.type)) await clearRidePositions(row.id);
   return { request: requestView(row) };
 }
 

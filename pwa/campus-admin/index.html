@@ -60,7 +60,7 @@
       nRequests: function (n) { return n + (n === 1 ? ' request' : ' requests'); }, noRequests: 'No requests.', option: 'Option',
       markReviewing: 'Mark reviewing', approve: 'Approve', approveCharge: function (p) { return 'Approve & charge ' + p; }, approveFree: 'Approve without charging', reject: 'Reject', markDone: 'Mark done',
       sentAt: function (d) { return 'sent ' + d; }, charged: 'charged', notCharged: 'not charged yet', pickReward: 'Choose the reward', rewardGiven: 'Reward given', rewardNeeded: 'Choose the reward first.', waived: 'Fee waived', free: 'free',
-      noteToStudent: 'Note to student:', lastChange: 'Last change by', notePh: 'Note for the student (required to reject)',
+      drvTitle: 'Driver', drvName: 'Driver name', drvPhone: 'Driver phone', drvVehicle: 'Vehicle / plate', drvAssign: 'Assign driver', drvChange: 'Change driver', drvSave: 'Save driver', drvCopy: 'Copy driver link', drvOpen: 'Open live map', drvNewLink: 'New link (old one stops working)', drvSaved: 'Driver saved. Copy the link and send it to the driver (SMS / Viber / WhatsApp).', drvCopied: 'Driver link copied.', drvNone: 'No driver yet. The student sees the driver and the live map after you assign one.', drvMeet: 'Meeting place', noteToStudent: 'Note to student:', lastChange: 'Last change by', notePh: 'Note for the student (required to reject)',
       rejectNeedsNote: 'Write the reason for the student before rejecting.',
       decided: function (id, st, fee) { return 'Request #' + id + ' → ' + st + (fee ? ' (charged ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Name or student ID (2+ letters)', search: 'Search',
@@ -100,7 +100,7 @@
       nRequests: function (n) { return n + '건'; }, noRequests: '신청이 없습니다.', option: '선택 항목',
       markReviewing: '검토중으로', approve: '승인', approveCharge: function (p) { return '승인 + ' + p + ' 차감'; }, approveFree: '차감 없이 승인', reject: '반려', markDone: '완료로',
       sentAt: function (d) { return d + ' 접수'; }, charged: '차감됨', notCharged: '아직 차감 안 됨', pickReward: '혜택 선택', rewardGiven: '지급 혜택', rewardNeeded: '혜택을 먼저 선택하세요.', waived: '추가비용 면제', free: '무료',
-      noteToStudent: '학생에게 메모:', lastChange: '마지막 변경:', notePh: '학생에게 남길 메모 (반려 시 필수)',
+      drvTitle: '기사', drvName: '기사 이름', drvPhone: '기사 전화번호', drvVehicle: '차량 / 번호판', drvAssign: '기사 배정', drvChange: '기사 변경', drvSave: '기사 저장', drvCopy: '기사 링크 복사', drvOpen: '실시간 지도 열기', drvNewLink: '새 링크 (이전 링크는 사용 불가)', drvSaved: '기사를 저장했습니다. 링크를 복사해 기사에게 보내세요 (문자 / Viber / WhatsApp).', drvCopied: '기사 링크를 복사했습니다.', drvNone: '아직 기사가 없습니다. 기사를 배정하면 학생 앱에 기사 정보와 실시간 지도가 표시됩니다.', drvMeet: '미팅 장소', noteToStudent: '학생에게 메모:', lastChange: '마지막 변경:', notePh: '학생에게 남길 메모 (반려 시 필수)',
       rejectNeedsNote: '반려하기 전에 학생에게 보낼 사유를 적어 주세요.',
       decided: function (id, st, fee) { return '신청 #' + id + ' → ' + st + (fee ? ' (' + fee + ' 차감)' : '') + '.'; },
       stuSearchPh: '이름 또는 학번 (2글자 이상)', search: '검색',
@@ -140,7 +140,7 @@
       nRequests: function (n) { return n + '件'; }, noRequests: '申請はありません。', option: '選択項目',
       markReviewing: '確認中にする', approve: '承認', approveCharge: function (p) { return '承認して' + p + 'を引き落とし'; }, approveFree: '引き落とさずに承認', reject: '却下', markDone: '完了にする',
       sentAt: function (d) { return d + ' 受付'; }, charged: '引き落とし済み', notCharged: 'まだ引き落とされていません', pickReward: '特典を選択', rewardGiven: '付与した特典', rewardNeeded: '先に特典を選んでください。', waived: '料金免除', free: '無料',
-      noteToStudent: '学生へのメモ:', lastChange: '最終変更:', notePh: '学生へのメモ(却下の場合は必須)',
+      drvTitle: 'ドライバー', drvName: 'ドライバー名', drvPhone: 'ドライバー電話番号', drvVehicle: '車両 / ナンバー', drvAssign: 'ドライバーを割り当て', drvChange: 'ドライバーを変更', drvSave: 'ドライバーを保存', drvCopy: 'ドライバー用リンクをコピー', drvOpen: 'リアルタイム地図を開く', drvNewLink: '新しいリンク(旧リンクは無効)', drvSaved: '保存しました。リンクをコピーしてドライバーに送ってください(SMS / Viber / WhatsApp)。', drvCopied: 'リンクをコピーしました。', drvNone: 'ドライバー未定。割り当てると学生アプリにドライバー情報と地図が表示されます。', drvMeet: '待ち合わせ場所', noteToStudent: '学生へのメモ:', lastChange: '最終変更:', notePh: '学生へのメモ(却下の場合は必須)',
       rejectNeedsNote: '却下する前に、学生への理由を書いてください。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(' + fee + ' 引き落とし)' : '') + '。'; },
       stuSearchPh: '名前または学籍番号(2文字以上)', search: '検索',
@@ -180,7 +180,7 @@
       nRequests: function (n) { return n + ' 件申請'; }, noRequests: '沒有申請。', option: '選項',
       markReviewing: '設為審核中', approve: '核准', approveCharge: function (p) { return '核准並扣款 ' + p; }, approveFree: '核准但不扣款', reject: '駁回', markDone: '設為完成',
       sentAt: function (d) { return d + ' 送出'; }, charged: '已扣款', notCharged: '尚未扣款', pickReward: '選擇優惠', rewardGiven: '提供的優惠', rewardNeeded: '請先選擇優惠。', waived: '費用已免除', free: '免費',
-      noteToStudent: '給學生的備註:', lastChange: '最後修改:', notePh: '給學生的備註(駁回時必填)',
+      drvTitle: '司機', drvName: '司機姓名', drvPhone: '司機電話', drvVehicle: '車輛 / 車牌', drvAssign: '指派司機', drvChange: '更換司機', drvSave: '儲存司機', drvCopy: '複製司機連結', drvOpen: '開啟即時地圖', drvNewLink: '新連結(舊連結失效)', drvSaved: '已儲存。請複製連結傳給司機(簡訊 / Viber / WhatsApp)。', drvCopied: '已複製司機連結。', drvNone: '尚未指派司機。指派後學生App會顯示司機資訊和即時地圖。', drvMeet: '會合地點', noteToStudent: '給學生的備註:', lastChange: '最後修改:', notePh: '給學生的備註(駁回時必填)',
       rejectNeedsNote: '駁回前請先寫下給學生的理由。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(已扣 ' + fee + ')' : '') + '。'; },
       stuSearchPh: '姓名或學號(至少2個字)', search: '搜尋',
@@ -220,7 +220,7 @@
       nRequests: function (n) { return n + ' yêu cầu'; }, noRequests: 'Không có yêu cầu.', option: 'Mục chọn',
       markReviewing: 'Chuyển sang xem xét', approve: 'Duyệt', approveCharge: function (p) { return 'Duyệt & trừ ' + p; }, approveFree: 'Duyệt không trừ tiền', reject: 'Từ chối', markDone: 'Đánh dấu hoàn tất',
       sentAt: function (d) { return 'gửi lúc ' + d; }, charged: 'đã trừ', notCharged: 'chưa trừ', pickReward: 'Chọn ưu đãi', rewardGiven: 'Ưu đãi đã tặng', rewardNeeded: 'Hãy chọn ưu đãi trước.', waived: 'Đã miễn phí', free: 'miễn phí',
-      noteToStudent: 'Ghi chú cho học viên:', lastChange: 'Thay đổi cuối bởi', notePh: 'Ghi chú cho học viên (bắt buộc khi từ chối)',
+      drvTitle: 'Tài xế', drvName: 'Tên tài xế', drvPhone: 'SĐT tài xế', drvVehicle: 'Xe / biển số', drvAssign: 'Phân công tài xế', drvChange: 'Đổi tài xế', drvSave: 'Lưu tài xế', drvCopy: 'Sao chép link tài xế', drvOpen: 'Mở bản đồ trực tiếp', drvNewLink: 'Link mới (link cũ hết hiệu lực)', drvSaved: 'Đã lưu. Sao chép link và gửi cho tài xế (SMS / Viber / WhatsApp).', drvCopied: 'Đã sao chép link tài xế.', drvNone: 'Chưa có tài xế. Sau khi phân công, học viên sẽ thấy tài xế và bản đồ trực tiếp.', drvMeet: 'Điểm hẹn', noteToStudent: 'Ghi chú cho học viên:', lastChange: 'Thay đổi cuối bởi', notePh: 'Ghi chú cho học viên (bắt buộc khi từ chối)',
       rejectNeedsNote: 'Hãy ghi lý do cho học viên trước khi từ chối.',
       decided: function (id, st, fee) { return 'Yêu cầu #' + id + ' → ' + st + (fee ? ' (đã trừ ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Tên hoặc mã học viên (từ 2 ký tự)', search: 'Tìm',
@@ -260,7 +260,7 @@
       nRequests: function (n) { return 'Заявок: ' + n; }, noRequests: 'Заявок нет.', option: 'Вариант',
       markReviewing: 'На рассмотрение', approve: 'Одобрить', approveCharge: function (p) { return 'Одобрить и списать ' + p; }, approveFree: 'Одобрить без списания', reject: 'Отклонить', markDone: 'Выполнено',
       sentAt: function (d) { return 'отправлено ' + d; }, charged: 'списано', notCharged: 'ещё не списано', pickReward: 'Выберите бонус', rewardGiven: 'Выданный бонус', rewardNeeded: 'Сначала выберите бонус.', waived: 'Плата отменена', free: 'бесплатно',
-      noteToStudent: 'Сообщение студенту:', lastChange: 'Последнее изменение:', notePh: 'Сообщение студенту (обязательно при отклонении)',
+      drvTitle: 'Водитель', drvName: 'Имя водителя', drvPhone: 'Телефон водителя', drvVehicle: 'Машина / номер', drvAssign: 'Назначить водителя', drvChange: 'Сменить водителя', drvSave: 'Сохранить', drvCopy: 'Копировать ссылку водителя', drvOpen: 'Открыть карту', drvNewLink: 'Новая ссылка (старая перестанет работать)', drvSaved: 'Сохранено. Скопируйте ссылку и отправьте водителю (SMS / Viber / WhatsApp).', drvCopied: 'Ссылка скопирована.', drvNone: 'Водитель не назначен. После назначения студент увидит водителя и карту.', drvMeet: 'Место встречи', noteToStudent: 'Сообщение студенту:', lastChange: 'Последнее изменение:', notePh: 'Сообщение студенту (обязательно при отклонении)',
       rejectNeedsNote: 'Перед отклонением напишите причину для студента.',
       decided: function (id, st, fee) { return 'Заявка #' + id + ' → ' + st + (fee ? ' (списано ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Имя или номер студента (от 2 букв)', search: 'Найти',
@@ -399,6 +399,7 @@
       '<div class="small muted">#' + r.id + ' · ' + esc(t('sentAt')(r.created)) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span> ' + esc(r.charged ? t('charged') : t('notCharged')) : p.feeWaived ? ' · <s>' + esc(peso(p.feeWaived)) + '</s> ' + esc(t('waived')) + (p.feeWaivedBy ? ' (' + esc(p.feeWaivedBy) + ')' : '') : ' · ' + esc(t('free'))) + '</div>' +
       '<dl>' + rows.join('') + '</dl>' +
       (r.staffNote ? '<div class="note"><b>' + esc(t('noteToStudent')) + '</b> ' + esc(r.staffNote) + (r.handledBy ? ' — ' + esc(r.handledBy) + ' ' + esc(r.handled) : '') + '</div>' : (r.handledBy ? '<div class="small muted" style="margin-top:6px">' + esc(t('lastChange')) + ' ' + esc(r.handledBy) + ' ' + esc(r.handled) + '</div>' : '')) +
+      rideAdmin(r) +
       (next.length ? '<div class="act">' +
         // Review reward: the office picks the reward before approving.
         (d.rewards && next.indexOf('approved') >= 0 ? '<select class="input" id="reward' + r.id + '" style="margin-bottom:6px"><option value="">' + esc(t('pickReward')) + '</option>' +
@@ -407,6 +408,30 @@
         next.map(function (s) { return '<button type="button" class="btn small' + (s === 'rejected' ? ' danger' : s === 'reviewing' ? ' ghost' : '') + '" data-decide="' + r.id + '" data-status="' + s + '">' + esc(label[s]) + '</button>' +
           (s === 'approved' && r.fee && !r.charged ? '<button type="button" class="btn small ghost" data-decide="' + r.id + '" data-status="approved" data-waive="1">' + esc(t('approveFree')) + '</button>' : ''); }).join('') +
       '</div></div>' : '') + '</article>';
+  }
+
+  // Airport pickup / drop-off: driver + private driver link (/campus/ride.html#d=...).
+  function rideAdmin(r) {
+    if (!(TYPES[r.type] || {}).ride || r.status === 'rejected' || r.status === 'cancelled') return '';
+    var x = r.ride, open = r.status !== 'done';
+    var head = x ? '<div class="note ok" style="margin-top:8px"><b>' + esc(t('drvTitle')) + ':</b> ' + esc(x.driverName) + ' · ' + esc(x.driverPhone) + (x.vehicle ? ' · ' + esc(x.vehicle) : '') +
+        (x.meetLabel || x.hasMeet ? '<br>📍 ' + esc(t('drvMeet')) + (x.meetLabel ? ': ' + esc(x.meetLabel) : '') : '') +
+        (open ? '<div class="row" style="margin-top:6px"><button type="button" class="btn small ghost" data-drvcopy="' + esc(x.driverPath) + '">' + esc(t('drvCopy')) + '</button>' +
+          '<a class="btn small ghost" href="..' + esc(x.driverPath) + '" target="_blank" rel="noopener">' + esc(t('drvOpen')) + '</a></div>' : '') + '</div>'
+      : (open ? '<div class="small muted" style="margin-top:8px">' + esc(t('drvNone')) + '</div>' : '');
+    if (!open) return head;
+    return head + '<details style="margin-top:6px"><summary class="small">' + esc(x ? t('drvChange') : t('drvAssign')) + '</summary><div class="formgrid" style="margin-top:8px">' +
+      '<input class="input" id="dn' + r.id + '" maxlength="80" placeholder="' + esc(t('drvName')) + '" value="' + esc(x ? x.driverName : '') + '">' +
+      '<input class="input" id="dp' + r.id + '" type="tel" maxlength="30" placeholder="' + esc(t('drvPhone')) + '" value="' + esc(x ? x.driverPhone : '') + '">' +
+      '<input class="input" id="dv' + r.id + '" maxlength="80" placeholder="' + esc(t('drvVehicle')) + '" value="' + esc(x && x.vehicle ? x.vehicle : '') + '"></div>' +
+      (x ? '<label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="dk' + r.id + '"> ' + esc(t('drvNewLink')) + '</label>' : '') +
+      '<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-drvsave="' + r.id + '">' + esc(t('drvSave')) + '</button></div></details>';
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+    return Promise.resolve();
   }
 
   // ---------- students ----------
@@ -595,6 +620,23 @@
       b.disabled = true;
       return api('POST', '/api/campus-admin/requests/' + rid, { status: st, note: note, waive: waive, reward: reward || undefined }).then(function (d) {
         flash(t('decided')(rid, statusName(d.request.status), d.request.charged && st === 'approved' ? peso(d.request.fee) : ''), true); loadRequests();
+      }).catch(function (err) { b.disabled = false; flash(err.message); });
+    }
+    if (b.hasAttribute('data-drvcopy')) {
+      var link = location.origin + b.getAttribute('data-drvcopy');
+      return copyText(link).then(function () { flash(t('drvCopied') + ' ' + link, true); }, function () { flash(link, true); });
+    }
+    if (b.hasAttribute('data-drvsave')) {
+      var did = b.getAttribute('data-drvsave');
+      var nl = document.getElementById('dk' + did);
+      b.disabled = true;
+      return api('POST', '/api/campus-admin/requests/' + did + '/ride', {
+        driverName: document.getElementById('dn' + did).value, driverPhone: document.getElementById('dp' + did).value,
+        vehicle: document.getElementById('dv' + did).value, newLink: !!(nl && nl.checked)
+      }).then(function (d) {
+        var link2 = location.origin + d.ride.driverPath;
+        copyText(link2).catch(function () {});
+        flash(t('drvSaved') + ' ' + link2, true); loadRequests();
       }).catch(function (err) { b.disabled = false; flash(err.message); });
     }
     if (b.hasAttribute('data-code')) {

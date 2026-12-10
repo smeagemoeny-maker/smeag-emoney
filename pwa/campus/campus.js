@@ -59,6 +59,7 @@
       offline: 'Cannot reach the server. Check your internet connection.', retry: 'Try again', perDay: '/ day', perWeek: '/ week',
       starts: 'Starts', capacity: 'Seats', groups: { life: 'Campus life', departure: 'Departure', academic: 'Academics' },
       departureHint: 'Do these in order: graduation check, checkout time, then e-money settlement.',
+      entranceHint: 'Book your airport pickup before you fly. Your driver, a live map and the meeting place show up here.', driverLbl: 'Driver', liveMap: 'Live map & meeting place', driverSoon: 'The office will add your driver here.', meetLbl: 'Meeting place',
       signInAgain: 'Please sign in again.', lostCardHint: 'Lost your card? Freeze it right away.', optional: ' (optional)',
       forgotId: 'Forgot your student ID?', findIdTitle: 'Find my student ID', fullName: 'Full name',
       fullNameHint: 'As on your passport, e.g. KIM MINJI', startDate: 'First day of your course', startDateHint: 'The Monday your classes started at SMEAG.',
@@ -96,6 +97,7 @@
       offline: '서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.', retry: '다시 시도', perDay: '/ 일', perWeek: '/ 주',
       starts: '일시', capacity: '정원', groups: { life: '생활', departure: '퇴실', academic: '학업' },
       departureHint: '순서대로 진행하세요: 졸업 확인 → 퇴실 시간 → 이머니 정산.',
+      entranceHint: '출국 전에 공항 픽업을 신청하세요. 배정된 기사, 실시간 지도, 미팅 장소가 여기에 표시됩니다.', driverLbl: '기사', liveMap: '실시간 지도 · 미팅 장소', driverSoon: '오피스가 기사를 배정하면 여기에 표시됩니다.', meetLbl: '미팅 장소',
       signInAgain: '다시 로그인해 주세요.', lostCardHint: '카드를 잃어버렸다면 바로 정지하세요.', optional: ' (선택)',
       forgotId: '학번을 모르세요?', findIdTitle: '학번 찾기', fullName: '이름 (영문)',
       fullNameHint: '여권과 같은 영문 이름, 예: KIM MINJI', startDate: '과정 시작일', startDateHint: 'SMEAG에서 수업을 시작한 월요일 날짜',
@@ -129,6 +131,7 @@
       offline: 'サーバーに接続できません。インターネット接続を確認してください。', retry: '再試行', perDay: '/ 日', perWeek: '/ 週',
       starts: '日時', capacity: '定員', groups: { life: 'キャンパス生活', departure: '退寮', academic: '学業' },
       departureHint: '順番に進めてください:卒業確認 → 退寮時間 → Eマネー精算。',
+      entranceHint: '出発前に空港お出迎えを申請してください。担当ドライバー、リアルタイム地図、待ち合わせ場所がここに表示されます。', driverLbl: 'ドライバー', liveMap: 'リアルタイム地図・待ち合わせ場所', driverSoon: 'オフィスがドライバーを決めるとここに表示されます。', meetLbl: '待ち合わせ場所',
       signInAgain: 'もう一度ログインしてください。', lostCardHint: 'カードをなくしたら、すぐに停止してください。', optional: '(任意)',
       forgotId: '学籍番号が分からない?', findIdTitle: '学籍番号を探す', fullName: '氏名(ローマ字)',
       fullNameHint: 'パスポートと同じ表記、例: TANAKA YUKI', startDate: 'コース開始日', startDateHint: 'SMEAGで授業が始まった月曜日の日付',
@@ -162,6 +165,7 @@
       offline: '無法連線到伺服器，請檢查網路。', retry: '重試', perDay: '/ 天', perWeek: '/ 週',
       starts: '時間', capacity: '名額', groups: { life: '校園生活', departure: '退宿', academic: '學業' },
       departureHint: '請依序進行:畢業確認 → 退宿時間 → 電子錢包結算。',
+      entranceHint: '出發前請先申請接機。指派的司機、即時地圖和會合地點會顯示在這裡。', driverLbl: '司機', liveMap: '即時地圖・會合地點', driverSoon: '辦公室指派司機後會顯示在這裡。', meetLbl: '會合地點',
       signInAgain: '請重新登入。', lostCardHint: '卡片遺失請立即停用。', optional: '(選填)',
       forgotId: '忘記學號?', findIdTitle: '查詢學號', fullName: '姓名(英文)',
       fullNameHint: '與護照相同，例如 CHEN YIHAN', startDate: '課程開始日', startDateHint: '在SMEAG開始上課的星期一',
@@ -195,6 +199,7 @@
       offline: 'Không kết nối được máy chủ. Hãy kiểm tra Internet.', retry: 'Thử lại', perDay: '/ ngày', perWeek: '/ tuần',
       starts: 'Thời gian', capacity: 'Số chỗ', groups: { life: 'Đời sống', departure: 'Rời trường', academic: 'Học tập' },
       departureHint: 'Làm theo thứ tự: xác nhận tốt nghiệp → giờ trả phòng → quyết toán ví điện tử.',
+      entranceHint: 'Hãy đặt đón sân bay trước khi bay. Tài xế, bản đồ trực tiếp và điểm hẹn sẽ hiện ở đây.', driverLbl: 'Tài xế', liveMap: 'Bản đồ trực tiếp & điểm hẹn', driverSoon: 'Văn phòng sẽ thêm tài xế của bạn ở đây.', meetLbl: 'Điểm hẹn',
       signInAgain: 'Vui lòng đăng nhập lại.', lostCardHint: 'Mất thẻ? Hãy khóa ngay.', optional: ' (không bắt buộc)',
       forgotId: 'Quên mã học viên?', findIdTitle: 'Tìm mã học viên', fullName: 'Họ tên (không dấu)',
       fullNameHint: 'Giống hộ chiếu, ví dụ: NGUYEN VAN AN', startDate: 'Ngày bắt đầu khóa học', startDateHint: 'Ngày thứ Hai bạn bắt đầu học ở SMEAG',
@@ -228,6 +233,7 @@
       offline: 'Нет связи с сервером. Проверьте интернет.', retry: 'Повторить', perDay: '/ день', perWeek: '/ неделя',
       starts: 'Начало', capacity: 'Мест', groups: { life: 'Жизнь в кампусе', departure: 'Отъезд', academic: 'Учёба' },
       departureHint: 'По порядку: подтверждение выпуска → время выезда → расчёт по e-money.',
+      entranceHint: 'Закажите встречу в аэропорту до вылета. Водитель, карта в реальном времени и место встречи появятся здесь.', driverLbl: 'Водитель', liveMap: 'Карта и место встречи', driverSoon: 'Офис добавит сюда вашего водителя.', meetLbl: 'Место встречи',
       signInAgain: 'Пожалуйста, войдите снова.', lostCardHint: 'Потеряли карту? Сразу заблокируйте её.', optional: ' (необязательно)',
       forgotId: 'Забыли студенческий номер?', findIdTitle: 'Найти мой номер', fullName: 'Имя и фамилия (латиницей)',
       fullNameHint: 'Как в паспорте, например IVANOV IVAN', startDate: 'Первый день курса', startDateHint: 'Понедельник, когда начались занятия в SMEAG',
@@ -261,6 +267,7 @@
       offline: '无法连接服务器，请检查网络。', retry: '重试', perDay: '/ 天', perWeek: '/ 周',
       starts: '时间', capacity: '名额', groups: { life: '校园生活', departure: '退宿', academic: '学业' },
       departureHint: '请按顺序进行:毕业确认 → 退宿时间 → 电子钱包结算。',
+      entranceHint: '出发前请先申请接机。指派的司机、实时地图和会合地点会显示在这里。', driverLbl: '司机', liveMap: '实时地图・会合地点', driverSoon: '办公室指派司机后会显示在这里。', meetLbl: '会合地点',
       signInAgain: '请重新登录。', lostCardHint: '卡片丢失请立即停用。', optional: '(选填)',
       forgotId: '忘记学号?', findIdTitle: '查询学号', fullName: '姓名(拼音/英文)',
       fullNameHint: '与护照相同，例如 WANG XIAOMING', startDate: '课程开始日', startDateHint: '在SMEAG开始上课的星期一',
@@ -294,6 +301,7 @@
       offline: 'No se puede conectar con el servidor. Revisa tu conexión a internet.', retry: 'Reintentar', perDay: '/ día', perWeek: '/ semana',
       starts: 'Inicio', capacity: 'Plazas', groups: { life: 'Vida en el campus', departure: 'Salida', academic: 'Estudios' },
       departureHint: 'Sigue este orden: confirmación de graduación → hora de salida → liquidación de e-money.',
+      entranceHint: 'Reserva tu recogida en el aeropuerto antes de volar. Tu conductor, el mapa en vivo y el punto de encuentro aparecerán aquí.', driverLbl: 'Conductor', liveMap: 'Mapa en vivo y punto de encuentro', driverSoon: 'La oficina añadirá aquí a tu conductor.', meetLbl: 'Punto de encuentro',
       signInAgain: 'Vuelve a iniciar sesión.', lostCardHint: '¿Perdiste tu tarjeta? Bloquéala ahora mismo.', optional: ' (opcional)',
       forgotId: '¿Olvidaste tu número de estudiante?', findIdTitle: 'Buscar mi número', fullName: 'Nombre completo',
       fullNameHint: 'Como en tu pasaporte, p. ej. GARCIA LOPEZ ANA', startDate: 'Primer día de tu curso', startDateHint: 'El lunes en que empezaron tus clases en SMEAG.',
@@ -636,7 +644,7 @@
     var mine = S.requests || [];
     frame('requests', t('requests'),
       '<div class="chips" id="groups">' + groups.map(function (x) { return '<button type="button" class="chip" data-group="' + x.key + '" aria-pressed="' + (x.key === g) + '">' + esc(L(x)) + '</button>'; }).join('') + '</div>' +
-      (g === 'departure' ? '<p class="small muted" style="margin:0 2px">' + esc(t('departureHint')) + '</p>' : '') +
+      (g === 'departure' || g === 'entrance' ? '<p class="small muted" style="margin:0 2px">' + esc(t(g + 'Hint')) + '</p>' : '') +
       '<div class="tiles">' + types.map(function (d) {
         var locked = d.needs && !mine.some(function (r) { return r.type === d.needs && (r.status === 'approved' || r.status === 'done'); });
         var hasOnce = d.once && mine.some(function (r) { return r.type === d.key && ['submitted', 'reviewing', 'approved', 'done'].indexOf(r.status) >= 0; });
@@ -673,8 +681,38 @@
       '<div class="small muted">#' + r.id + ' · ' + esc(r.created) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span>' + (r.charged ? ' ' + esc(t('paidTag')) : '') : p.feeWaived ? ' · ' + esc(t('feeWaived')) : '') + '</div>' +
       '<dl>' + rows.join('') + '</dl>' +
       (r.staffNote ? '<div class="note ' + (r.status === 'rejected' ? 'bad' : 'ok') + '"><b>' + esc(t('staffSays')) + ':</b> ' + esc(r.staffNote) + '</div>' : '') +
+      rideBlock(d, r) +
       (canCancel ? '<div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn ghost small" data-cancel="' + r.id + '">' + esc(t('cancelReq')) + '</button></div>' : '') +
     '</article>';
+  }
+
+  // Airport pickup / drop-off: assigned driver + live map (ridemap.js).
+  function rideBlock(d, r) {
+    if (!d.ride || ['rejected', 'cancelled'].indexOf(r.status) >= 0) return '';
+    if (!r.ride) return r.status === 'done' ? '' : '<div class="small muted" style="margin-top:8px">' + esc(t('driverSoon')) + '</div>';
+    var x = r.ride;
+    return '<div class="ridecard"><div class="who"><b>' + esc(t('driverLbl')) + ':</b> ' + esc(x.driverName) + (x.vehicle ? ' · ' + esc(x.vehicle) : '') +
+      (x.meetLabel ? '<br><span class="muted">📍 ' + esc(t('meetLbl')) + ': ' + esc(x.meetLabel) + '</span>' : '') + '</div>' +
+      '<a class="btn ghost small" href="tel:' + esc(String(x.driverPhone || '').replace(/[^\d+]/g, '')) + '">📞 ' + esc(x.driverPhone) + '</a>' +
+      (r.status === 'done' ? '' : '<button type="button" class="btn small" data-ride="' + r.id + '">🗺 ' + esc(t('liveMap')) + '</button>') + '</div>';
+  }
+  var rideView = null;
+  function openRide(id) {
+    if (!window.RideMap) return;
+    closeRide();
+    var wrap = document.createElement('div');
+    wrap.className = 'ridewrap'; wrap.id = 'ridewrap';
+    document.body.appendChild(wrap); document.body.style.overflow = 'hidden';
+    rideView = window.RideMap.mount(wrap, {
+      side: 'student', lang: S.lang, shareKey: 'r' + id,
+      call: function (body) { return api('POST', '/api/campus/requests/' + id + '/ride', body); },
+      onClose: function () { closeRide(); loadRequests().then(function () { if (view() === 'requests') render(); }).catch(function () { /* ignore */ }); }
+    });
+  }
+  function closeRide() {
+    if (rideView) { rideView.destroy(); rideView = null; }
+    var w = document.getElementById('ridewrap'); if (w) w.remove();
+    document.body.style.overflow = '';
   }
 
   // form sheet
@@ -1036,6 +1074,7 @@
       var input = el.querySelector('input'); if (!input) return;
       sheet.itemId = Number(input.value); drawSheet(); return;
     }
+    if (el.hasAttribute('data-ride')) return openRide(Number(el.getAttribute('data-ride')));
     if (el.hasAttribute('data-group')) { S.reqGroup = el.getAttribute('data-group'); return viewRequests(); }
     if (el.hasAttribute('data-cancel')) {
       el.disabled = true;
@@ -1121,7 +1160,7 @@
 
   // Refresh balance and requests when the student comes back to the app.
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && S.token && S.me && !sheet) {
+    if (document.visibilityState === 'visible' && S.token && S.me && !sheet && !rideView) {
       if (viewOnly()) { S.wallet.loaded = false; loadMe().then(render).catch(function () { /* ignore */ }); return; }
       Promise.all([loadMe(), loadRequests()]).then(function () { if (view() !== 'bot') render(); }).catch(function () { /* ignore */ });
     }

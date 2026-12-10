@@ -19,6 +19,28 @@
 #        ... acr122u-bridge.ps1 -Keyboard   (also types UID + Enter into the focused window)
 param([switch]$DryRun, [switch]$Keyboard)
 
+# PCs installed before 2026-12-03 run an old runner that never updates itself. When started from such an
+# install (%LOCALAPPDATA%\PusanMartBridge), swap in the self-updating runner (pwa/bridge/runner.ps1) once
+# and hand over to it; this bridge keeps running.
+if ($PSScriptRoot -like '*PusanMartBridge*') {
+  try {
+    $r = Join-Path $PSScriptRoot 'run-bridge.ps1'
+    if ((Test-Path $r) -and -not (Select-String -Quiet -SimpleMatch -Path $r -Pattern 'PUSANMART-RUNNER-V2')) {
+      [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
+      $u = 'https://smeag-estore.vercel.app/bridge'
+      Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 "$u/runner.ps1" -OutFile "$r.new" -ErrorAction Stop
+      if (Select-String -Quiet -SimpleMatch -Path "$r.new" -Pattern 'PUSANMART-RUNNER-V2') {
+        Move-Item -Force "$r.new" $r
+        Set-Content -Path (Join-Path $PSScriptRoot 'base.txt') -Value $u
+        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+          Where-Object { $_.CommandLine -like '*PusanMartBridge*run-bridge.ps1*' } |
+          ForEach-Object { Stop-Process -Force -Id $_.ProcessId -ErrorAction SilentlyContinue }
+        Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $r + '"')) | Out-Null
+      } else { Remove-Item -Force -ErrorAction SilentlyContinue "$r.new" }
+    }
+  } catch { }
+}
+
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @'

@@ -1,0 +1,56 @@
+/* 911 and MANUAL tabs (tabs/staff-help.js). Scoped to .tab-page.sh (on top of the group-3 page styles). */
+.tab-page.sh .sh-col {
+  background: #FFF; border: 1px solid #D6D6DE; overflow: auto; padding: 14px 16px; box-sizing: border-box;
+}
+.tab-page.sh h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: .5px; color: #2D2D30; }
+.tab-page.sh h4 { margin: 14px 0 6px; font-size: 12px; color: #696969; text-transform: uppercase; }
+.tab-page.sh .sh-load { color: #696969; padding: 10px 0; }
+.tab-page.sh .sh-load.err { color: #C62828; white-space: pre-wrap; }
+
+/* 911 band + contacts */
+.tab-page.sh .sh-band911 {
+  background: #C62828; color: #FFF; display: flex; align-items: center; gap: 24px; padding: 0 24px; box-sizing: border-box;
+}
+.tab-page.sh .sh-band911 b { font-size: 30px; letter-spacing: 1px; white-space: nowrap; }
+.tab-page.sh .sh-band911 span { font-size: 15px; }
+.tab-page.sh .sh-ct {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  border-bottom: 1px solid #EEE; padding: 8px 0;
+}
+.tab-page.sh .sh-ct .n { font-weight: 600; }
+.tab-page.sh .sh-ct .t { font-size: 12px; color: #696969; }
+.tab-page.sh .sh-ct .p { font-size: 22px; font-weight: 700; color: #C62828; text-decoration: none; white-space: nowrap; }
+.tab-page.sh .sh-ct .p.unset { font-size: 12px; font-weight: 400; color: #9A6700; background: #FFF3D6; padding: 3px 6px; }
+
+/* sections */
+.tab-page.sh .sh-sec { border: 1px solid #E3E3EA; margin: 0 0 8px; background: #FAFAFC; }
+.tab-page.sh .sh-sec > summary { cursor: pointer; padding: 9px 12px; font-weight: 700; font-size: 14px; }
+.tab-page.sh .sh-sec[open] > summary { background: #2D2D30; color: #FFF; }
+.tab-page.sh .sh-sec ol { margin: 8px 0 10px; padding-left: 34px; line-height: 1.55; }
+.tab-page.sh .sh-sec li { margin: 3px 0; }
+.tab-page.sh .sh-911h { color: #C62828; margin-top: 18px; }
+
+/* manual table of contents */
+.tab-page.sh .sh-find { position: static; width: 100%; height: 28px; box-sizing: border-box; margin-bottom: 10px; }
+.tab-page.sh .sh-toc a {
+  display: block; padding: 7px 8px; color: #000080; text-decoration: none; border-bottom: 1px solid #F0F0F0;
+}
+.tab-page.sh .sh-toc a:hover { background: #EEF4FB; }
+.tab-page.sh .sh-toc a.em { color: #C62828; }
+
+/* STAFF HELPER chat */
+.tab-page.sh .sh-chat { background: #FFF; border: 1px solid #007ACC; display: flex; flex-direction: column; }
+.tab-page.sh .sh-chat-h { background: #007ACC; color: #FFF; font-weight: 700; padding: 10px 12px; }
+.tab-page.sh .sh-chat-h span { font-weight: 400; opacity: .85; }
+.tab-page.sh .sh-msgs { flex: 1; overflow: auto; padding: 10px; background: #F5F8FC; }
+.tab-page.sh .sh-empty { color: #8C8C8C; font-size: 12px; }
+.tab-page.sh .sh-m {
+  max-width: 88%; margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; line-height: 1.45;
+}
+.tab-page.sh .sh-m.user { margin-left: auto; background: #007ACC; color: #FFF; }
+.tab-page.sh .sh-m.assistant { background: #FFF; border: 1px solid #DDE3EA; }
+.tab-page.sh .sh-m.wait { color: #8C8C8C; }
+.tab-page.sh .sh-ask { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #E3E3E3; }
+.tab-page.sh .sh-ask textarea { flex: 1; resize: none; font: 13px var(--font); padding: 6px; border: 1px solid #C8C8C8; }
+.tab-page.sh .sh-ask button { position: static; width: 70px; background: #007ACC; }
+.tab-page.sh .sh-note { font-size: 11px; color: #8C8C8C; padding: 0 10px 8px; }
