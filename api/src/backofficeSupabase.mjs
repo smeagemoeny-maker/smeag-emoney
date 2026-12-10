@@ -529,6 +529,26 @@ export async function pusanmartUnitCosts(storeCampus = "PUSAN MART") {
   return byName;
 }
 
+// Unit cost fixed on each Pusan Mart sale row when it was sold (bank.unit_cost, filled by a trigger:
+// api/migrations/supabase_pusanmart_sale_unit_cost.sql). id -> cost, only rows that have one. Reports use it
+// before the current store_menus list, so renaming a product or editing its cost no longer changes past days.
+// Before that migration is run the column does not exist: an empty map, and reports cost from the list as before.
+export async function pusanmartSaleUnitCosts(ids) {
+  const out = new Map();
+  const list = [...new Set(ids.map(Number).filter((id) => Number.isInteger(id) && id > 0))];
+  try {
+    for (let i = 0; i < list.length; i += 300) {
+      const part = list.slice(i, i + 300);
+      const rows = await rest(`bank?select=id,unit_cost&id=in.(${part.join(",")})&unit_cost=gt.0&limit=${part.length}`);
+      for (const r of rows) out.set(Number(r.id), Number(r.unit_cost));
+    }
+  } catch (e) {
+    if (!/unit_cost/.test(String(e?.message || ""))) throw e;
+    return new Map();
+  }
+  return out;
+}
+
 // campus: "Pusan Mart" (Capital, default) or "Pusan Mart Encanto". The Encanto store has barcode sales only
 // (no Pusan Pay, no typed cost): every row is a barcode line, costed from its own store_menus list.
 export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
@@ -566,12 +586,13 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
 
   // Same unit cost rule as the office REPORT (pusanmartProfit): the store's own list first, and a name with no
   // cost there takes the other store's cost, so both screens settle with the same numbers.
-  const [ownCosts, otherCosts] = itemRows.length
+  const [ownCosts, otherCosts, saleCosts] = itemRows.length
     ? await Promise.all([
       pusanmartUnitCosts(encanto ? "PUSAN MART ENCANTO" : "PUSAN MART"),
       pusanmartUnitCosts(encanto ? "PUSAN MART" : "PUSAN MART ENCANTO"),
+      pusanmartSaleUnitCosts(itemRows.map((b) => b.id)),
     ])
-    : [new Map(), new Map()];
+    : [new Map(), new Map(), new Map()];
   // A unit cost of 0 counts as not entered (same as the office REPORT).
   const hasCost = (p) => !!p && p.cost != null && Number(p.cost) > 0;
   const costOf = (name) => {
@@ -583,7 +604,10 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
     const d = dayOf(phDateTime(b.transaction_date).slice(0, 10));
     const qty = Number(b.quantity || 0);
     const paid = Number(b.payment || 0);
-    const p = costOf(b.subcategory);
+    const listed = costOf(b.subcategory);
+    // the cost fixed at the sale comes first; the current list only for rows sold without a known cost
+    const fixed = saleCosts.get(Number(b.id));
+    const p = fixed != null ? { cost: fixed, price: listed.price } : listed;
     d.itemOrders.add(b.order ?? `id:${b.id}`);
     d.itemSales += paid;
     d.itemQty += qty;

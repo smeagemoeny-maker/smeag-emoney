@@ -9,7 +9,7 @@
 import { requiredEnv } from "./db.mjs";
 import { httpError } from "./repository.mjs";
 import { escapeLike, q, rest } from "./supabaseRepository.mjs";
-import { PUSANMART_SETTLE_SHARE, pusanmartUnitCosts, pusanmartNameKey as nameKey } from "./backofficeSupabase.mjs";
+import { PUSANMART_SETTLE_SHARE, pusanmartSaleUnitCosts, pusanmartUnitCosts, pusanmartNameKey as nameKey } from "./backofficeSupabase.mjs";
 
 const PAGE = 1000;
 const MAX_ROWS = 5000;      // person searches
@@ -1085,12 +1085,19 @@ async function pusanmartProfit(entries, payAllByDay, days, a, b) {
   // Each store's barcode lines take the unit cost from that store's own list (Encanto: "PUSAN MART ENCANTO"
   // first, like the closing report); a name missing there falls back to the other store's list.
   const encantoKey = nameKey(PUSANMART_ENCANTO_ITEM_CATEGORY);
-  const [capitalCosts, encantoCosts] = itemRows.length
-    ? await Promise.all([pusanmartUnitCosts("PUSAN MART"), pusanmartUnitCosts("PUSAN MART ENCANTO")])
-    : [new Map(), new Map()];
+  const [capitalCosts, encantoCosts, saleCosts] = itemRows.length
+    ? await Promise.all([
+      pusanmartUnitCosts("PUSAN MART"),
+      pusanmartUnitCosts("PUSAN MART ENCANTO"),
+      // unit cost fixed on the sale row when it was sold (bank only; beforebank rows predate the stores)
+      pusanmartSaleUnitCosts(itemRows.filter((e) => e.table === "bank").map((e) => e.row.id)),
+    ])
+    : [new Map(), new Map(), new Map()];
   // A unit cost of 0 counts as not entered (free items sell at 0, so they never show as missing).
   const hasCost = (p) => !!p && p.cost != null && Number(p.cost) > 0;
   const costOf = (e) => {
+    const fixed = e.table === "bank" ? saleCosts.get(Number(e.row.id)) : undefined;
+    if (fixed != null) return { cost: fixed };
     const key = nameKey(e.row.subcategory);
     const [own, other] = nameKey(e.row.category) === encantoKey ? [encantoCosts, capitalCosts] : [capitalCosts, encantoCosts];
     const p = own.get(key);
