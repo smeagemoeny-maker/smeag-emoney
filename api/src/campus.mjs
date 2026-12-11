@@ -468,12 +468,15 @@ const EMAX_CAR_MAX = 6;
 const EMAX_CAR_RATES = [[1, 390], [1.5, 580], [2, 770], [3, 1200], [4, 1600], [5, 2000], [6, 2400], [7, 2800], [8, 3200], [9, 3600], [10, 4000], [11, 4400], [12, 4800], [24, 6000]];
 // South-Cebu packages, round trip only (one way is not offered).
 const EMAX_SOUTH = [
-  { value: "south1", price: 4800, hours: 17, label: ["Moalboal or Oslob (17 h)", "모알보알 또는 오슬롭 (17시간 기준)", "モアルボアル または オスロブ (17時間)", "墨寶 或 歐斯陸 (17小時)", "Moalboal hoặc Oslob (17 giờ)", "Моалбоал или Ослоб (17 ч)", "墨宝 或 奥斯陆 (17小时)", "Moalboal u Oslob (17 h)"] },
-  { value: "south2", price: 5800, hours: 20, label: ["Moalboal + Oslob (20 h)", "모알보알 + 오슬롭 (20시간 기준)", "モアルボアル + オスロブ (20時間)", "墨寶 + 歐斯陸 (20小時)", "Moalboal + Oslob (20 giờ)", "Моалбоал + Ослоб (20 ч)", "墨宝 + 奥斯陆 (20小时)", "Moalboal + Oslob (20 h)"] },
-  { value: "south2d", price: 8000, hours: 36, label: ["South 2 days 1 night (36 h)", "남부 1박 2일 (36시간 기준)", "南部 1泊2日 (36時間)", "南部 兩天一夜 (36小時)", "Miền Nam 2 ngày 1 đêm (36 giờ)", "Юг, 2 дня 1 ночь (36 ч)", "南部 两天一夜 (36小时)", "Sur 2 días 1 noche (36 h)"] },
+  { value: "south1", price: 4800, hours: 10, label: ["Moalboal or Oslob (10 h)", "모알보알 또는 오슬롭 (10시간 기준)", "モアルボアル または オスロブ (10時間)", "墨寶 或 歐斯陸 (10小時)", "Moalboal hoặc Oslob (10 giờ)", "Моалбоал или Ослоб (10 ч)", "墨宝 或 奥斯陆 (10小时)", "Moalboal u Oslob (10 h)"] },
+  { value: "south2", price: 5800, hours: 17, label: ["Moalboal + Oslob (17 h)", "모알보알 + 오슬롭 (17시간 기준)", "モアルボアル + オスロブ (17時間)", "墨寶 + 歐斯陸 (17小時)", "Moalboal + Oslob (17 giờ)", "Моалбоал + Ослоб (17 ч)", "墨宝 + 奥斯陆 (17小时)", "Moalboal + Oslob (17 h)"] },
+  { value: "south2d", price: 8000, hours: 30, label: ["South 2 days 1 night (30 h)", "남부 1박 2일 (30시간 기준)", "南部 1泊2日 (30時間)", "南部 兩天一夜 (30小時)", "Miền Nam 2 ngày 1 đêm (30 giờ)", "Юг, 2 дня 1 ночь (30 ч)", "南部 两天一夜 (30小时)", "Sur 2 días 1 noche (30 h)"] },
 ];
+// Club Filipino day package (per car).
+const EMAX_CLUB = { value: "club", price: 2800, hours: 7, label: ["Club Filipino (7 h)", "클럽 필리피노 (7시간 기준)", "クラブ・フィリピーノ (7時間)", "Club Filipino (7小時)", "Club Filipino (7 giờ)", "Club Filipino (7 ч)", "Club Filipino (7小时)", "Club Filipino (7 h)"] };
+const EMAX_PACKAGES = [EMAX_CLUB, ...EMAX_SOUTH];
 const southOpt = ({ value, price, label }) => ({ value, ...tx(...label.map((l) => `${l} · ${peso(price)}`)) });
-const EMAX_CAR_HOURS = Object.fromEntries([...EMAX_CAR_RATES.map(([h, p]) => [String(h), p]), ...EMAX_SOUTH.map((o) => [o.value, o.price])]);
+const EMAX_CAR_HOURS = Object.fromEntries([...EMAX_CAR_RATES.map(([h, p]) => [String(h), p]), ...EMAX_PACKAGES.map((o) => [o.value, o.price])]);
 const hourOpt = ([h, price]) => {
   const whole = Math.floor(h), half = h % 1 !== 0, p = ` · ${peso(price)}`;
   return {
@@ -505,6 +508,7 @@ const SOUTH_NOTE = tx(
 // Headings of the hours list (the client shows them as option groups).
 const CITY_GROUP = tx("Cebu City & Mactan (by the hour)", "세부시티 & 막탄 (시간 단위)", "セブシティ & マクタン (時間単位)", "宿霧市 & 麥克坦 (按小時)",
   "Thành phố Cebu & Mactan (theo giờ)", "Себу-Сити и Мактан (почасово)", "宿务市 & 麦克坦 (按小时)", "Ciudad de Cebú y Mactan (por horas)");
+const CLUB_GROUP = tx("Club Filipino", "클럽 필리피노", "クラブ・フィリピーノ", "Club Filipino", "Club Filipino", "Club Filipino", "Club Filipino", "Club Filipino");
 const SOUTH_GROUP = tx("South Cebu tours (Moalboal · Oslob)", "남부 투어 (모알보알 · 오슬롭)", "南部ツアー (モアルボアル · オスロブ)", "南部之旅 (墨寶 · 歐斯陸)",
   "Tour miền Nam (Moalboal · Oslob)", "Туры по югу (Моалбоал · Ослоб)", "南部之旅 (墨宝 · 奥斯陆)", "Tours por el sur (Moalboal · Oslob)");
 const SENDING_NOTE = tx(
@@ -518,7 +522,7 @@ const SENDING_NOTE = tx(
   "Sin cargo de aparcamiento para el traslado de ida. Ida y vuelta: puede añadirse aparcamiento / espera en el aeropuerto según el tiempo de espera.",
 );
 // How long each car-service choice keeps the car, in hours (for the drop-off time).
-const EMAX_CAR_SPAN = Object.fromEntries([...EMAX_CAR_RATES.map(([h]) => [String(h), h]), ...EMAX_SOUTH.map((o) => [o.value, o.hours])]);
+const EMAX_CAR_SPAN = Object.fromEntries([...EMAX_CAR_RATES.map(([h]) => [String(h), h]), ...EMAX_PACKAGES.map((o) => [o.value, o.hours])]);
 // Pickup date + time plus the hours booked -> "YYYY-MM-DD HH:MM" (Philippine wall clock, no time zone maths needed).
 function emaxDropTime(date, time, hours) {
   const at = new Date(Date.parse(`${date}T${time}:00Z`) + hours * 3600e3);
@@ -763,7 +767,7 @@ export const REQUEST_TYPES = {
             detail: tx("To the airport · one way or round trip · max 6 persons", "공항 샌딩 · 편도/왕복 · 최대 6명", "空港への送り · 片道/往復 · 最大6名", "送機 · 單程/來回 · 最多6人",
               "Ra sân bay · một chiều/khứ hồi · tối đa 6 người", "В аэропорт · в одну сторону / туда и обратно · до 6 человек", "送机 · 单程/往返 · 最多6人", "Al aeropuerto · ida o ida y vuelta · máx. 6 personas") },
           { ...opt("car", "CAR SERVICE", "CAR SERVICE"), note: [SOUTH_NOTE, CCLEX_NOTE],
-            detail: tx("Car with driver · Cebu City & Mactan by the hour, or a south-Cebu tour · max 6 persons", "기사 포함 차량 · 세부시티&막탄 시간 단위 또는 남부 투어 · 최대 6명", "ドライバー付き車両・時間単位 · 最大6名", "含司機的包車，按小時計 · 最多6人",
+            detail: tx("Car with driver · Cebu City & Mactan by the hour, Club Filipino, or a south-Cebu tour · max 6 persons", "기사 포함 차량 · 세부시티&막탄 시간 단위, 클럽 필리피노 또는 남부 투어 · 최대 6명", "ドライバー付き車両・時間単位 · 最大6名", "含司機的包車，按小時計 · 最多6人",
               "Xe có tài xế, theo giờ · tối đa 6 người", "Машина с водителем, почасово · до 6 человек", "含司机的包车，按小时计 · 最多6人", "Coche con conductor, por horas · máx. 6 personas") },
         ],
       }),
@@ -776,6 +780,7 @@ export const REQUEST_TYPES = {
       }),
       f("hours", "select", "Hours", "이용 시간", { showWhen: { service: "car" }, options: [
         ...EMAX_CAR_RATES.map((r) => ({ ...hourOpt(r), group: CITY_GROUP })),
+        { ...southOpt(EMAX_CLUB), group: CLUB_GROUP },
         ...EMAX_SOUTH.map((o) => ({ ...southOpt(o), group: SOUTH_GROUP })),
       ] }),
       f("date", "date", "Pickup date", "픽업 날짜", { min: "today" }),
@@ -795,6 +800,7 @@ export const REQUEST_TYPES = {
       f("passengers", "number", "Passengers", "인원", { min: 1, max: EMAX_CAR_MAX, prefillValue: 1 }),
       f("luggage", "number", "Bags", "짐 개수", { min: 0, max: 20, prefillValue: 1 }),
       f("phone", "tel", "Your phone (WhatsApp / Viber)", "내 연락처 (WhatsApp / Viber)", { ...optional, max: 30 }),
+      f("companionNames", "textarea", "Companion names", "동행인 이름", { ...optional, max: 300 }),
       f("note", "textarea", "Note", "메모", optional),
     ],
   },

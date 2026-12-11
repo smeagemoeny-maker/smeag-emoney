@@ -23,9 +23,9 @@ test("sending: up to 6 persons, and a flight is required", () => {
   assert.throws(() => validatePayload("pickup", { ...base, service: "sending", trip: "oneway", passengers: 2 }, {}), /Flight number is required/);
 });
 
-test("car service: south-Cebu day packages", () => {
+test("car service: Club Filipino and south-Cebu day packages", () => {
   const car = (hours) => fee({ ...base, service: "car", hours, dropoff: "encanto", passengers: 4 });
-  assert.deepEqual(["south1", "south2", "south2d"].map(car), [4800, 5800, 8000]);
+  assert.deepEqual(["club", "south1", "south2", "south2d"].map(car), [2800, 4800, 5800, 8000]);
 });
 
 test("car service: priced by the hour, 30-minute step at 1.5 h, up to 6 persons, no flight asked", () => {
@@ -58,8 +58,9 @@ test("car service: drop-off time is worked out from pickup date, time and hours"
   const next = (n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
   assert.equal(car("2"), `${day} 11:00`);
   assert.equal(car("1.5", "22:30"), `${next(1)} 00:00`);
-  assert.equal(car("south1", "05:00"), `${day} 22:00`);
-  assert.equal(car("south2d", "06:00"), `${next(1)} 18:00`);
+  assert.equal(car("south1", "05:00"), `${day} 15:00`);
+  assert.equal(car("club"), `${day} 16:00`);
+  assert.equal(car("south2d", "06:00"), `${next(1)} 12:00`);
   const send = validatePayload("pickup", { ...base, service: "sending", trip: "oneway", flight: "5J 1", passengers: 1, dropTime: "x" }, {});
   assert.equal(send.dropTime, undefined);
 });
@@ -70,4 +71,10 @@ test("car service: drop-off is one of the three campuses, or Other with a typed 
   assert.equal(car({ dropoff: "other", dropoffOther: "SM Seaside" }).dropoffOther, "SM Seaside");
   assert.throws(() => car({ dropoff: "other" }), /Other drop-off place is required/);
   assert.throws(() => car({ dropoff: "IT Park" }));
+});
+
+test("E-MAX: optional companion names", () => {
+  const car = { ...base, service: "car", hours: "club", dropoff: "capital", passengers: 3 };
+  assert.equal(validatePayload("pickup", car, {}).companionNames, undefined);
+  assert.match(validatePayload("pickup", { ...car, companionNames: "Kim Minsu\nLee Jiwon" }, {}).companionNames, /Lee Jiwon/);
 });
