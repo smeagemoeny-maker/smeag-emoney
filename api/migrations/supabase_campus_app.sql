@@ -309,7 +309,7 @@ select * from (values
    'Tap your card at the campus cafe, the campus mart and Pusan Mart. Fees in this app (activities, pickup, car rental, course changes) are also paid from the same balance.',
    'pay card cafe mart pusan 결제 카드', 20),
   ('I lost my card. What should I do?',
-   'Open Wallet and tap "Freeze card" so nobody can use it, then go to the office for a new card. A replacement card costs ₱300. Your balance moves to the new card.',
+   'Open Wallet and tap "Freeze card" so nobody can use it, then go to the office for a new card. A replacement card costs ₱200. Your balance moves to the new card.',
    'lost card stolen freeze replacement reissue fee 분실 카드 정지 재발급 비용', 30),
   ('How do I get my remaining e-money back when I leave?',
    'Send a "Balance refund" request under Departure before your checkout day. The refund is handled at Table 2 or Table 3 in the office, which pays out the remaining balance in cash and releases your card.',

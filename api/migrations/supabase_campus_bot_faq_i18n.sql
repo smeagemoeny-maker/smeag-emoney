@@ -33,13 +33,13 @@ update public.campus_bot_faq set
 where question = 'Where can I pay with my student card?';
 
 update public.campus_bot_faq set
-  answer_ko = $$앱의 [지갑]에서 [카드 정지]를 눌러 다른 사람이 쓰지 못하게 한 뒤, 오피스에서 새 카드를 받으세요. 재발급 비용은 ₱300이며, 잔액은 새 카드로 옮겨집니다.$$,
-  answer_ja = $$[ウォレット]で[カードを停止]を押して誰も使えないようにしてから、オフィスで新しいカードを受け取ってください。再発行費用は₱300です。残高は新しいカードに移ります。$$,
-  answer_zh = $$請在[錢包]點選[停用卡片]，避免他人使用，然後到辦公室領取新卡。補發費用為₱300，餘額會轉到新卡。$$,
-  answer_cn = $$请在[钱包]点击[停用卡片]，避免他人使用，然后到办公室领取新卡。补办费用为₱300，余额会转到新卡。$$,
-  answer_vi = $$Mở [Ví] và nhấn [Khóa thẻ] để không ai dùng được, sau đó đến văn phòng nhận thẻ mới. Phí làm lại thẻ là ₱300. Số dư sẽ được chuyển sang thẻ mới.$$,
-  answer_ru = $$Откройте [Кошелёк] и нажмите [Заблокировать карту], чтобы никто не смог ею пользоваться, затем получите новую карту в офисе. Перевыпуск карты стоит ₱300. Баланс переносится на новую карту.$$,
-  answer_es = $$Abre [Monedero] y toca [Bloquear tarjeta] para que nadie pueda usarla; luego ve a la oficina por una tarjeta nueva. La reposición cuesta ₱300. Tu saldo pasa a la tarjeta nueva.$$
+  answer_ko = $$앱의 [지갑]에서 [카드 정지]를 눌러 다른 사람이 쓰지 못하게 한 뒤, 오피스에서 새 카드를 받으세요. 재발급 비용은 ₱200이며, 잔액은 새 카드로 옮겨집니다.$$,
+  answer_ja = $$[ウォレット]で[カードを停止]を押して誰も使えないようにしてから、オフィスで新しいカードを受け取ってください。再発行費用は₱200です。残高は新しいカードに移ります。$$,
+  answer_zh = $$請在[錢包]點選[停用卡片]，避免他人使用，然後到辦公室領取新卡。補發費用為₱200，餘額會轉到新卡。$$,
+  answer_cn = $$请在[钱包]点击[停用卡片]，避免他人使用，然后到办公室领取新卡。补办费用为₱200，余额会转到新卡。$$,
+  answer_vi = $$Mở [Ví] và nhấn [Khóa thẻ] để không ai dùng được, sau đó đến văn phòng nhận thẻ mới. Phí làm lại thẻ là ₱200. Số dư sẽ được chuyển sang thẻ mới.$$,
+  answer_ru = $$Откройте [Кошелёк] и нажмите [Заблокировать карту], чтобы никто не смог ею пользоваться, затем получите новую карту в офисе. Перевыпуск карты стоит ₱200. Баланс переносится на новую карту.$$,
+  answer_es = $$Abre [Monedero] y toca [Bloquear tarjeta] para que nadie pueda usarla; luego ve a la oficina por una tarjeta nueva. La reposición cuesta ₱200. Tu saldo pasa a la tarjeta nueva.$$
 where question = 'I lost my card. What should I do?';
 
 update public.campus_bot_faq set
