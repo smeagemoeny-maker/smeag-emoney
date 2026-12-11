@@ -41,3 +41,24 @@ test("campus is one of the three, and the room is free text", () => {
   assert.throws(() => check({ ...ok, campus: "tarlac" }), /valid campus/);
   assert.throws(() => check({ ...ok, room: "" }), /Room is required/);
 });
+
+test("closed times (holidays): overlapping slots close, no times = whole day, no dorm = every dorm", async () => {
+  const { hkClosedKeys } = await import("../src/campus.mjs");
+  const part = hkClosedKeys([{ dorm: "capital", day: "2026-12-14", time_from: "13:00", time_until: "15:00" }]);
+  assert.ok(part.has("capital|2026-12-14|13:00~13:30"));
+  assert.ok(part.has("capital|2026-12-14|14:45~15:15")); // overlaps 15:00
+  assert.ok(!part.has("capital|2026-12-14|15:15~15:45"));
+  assert.ok(!part.has("capital|2026-12-14|11:25~12:00"));
+  assert.ok(!part.has("encanto|2026-12-14|13:00~13:30"));
+  const day = hkClosedKeys([{ dorm: null, day: "2026-12-15", time_from: null, time_until: null }]);
+  assert.equal(day.size, 14 * 3);
+  assert.ok(day.has("baydream|2026-12-15|08:40~09:10"));
+});
+
+test("housekeeping editors: login IDs are trimmed, lower-cased and de-duplicated; Admin may always edit", async () => {
+  const { parseLoginIds, canEditHkClosed } = await import("../src/campus.mjs");
+  assert.deepEqual(parseLoginIds(" HKmanager, anna;anna\nBob "), ["hkmanager", "anna", "bob"]);
+  assert.deepEqual(parseLoginIds(""), []);
+  assert.equal(await canEditHkClosed({ position: "Admin", loginId: "x" }), true);
+  assert.equal(await canEditHkClosed({ position: "Manager", loginId: "" }), false);
+});

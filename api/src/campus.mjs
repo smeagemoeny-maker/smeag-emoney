@@ -596,6 +596,7 @@ const HK_ALREADY = tx(
   "您已申请下周的客房清洁(每周一次):",
   "Ya reservaste la limpieza de la próxima semana (una vez por semana):",
 );
+const HK_CLOSED_SLOT = tx("closed", "불가", "受付不可", "不開放", "đóng", "недоступно", "不开放", "cerrado");
 const HK_TAKEN = tx("booked", "예약됨", "予約済み", "已預約", "đã đặt", "занято", "已预约", "reservado");
 
 // Room change: a flat ₱500, charged on approval (staff can approve without charging it).
@@ -681,7 +682,7 @@ export const REQUEST_TYPES = {
       f("room", "text", "Room", "방 번호", { max: 10 }),
       f("date", "weekday", "Date", "날짜"),
       f("slot", "select", "Time", "시간대", {
-        takenBy: ["campus", "date"], takenLabel: HK_TAKEN,
+        takenBy: ["campus", "date"], takenLabel: HK_TAKEN, closedLabel: HK_CLOSED_SLOT,
         options: HK_SLOTS.map((s) => ({ value: s, ...tx(s, s, s, s, s, s, s, s) })),
       }),
       f("note", "textarea", "Note for the cleaner", "요청 사항", optional),
@@ -975,6 +976,7 @@ export async function submitRequest({ person }, { type, catalogId, payload, clie
     if (live("cleaning").some((r) => week.days.includes(r.payload?.date) && r.client_key !== key)) {
       throw httpError(409, "You already booked housekeeping for next week. It is once a week.");
     }
+    if ((await hkClosed(week.days)).has(hkKey(data))) throw httpError(409, HK_SLOT_CLOSED);
     if ((await hkTaken(week.days)).has(hkKey(data))) throw httpError(409, HK_SLOT_TAKEN);
   }
   if (type === "overnight") {
@@ -1007,10 +1009,38 @@ async function hkTaken(days) {
   return new Set(rows.map((r) => r.payload || {}).filter((p) => p.campus && p.slot).map(hkKey));
 }
 
-// GET /api/campus/housekeeping: next week's days, whether booking is open, and the slots already taken.
+const HK_SLOT_CLOSED = "Housekeeping is not available at that time (holiday). Please choose another time.";
+const HK_DORMS = ["capital", "encanto", "baydream"];
+// Times the office closed (campus_hk_closed), as "dorm|date|slot" keys. A slot is closed when it overlaps
+// the closed time; a row without times closes the whole day, a row without a dorm closes every dorm.
+export function hkClosedKeys(rows) {
+  const keys = new Set();
+  for (const r of rows) {
+    for (const dorm of r.dorm ? [r.dorm] : HK_DORMS) {
+      for (const slot of HK_SLOTS) {
+        const [start, end] = slot.split("~");
+        if (!r.time_from || (start < r.time_until && end > r.time_from)) keys.add(`${dorm}|${r.day}|${slot}`);
+      }
+    }
+  }
+  return keys;
+}
+async function hkClosed(days) {
+  // Until the campus_hk_closed migration is run, behave as if nothing is closed (housekeeping keeps working).
+  try {
+    return hkClosedKeys(await rest(`campus_hk_closed?select=dorm,day,time_from,time_until&day=in.(${days.join(",")})&limit=1000`));
+  } catch (err) {
+    console.warn("campus_hk_closed lookup failed:", err.message);
+    return new Set();
+  }
+}
+
+// GET /api/campus/housekeeping: next week's days, whether booking is open, the slots already taken
+// and the slots the office closed.
 export async function housekeeping() {
   const week = hkWeek();
-  return { ...week, taken: [...(await hkTaken(week.days))] };
+  const [taken, closed] = await Promise.all([hkTaken(week.days), hkClosed(week.days)]);
+  return { ...week, taken: [...taken], closed: [...closed] };
 }
 
 // ---------- file attachments (private Supabase Storage bucket; staff open them through signed links) ----------
@@ -1315,6 +1345,7 @@ export async function staffDecide(campuses, id, { status, note, waive, reward },
 const TABLES = {
   notices: { table: "campus_notices", fields: ["campus", "title_en", "title_ko", "body_en", "body_ko", "pinned", "published_at", "expires_at"], required: ["title_en", "body_en"], order: "pinned.desc,published_at.desc" },
   catalog: { table: "campus_catalog", fields: ["kind", "campus", "title_en", "title_ko", "detail_en", "detail_ko", "fee", "fee_unit", "starts_at", "capacity", "active", "sort"], required: ["kind", "title_en"], order: "kind.asc,sort.asc,id.asc" },
+  hkclosed: { table: "campus_hk_closed", fields: ["dorm", "day", "time_from", "time_until", "note"], required: ["day"], order: "day.desc,time_from.asc,id.asc" },
   faq: { table: "campus_bot_faq", fields: ["campus", "question", "answer", "answer_ko", "answer_ja", "answer_zh", "answer_cn", "answer_vi", "answer_ru", "answer_es", "keywords", "active", "sort"], required: ["question", "answer"], order: "sort.asc,id.asc" },
 };
 
@@ -1327,28 +1358,72 @@ function pick(def, body, creating) {
   }
   if (creating) for (const k of def.required) if (!row[k]) throw httpError(400, `${k} is required.`);
   if (row.fee != null && !(Number(row.fee) >= 0)) throw httpError(400, "fee must be 0 or more.");
+  if (def.table === "campus_hk_closed") {
+    if (row.day !== undefined && !isDay(row.day)) throw httpError(400, "Choose the date.");
+    if (row.dorm && !HK_DORMS.includes(row.dorm)) throw httpError(400, "Choose a valid dorm.");
+    for (const k of ["time_from", "time_until"]) if (row[k] && !/^([01]\d|2[0-3]):[0-5]\d$/.test(row[k])) throw httpError(400, "Times must look like 13:00.");
+    if (!row.time_from !== !row.time_until) throw httpError(400, "Give both times (from and until), or leave both empty for the whole day.");
+    if (row.time_from && row.time_from >= row.time_until) throw httpError(400, "The end time must be after the start time.");
+  }
   return row;
 }
 
-export async function staffList(name, campuses) {
+// Housekeeping closed times: every office account may see them. Admin accounts, and the
+// login IDs an Admin lists in campus_hk_editors, may add, change or delete them.
+const isAdmin = (session) => session?.position === "Admin";
+const loginKey = (id) => String(id || "").trim().toLowerCase();
+async function hkEditorIds() {
+  return (await rest("campus_hk_editors?select=login_id&order=login_id.asc")).map((r) => r.login_id);
+}
+export async function canEditHkClosed(session) {
+  if (isAdmin(session)) return true;
+  const me = loginKey(session?.loginId);
+  return !!me && (await hkEditorIds()).includes(me);
+}
+async function assertCanEdit(name, session) {
+  if (name === "hkclosed" && !(await canEditHkClosed(session))) throw httpError(403, "Only the designated managers can change housekeeping closed times.");
+}
+export function parseLoginIds(text) {
+  return [...new Set(String(text || "").split(/[\s,;]+/).map(loginKey).filter(Boolean))];
+}
+export async function staffHkEditors(session) {
+  if (!isAdmin(session)) throw httpError(403, "Only Admin accounts can see this list.");
+  return { ids: await hkEditorIds() };
+}
+export async function staffSetHkEditors(session, body) {
+  if (!isAdmin(session)) throw httpError(403, "Only Admin accounts can choose who edits housekeeping closed times.");
+  const ids = parseLoginIds(Array.isArray(body?.ids) ? body.ids.join(",") : body?.ids);
+  if (ids.length > 50) throw httpError(400, "Too many IDs.");
+  if (ids.some((id) => id.length > 60)) throw httpError(400, "An ID is too long.");
+  await rest("campus_hk_editors?login_id=not.is.null", { method: "DELETE" });
+  if (ids.length) await rest("campus_hk_editors", { method: "POST", body: ids.map((login_id) => ({ login_id, added_by: session.loginId })) });
+  return { ids };
+}
+
+export async function staffList(name, campuses, session) {
   const def = TABLES[name];
   const rows = await rest(`${def.table}?select=*&order=${def.order}&limit=500`);
   // Campus managers see items for every campus (null) and their own.
-  return { rows: campuses ? rows.filter((r) => !r.campus || campuses.includes(campusKey(r.campus))) : rows };
+  const out = { rows: campuses ? rows.filter((r) => !r.campus || campuses.includes(campusKey(r.campus))) : rows };
+  if (name === "hkclosed") { out.canEdit = await canEditHkClosed(session); out.canManageEditors = isAdmin(session); }
+  return out;
 }
 
-export async function staffCreate(name, campuses, body, loginId) {
+export async function staffCreate(name, campuses, body, session) {
   const def = TABLES[name];
+  const loginId = session?.loginId;
+  await assertCanEdit(name, session);
   const row = pick(def, body, true);
   if (campuses && !row.campus) row.campus = campuses[0][0] + campuses[0].slice(1).toLowerCase();
   if (row.campus) assertStaffCampus(campuses, row.campus);
-  if (name === "notices") row.created_by = loginId;
+  if (name === "notices" || name === "hkclosed") row.created_by = loginId;
   const [saved] = await rest(def.table, { method: "POST", body: row, headers: { Prefer: "return=representation" } });
   return { row: saved };
 }
 
-export async function staffUpdate(name, campuses, id, body) {
+export async function staffUpdate(name, campuses, id, body, session) {
   const def = TABLES[name];
+  await assertCanEdit(name, session);
   const [current] = await rest(`${def.table}?select=campus&id=eq.${Number(id)}&limit=1`);
   if (!current) throw httpError(404, "Not found.");
   if (current.campus || campuses) assertStaffCampus(campuses, current.campus || "");
@@ -1358,8 +1433,9 @@ export async function staffUpdate(name, campuses, id, body) {
   return { row: saved };
 }
 
-export async function staffDelete(name, campuses, id) {
+export async function staffDelete(name, campuses, id, session) {
   const def = TABLES[name];
+  await assertCanEdit(name, session);
   const [current] = await rest(`${def.table}?select=campus&id=eq.${Number(id)}&limit=1`);
   if (!current) throw httpError(404, "Not found.");
   if (current.campus || campuses) assertStaffCampus(campuses, current.campus || "");

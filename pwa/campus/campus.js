@@ -831,7 +831,7 @@
         // Extra-charge notes of the chosen option (parking, waiting, CCLEX toll).
         var picked = f.options.filter(function (o) { return o.value === val; })[0];
         if (picked && picked.note) ctl += picked.note.map(function (n) { return '<div class="note">' + esc(L(n)) + '</div>'; }).join('');
-      } else if (f.kind === 'select') {
+      } else if (f.kind === 'select' && !f.takenBy) {
         ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + '><option value="">' + esc(t('chooseOption')) + '</option>' +
           f.options.map(function (o, i) {
             // Options with a group heading are wrapped in <optgroup>, one per run of the same heading.
@@ -877,12 +877,16 @@
             takenSet[f.takenBy.map(function (k) { return r.payload[k]; }).concat(r.payload[f.name]).join('|')] = true;
           }
         });
-        var isTaken = function (o) { return ready && takenSet[f.takenBy.map(function (k) { return vals[k]; }).concat(o.value).join('|')]; };
+        // Times the office closed (holidays), same keys; shown as "closed" instead of "booked".
+        var closedSet = {}; ((sheet.hk && sheet.hk.closed) || []).forEach(function (k) { closedSet[k] = true; });
+        var slotKey = function (o) { return f.takenBy.map(function (k) { return vals[k]; }).concat(o.value).join('|'); };
+        var isClosed = function (o) { return ready && closedSet[slotKey(o)]; };
+        var isTaken = function (o) { return ready && (takenSet[slotKey(o)] || closedSet[slotKey(o)]); };
         if (!ready || f.options.some(function (o) { return o.value === val && isTaken(o); })) val = '';
         ctl = '<select class="input" id="' + id + '" data-f="' + f.name + '"' + req + (ready ? '' : ' disabled') + '><option value="">' + esc(t('chooseOption')) + '</option>' +
           f.options.map(function (o) {
             var off = isTaken(o);
-            return '<option value="' + esc(o.value) + '"' + (o.value === val ? ' selected' : '') + (off ? ' disabled' : '') + '>' + esc(L(o)) + (off ? ' — ' + esc(L(f.takenLabel)) : '') + '</option>';
+            return '<option value="' + esc(o.value) + '"' + (o.value === val ? ' selected' : '') + (off ? ' disabled' : '') + '>' + esc(L(o)) + (off ? ' — ' + esc(L(isClosed(o) && f.closedLabel ? f.closedLabel : f.takenLabel)) : '') + '</option>';
           }).join('') + '</select>';
       } else if (f.kind === 'file') {
         // Upload happens as soon as a file is picked (POST /api/campus/upload); the form only sends its path.

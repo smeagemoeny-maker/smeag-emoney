@@ -55,7 +55,7 @@
       loginNote: 'Office accounts only (Admin, campus Managers). Managers see their own campus.',
       expired: 'Your login expired. Please log in again.', noServer: 'Cannot reach the server.', unknownStaff: 'Unknown staff ID.',
       noOffice: 'This account cannot use the office program.', studentApp: 'Student app', logout: 'Log out',
-      tabRequests: 'Requests', tabStudents: 'Students', tabNotices: 'Notices', tabCatalog: 'Prices & options', tabScores: 'Scores', tabFaq: 'SMEAG Bot FAQ',
+      tabHkClosed: 'Housekeeping closed', hkEditors: 'Who can change closed times', hkEditorsHint: 'Admin accounts can always change them. Add the login IDs of other managers who may add, change or delete closed times (separate with commas). Everyone else can only see the list.', hkEditorsPh: 'e.g. hkmanager, anna', hkEditorsSave: 'Save IDs', hkReadOnly: 'You can see the closed times, but only the designated managers can change them.', hkClosedHint: 'Times when housekeeping cannot be booked (holidays etc.). Students see those times as closed. Leave the times empty to close the whole day, and the dorm empty to close every dorm.', fDorm: 'Dorm', fDay: 'Date', fFrom: 'From', fUntil: 'Until', fMemo: 'Note (reason)', wholeDay: 'Whole day', allDorms: 'All dorms', tabRequests: 'Requests', tabStudents: 'Students', tabNotices: 'Notices', tabCatalog: 'Prices & options', tabScores: 'Scores', tabFaq: 'SMEAG Bot FAQ',
       stOpen: 'Open (sent, reviewing, approved)', stAll: 'All', allTypes: 'All types', searchPh: 'Name or student ID', refresh: 'Refresh', loading: 'Loading…',
       nRequests: function (n) { return n + (n === 1 ? ' request' : ' requests'); }, noRequests: 'No requests.', option: 'Option',
       markReviewing: 'Mark reviewing', approve: 'Approve', approveCharge: function (p) { return 'Approve & charge ' + p; }, approveFree: 'Approve without charging', reject: 'Reject', markDone: 'Mark done',
@@ -95,7 +95,7 @@
       loginNote: '오피스 계정 전용 (관리자, 캠퍼스 매니저). 매니저는 자기 캠퍼스만 봅니다.',
       expired: '로그인이 만료되었습니다. 다시 로그인해 주세요.', noServer: '서버에 연결할 수 없습니다.', unknownStaff: '등록되지 않은 직원 ID입니다.',
       noOffice: '이 계정은 오피스 프로그램을 사용할 수 없습니다.', studentApp: '학생 앱', logout: '로그아웃',
-      tabRequests: '신청', tabStudents: '학생', tabNotices: '공지', tabCatalog: '가격과 항목', tabScores: '점수', tabFaq: 'SMEAG 봇 FAQ',
+      tabHkClosed: '하우스키핑 휴무', hkEditors: '휴무를 수정할 수 있는 계정', hkEditorsHint: 'Admin 계정은 항상 수정할 수 있습니다. 그 밖에 휴무를 등록·수정·삭제할 수 있는 매니저의 로그인 아이디를 적어 주세요(쉼표로 구분). 나머지 계정은 목록만 볼 수 있습니다.', hkEditorsPh: '예: hkmanager, anna', hkEditorsSave: '아이디 저장', hkReadOnly: '휴무 목록은 볼 수 있지만, 지정된 매니저만 수정할 수 있습니다.', hkClosedHint: '공휴일 등으로 하우스키핑 신청을 막을 시간입니다. 학생 화면에는 그 시간이 "불가"로 보입니다. 시간을 비우면 그날 전체, 기숙사를 비우면 모든 기숙사가 막힙니다.', fDorm: '기숙사', fDay: '날짜', fFrom: '시작', fUntil: '종료', fMemo: '메모(사유)', wholeDay: '하루 종일', allDorms: '모든 기숙사', tabRequests: '신청', tabStudents: '학생', tabNotices: '공지', tabCatalog: '가격과 항목', tabScores: '점수', tabFaq: 'SMEAG 봇 FAQ',
       stOpen: '진행 중 (접수·검토중·승인)', stAll: '전체', allTypes: '모든 종류', searchPh: '이름 또는 학번', refresh: '새로고침', loading: '불러오는 중…',
       nRequests: function (n) { return n + '건'; }, noRequests: '신청이 없습니다.', option: '선택 항목',
       markReviewing: '검토중으로', approve: '승인', approveCharge: function (p) { return '승인 + ' + p + ' 차감'; }, approveFree: '차감 없이 승인', reject: '반려', markDone: '완료로',
@@ -135,7 +135,7 @@
       loginNote: 'オフィスアカウント専用(管理者・キャンパスマネージャー)。マネージャーは自分のキャンパスのみ表示されます。',
       expired: 'ログインの有効期限が切れました。もう一度ログインしてください。', noServer: 'サーバーに接続できません。', unknownStaff: '登録されていないスタッフIDです。',
       noOffice: 'このアカウントはオフィスプログラムを使用できません。', studentApp: '学生アプリ', logout: 'ログアウト',
-      tabRequests: '申請', tabStudents: '学生', tabNotices: 'お知らせ', tabCatalog: '料金と項目', tabScores: 'スコア', tabFaq: 'SMEAG Bot FAQ',
+      tabHkClosed: '清掃休止', hkEditors: '休止時間を変更できるアカウント', hkEditorsHint: 'Admin アカウントは常に変更できます。その他に休止時間を登録・変更・削除できるマネージャーのログインIDを入力してください(カンマ区切り)。それ以外のアカウントは一覧の閲覧のみです。', hkEditorsPh: '例: hkmanager, anna', hkEditorsSave: 'IDを保存', hkReadOnly: '休止時間は閲覧できますが、変更できるのは指定されたマネージャーだけです。', hkClosedHint: '祝日などでハウスキーピングの予約を止める時間です。学生には「受付不可」と表示されます。時間を空けると終日、寮を空けると全寮が対象です。', fDorm: '寮', fDay: '日付', fFrom: '開始', fUntil: '終了', fMemo: 'メモ(理由)', wholeDay: '終日', allDorms: '全寮', tabRequests: '申請', tabStudents: '学生', tabNotices: 'お知らせ', tabCatalog: '料金と項目', tabScores: 'スコア', tabFaq: 'SMEAG Bot FAQ',
       stOpen: '処理中(受付・確認中・承認)', stAll: 'すべて', allTypes: 'すべての種類', searchPh: '名前または学籍番号', refresh: '更新', loading: '読み込み中…',
       nRequests: function (n) { return n + '件'; }, noRequests: '申請はありません。', option: '選択項目',
       markReviewing: '確認中にする', approve: '承認', approveCharge: function (p) { return '承認して' + p + 'を引き落とし'; }, approveFree: '引き落とさずに承認', reject: '却下', markDone: '完了にする',
@@ -175,7 +175,7 @@
       loginNote: '僅限辦公室帳號(管理員、校區經理)。經理只看得到自己的校區。',
       expired: '登入已過期，請重新登入。', noServer: '無法連線到伺服器。', unknownStaff: '找不到此職員帳號。',
       noOffice: '此帳號無法使用辦公室程式。', studentApp: '學生App', logout: '登出',
-      tabRequests: '申請', tabStudents: '學生', tabNotices: '公告', tabCatalog: '價格與項目', tabScores: '成績', tabFaq: 'SMEAG Bot FAQ',
+      tabHkClosed: '房務暫停', hkEditors: '可修改暫停時間的帳號', hkEditorsHint: 'Admin 帳號一律可修改。請輸入其他可新增、修改、刪除暫停時間的經理登入帳號(以逗號分隔)。其他帳號只能查看列表。', hkEditorsPh: '例: hkmanager, anna', hkEditorsSave: '儲存帳號', hkReadOnly: '您可以查看暫停時間，但只有指定的經理可以修改。', hkClosedHint: '因假日等不開放房務清潔預約的時間。學生畫面會顯示「不開放」。時間留空表示整天，宿舍留空表示所有宿舍。', fDorm: '宿舍', fDay: '日期', fFrom: '開始', fUntil: '結束', fMemo: '備註(原因)', wholeDay: '整天', allDorms: '所有宿舍', tabRequests: '申請', tabStudents: '學生', tabNotices: '公告', tabCatalog: '價格與項目', tabScores: '成績', tabFaq: 'SMEAG Bot FAQ',
       stOpen: '處理中(已送出、審核中、已核准)', stAll: '全部', allTypes: '所有類型', searchPh: '姓名或學號', refresh: '重新整理', loading: '載入中…',
       nRequests: function (n) { return n + ' 件申請'; }, noRequests: '沒有申請。', option: '選項',
       markReviewing: '設為審核中', approve: '核准', approveCharge: function (p) { return '核准並扣款 ' + p; }, approveFree: '核准但不扣款', reject: '駁回', markDone: '設為完成',
@@ -215,7 +215,7 @@
       loginNote: 'Chỉ dành cho tài khoản văn phòng (Admin, quản lý cơ sở). Quản lý chỉ thấy cơ sở của mình.',
       expired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', noServer: 'Không kết nối được máy chủ.', unknownStaff: 'Mã nhân viên không tồn tại.',
       noOffice: 'Tài khoản này không dùng được chương trình văn phòng.', studentApp: 'Ứng dụng học viên', logout: 'Đăng xuất',
-      tabRequests: 'Yêu cầu', tabStudents: 'Học viên', tabNotices: 'Thông báo', tabCatalog: 'Giá & mục chọn', tabScores: 'Điểm', tabFaq: 'FAQ SMEAG Bot',
+      tabHkClosed: 'Ngưng dọn phòng', hkEditors: 'Tài khoản được sửa thời gian ngưng', hkEditorsHint: 'Tài khoản Admin luôn được sửa. Nhập ID đăng nhập của các quản lý khác được thêm, sửa hoặc xóa thời gian ngưng (cách nhau bằng dấu phẩy). Các tài khoản khác chỉ xem được danh sách.', hkEditorsPh: 'VD: hkmanager, anna', hkEditorsSave: 'Lưu ID', hkReadOnly: 'Bạn xem được thời gian ngưng, nhưng chỉ quản lý được chỉ định mới sửa được.', hkClosedHint: 'Thời gian không nhận đặt dọn phòng (ngày lễ...). Học viên sẽ thấy là "đóng". Để trống giờ để đóng cả ngày, để trống ký túc xá để áp dụng cho tất cả.', fDorm: 'Ký túc xá', fDay: 'Ngày', fFrom: 'Từ', fUntil: 'Đến', fMemo: 'Ghi chú (lý do)', wholeDay: 'Cả ngày', allDorms: 'Tất cả ký túc xá', tabRequests: 'Yêu cầu', tabStudents: 'Học viên', tabNotices: 'Thông báo', tabCatalog: 'Giá & mục chọn', tabScores: 'Điểm', tabFaq: 'FAQ SMEAG Bot',
       stOpen: 'Đang mở (đã gửi, đang xem xét, đã duyệt)', stAll: 'Tất cả', allTypes: 'Mọi loại', searchPh: 'Tên hoặc mã học viên', refresh: 'Làm mới', loading: 'Đang tải…',
       nRequests: function (n) { return n + ' yêu cầu'; }, noRequests: 'Không có yêu cầu.', option: 'Mục chọn',
       markReviewing: 'Chuyển sang xem xét', approve: 'Duyệt', approveCharge: function (p) { return 'Duyệt & trừ ' + p; }, approveFree: 'Duyệt không trừ tiền', reject: 'Từ chối', markDone: 'Đánh dấu hoàn tất',
@@ -255,7 +255,7 @@
       loginNote: 'Только для офисных аккаунтов (администраторы, менеджеры кампусов). Менеджеры видят только свой кампус.',
       expired: 'Сеанс истёк. Войдите снова.', noServer: 'Нет связи с сервером.', unknownStaff: 'Такого ID сотрудника нет.',
       noOffice: 'Этот аккаунт не может пользоваться офисной программой.', studentApp: 'Приложение студента', logout: 'Выйти',
-      tabRequests: 'Заявки', tabStudents: 'Студенты', tabNotices: 'Объявления', tabCatalog: 'Цены и варианты', tabScores: 'Баллы', tabFaq: 'FAQ SMEAG Bot',
+      tabHkClosed: 'Уборка закрыта', hkEditors: 'Кто может менять закрытое время', hkEditorsHint: 'Аккаунты Admin могут всегда. Укажите логины других менеджеров, которые могут добавлять, менять и удалять закрытое время (через запятую). Остальные видят только список.', hkEditorsPh: 'напр. hkmanager, anna', hkEditorsSave: 'Сохранить логины', hkReadOnly: 'Вы видите закрытое время, но менять его могут только назначенные менеджеры.', hkClosedHint: 'Время, когда уборку нельзя заказать (праздники и т. п.). Студенты видят его как «недоступно». Оставьте время пустым, чтобы закрыть весь день, а общежитие — чтобы закрыть все.', fDorm: 'Общежитие', fDay: 'Дата', fFrom: 'С', fUntil: 'До', fMemo: 'Заметка (причина)', wholeDay: 'Весь день', allDorms: 'Все общежития', tabRequests: 'Заявки', tabStudents: 'Студенты', tabNotices: 'Объявления', tabCatalog: 'Цены и варианты', tabScores: 'Баллы', tabFaq: 'FAQ SMEAG Bot',
       stOpen: 'Открытые (отправлены, на рассмотрении, одобрены)', stAll: 'Все', allTypes: 'Все типы', searchPh: 'Имя или номер студента', refresh: 'Обновить', loading: 'Загрузка…',
       nRequests: function (n) { return 'Заявок: ' + n; }, noRequests: 'Заявок нет.', option: 'Вариант',
       markReviewing: 'На рассмотрение', approve: 'Одобрить', approveCharge: function (p) { return 'Одобрить и списать ' + p; }, approveFree: 'Одобрить без списания', reject: 'Отклонить', markDone: 'Выполнено',
@@ -341,7 +341,7 @@
   }
 
   // ---------- frame ----------
-  var TABS = [['requests', 'tabRequests'], ['students', 'tabStudents'], ['notices', 'tabNotices'], ['catalog', 'tabCatalog'], ['scores', 'tabScores'], ['faq', 'tabFaq']];
+  var TABS = [['requests', 'tabRequests'], ['students', 'tabStudents'], ['notices', 'tabNotices'], ['catalog', 'tabCatalog'], ['scores', 'tabScores'], ['faq', 'tabFaq'], ['hkclosed', 'tabHkClosed']];
   function frame(body) {
     root.innerHTML = '<div class="bar"><h1>SMEAG Campus Office</h1><span class="small muted">' + esc(session.name || session.loginId) + ' · ' + esc(session.position) + ' @ ' + esc(session.campus) + '</span>' +
       langSelect() +
@@ -472,6 +472,11 @@
         ['fee', 'fFee', 'number'], ['fee_unit', 'fUnit', 'unit'], ['starts_at', 'fStarts', 'datetime'], ['capacity', 'fCapacity', 'number'], ['campus', 'fCampus', 'campus'], ['active', 'fOpen', 'bool'], ['sort', 'fSort', 'number']],
       line: function (r) { return '<b>' + esc(r.title_en) + '</b> <span class="fee">' + esc(peso(r.fee)) + (r.fee_unit !== 'once' ? ' / ' + esc(unitShort(r.fee_unit)) : '') + '</span>' + (r.active ? '' : ' <span class="pill cancelled">' + esc(t('closed')) + '</span>') + '<div class="small muted">' + esc(kindName(r.kind)) + ' · ' + esc(r.campus || t('allCampuses')) + (r.starts_at ? ' · ' + esc(String(r.starts_at).slice(0, 16).replace('T', ' ')) : '') + (r.capacity ? ' · ' + esc(t('seats')(r.capacity)) : '') + '</div>'; }
     },
+    hkclosed: {
+      title: 'tabHkClosed', hint: 'hkClosedHint',
+      fields: [['day', 'fDay', 'date', true], ['dorm', 'fDorm', 'dorm'], ['time_from', 'fFrom', 'time'], ['time_until', 'fUntil', 'time'], ['note', 'fMemo', 'text']],
+      line: function (r) { return '<b>' + esc(r.day) + ' · ' + esc(r.time_from ? r.time_from + ' ~ ' + r.time_until : t('wholeDay')) + '</b><div class="small muted">' + esc(r.dorm ? r.dorm.toUpperCase() : t('allDorms')) + (r.note ? ' · ' + esc(r.note) : '') + (r.created_by ? ' · ' + esc(r.created_by) : '') + '</div>'; }
+    },
     faq: {
       title: 'tabFaq', hint: 'faqHint',
       // Translated answers: the bot sends the one in the question's language when it answers from the FAQ.
@@ -493,21 +498,34 @@
     if (f[2] === 'kind') return '<select class="input" id="' + id + '">' + ['activity', 'pickup', 'car', 'course'].map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(kindName(k)) + '</option>'; }).join('') + '</select>';
     if (f[2] === 'unit') return '<select class="input" id="' + id + '">' + [['once', t('once')], ['day', t('perDay')], ['week', t('perWeek')]].map(function (k) { return '<option value="' + k[0] + '"' + (v === k[0] ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select>';
     if (f[2] === 'campus') return '<select class="input" id="' + id + '"><option value="">' + esc(t('allCampuses')) + '</option>' + ['Capital', 'Encanto', 'Tarlac'].map(function (k) { return '<option' + (String(v || '').toUpperCase() === k.toUpperCase() ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>';
+    if (f[2] === 'dorm') return '<select class="input" id="' + id + '"><option value="">' + esc(t('allDorms')) + '</option>' + ['capital', 'encanto', 'baydream'].map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + k.toUpperCase() + '</option>'; }).join('') + '</select>';
+    if (f[2] === 'date') return '<input class="input" type="date" id="' + id + '" value="' + esc(v || '') + '">';
+    if (f[2] === 'time') return '<input class="input" type="time" step="300" id="' + id + '" value="' + esc(v || '') + '">';
     if (f[2] === 'datetime') { var local = v ? new Date(new Date(v).getTime() + 8 * 3600e3).toISOString().slice(0, 16) : ''; return '<input class="input" type="datetime-local" id="' + id + '" value="' + local + '"><span class="hint">' + esc(t('phTime')) + '</span>'; }
     return '<input class="input" id="' + id + '" type="' + (f[2] === 'number' ? 'number' : 'text') + '" value="' + esc(v == null ? '' : v) + '"' + (f[2] === 'number' ? ' step="any" min="0"' : '') + '>';
   }
   function showCrud(name) {
     var c = CRUD[name];
-    frame('<p class="small muted">' + esc(t(c.hint)) + '</p><div class="row" style="margin-bottom:10px"><button class="btn small" data-add="' + name + '">' + esc(t('add')) + '</button></div><div id="crudForm"></div><div class="card"><div class="list" id="crudList"><div class="muted">' + esc(t('loading')) + '</div></div></div>');
+    frame('<p class="small muted">' + esc(t(c.hint)) + '</p><div id="hkEditorsBox"></div><p class="small muted" id="hkReadOnly" hidden>' + esc(t('hkReadOnly')) + '</p><div class="row" id="crudAddRow" style="margin-bottom:10px"><button class="btn small" data-add="' + name + '">' + esc(t('add')) + '</button></div><div id="crudForm"></div><div class="card"><div class="list" id="crudList"><div class="muted">' + esc(t('loading')) + '</div></div></div>');
     loadCrud(name);
   }
   var crudRows = [];
   function loadCrud(name) {
     api('GET', '/api/campus-admin/' + name).then(function (d) {
       crudRows = d.rows;
+      var canEdit = d.canEdit !== false;
+      document.getElementById('crudAddRow').hidden = !canEdit;
+      document.getElementById('hkReadOnly').hidden = canEdit;
+      if (d.canManageEditors) loadHkEditors();
       document.getElementById('crudList').innerHTML = d.rows.length ? d.rows.map(function (r) {
-        return '<div class="li"><span>' + CRUD[name].line(r) + '</span><span class="v"><button class="btn ghost small" data-edit="' + r.id + '">' + esc(t('edit')) + '</button></span></div>';
+        return '<div class="li"><span>' + CRUD[name].line(r) + '</span><span class="v">' + (canEdit ? '<button class="btn ghost small" data-edit="' + r.id + '">' + esc(t('edit')) + '</button>' : '') + '</span></div>';
       }).join('') : '<div class="empty">' + esc(t('nothing')) + '</div>';
+    }).catch(function (e) { flash(e.message); });
+  }
+  function loadHkEditors() {
+    api('GET', '/api/campus-admin/hkeditors').then(function (d) {
+      var box = document.getElementById('hkEditorsBox'); if (!box) return;
+      box.innerHTML = '<form class="card stack" id="hkEditorsSave" style="margin-bottom:12px"><b>' + esc(t('hkEditors')) + '</b><p class="small muted" style="margin:0">' + esc(t('hkEditorsHint')) + '</p><div class="row"><input class="input" id="hkEditorIds" style="flex:1" placeholder="' + esc(t('hkEditorsPh')) + '" value="' + esc(d.ids.join(', ')) + '"><button class="btn small" type="submit">' + esc(t('hkEditorsSave')) + '</button></div></form>';
     }).catch(function (e) { flash(e.message); });
   }
   function crudForm(name, row) {
@@ -578,6 +596,9 @@
       }).catch(function (err) { renderLogin(err.message); });
     }
     if (id === 'stuForm') searchStudents(document.getElementById('stuSearch').value.trim());
+    if (id === 'hkEditorsSave') {
+      api('PUT', '/api/campus-admin/hkeditors', { ids: document.getElementById('hkEditorIds').value }).then(function (d) { document.getElementById('hkEditorIds').value = d.ids.join(', '); flash(t('saved'), true); }).catch(function (err) { flash(err.message); });
+    }
     if (id === 'crudSave') {
       var body = crudValues(editing.name);
       var p = editing.id ? api('PATCH', '/api/campus-admin/' + editing.name + '/' + editing.id, body) : api('POST', '/api/campus-admin/' + editing.name, body);

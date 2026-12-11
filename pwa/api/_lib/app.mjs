@@ -448,13 +448,15 @@ const routes = [
     campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment")),
   campusStaffRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, match, body, session }) =>
     campus.staffAssignRide(campuses, match[1], body || {}, session.loginId)),
-  campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match }) => campus.staffList(match[1], campuses)),
-  campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match, body, session }) =>
-    campus.staffCreate(match[1], campuses, body, session.loginId)),
-  campusStaffRoute("PATCH", /^\/api\/campus-admin\/(notices|catalog|faq)\/(\d+)$/, ({ campuses, match, body }) =>
-    campus.staffUpdate(match[1], campuses, match[2], body)),
-  campusStaffRoute("DELETE", /^\/api\/campus-admin\/(notices|catalog|faq)\/(\d+)$/, ({ campuses, match }) =>
-    campus.staffDelete(match[1], campuses, match[2])),
+  campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
+  campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, body, session }) =>
+    campus.staffCreate(match[1], campuses, body, session)),
+  campusStaffRoute("PATCH", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)\/(\d+)$/, ({ campuses, match, body, session }) =>
+    campus.staffUpdate(match[1], campuses, match[2], body, session)),
+  campusStaffRoute("DELETE", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)\/(\d+)$/, ({ campuses, match, session }) =>
+    campus.staffDelete(match[1], campuses, match[2], session)),
+  campusStaffRoute("GET", /^\/api\/campus-admin\/hkeditors$/, ({ session }) => campus.staffHkEditors(session)),
+  campusStaffRoute("PUT", /^\/api\/campus-admin\/hkeditors$/, ({ body, session }) => campus.staffSetHkEditors(session, body)),
   campusStaffRoute("GET", /^\/api\/campus-admin\/students$/, ({ campuses, url }) => campus.staffStudents(campuses, query(url, "search"))),
   campusStaffRoute("POST", /^\/api\/campus-admin\/students\/(\d+)\/activation$/, ({ campuses, match }) =>
     campus.staffActivationCode(campuses, match[1])),
