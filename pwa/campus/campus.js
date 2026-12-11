@@ -54,7 +54,8 @@
       listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking',
       botHello: 'Hi! I am SMEAG Bot. Ask me about e-money, requests, pickups, scores or school rules.',
       botPlaceholder: 'Ask a question…', botSend: 'Send', botFaq: 'From the SMEAG FAQ', botAi: 'Answered by SMEAG Bot (AI). Check important details with the office.',
-      suggestions: ['Warning system', 'Academic guide', 'Hospitals', 'How do I top up?', 'I lost my card', 'When is my request charged?', 'How do I book a pickup?'],
+      faqCats: { life: 'Campus life', academic: 'Academic', warning: 'Warnings', fees: 'Fees & visa', health: 'Hospitals', app: 'App & e-money' },
+      faqBrowse: 'Questions by topic', faqBack: 'All topics',
       language: 'Language', changePin: 'Change PIN', oldPin: 'Current PIN', save: 'Save', saved: 'Saved', signOut: 'Sign out',
       offline: 'Cannot reach the server. Check your internet connection.', retry: 'Try again', perDay: '/ day', perWeek: '/ week',
       starts: 'Starts', capacity: 'Seats', groups: { life: 'Campus life', departure: 'Departure', academic: 'Academics' },
@@ -92,7 +93,8 @@
       listening: '리스닝', reading: '리딩', writing: '라이팅', speaking: '스피킹',
       botHello: '안녕하세요! SMEAG 봇입니다. 이머니, 신청, 픽업, 점수, 학교 규정에 대해 물어보세요.',
       botPlaceholder: '질문을 입력하세요…', botSend: '보내기', botFaq: 'SMEAG FAQ 답변', botAi: 'SMEAG 봇(AI)의 답변입니다. 중요한 내용은 오피스에 확인하세요.',
-      suggestions: ['경고 제도', '아카데믹 안내', '병원 정보', '이머니 충전은 어떻게 해요?', '카드를 잃어버렸어요', '신청 금액은 언제 빠져요?', '픽업 예약 방법'],
+      faqCats: { life: '생활', academic: '아카데믹', warning: '경고 제도', fees: '비용·비자', health: '병원', app: '앱·이머니' },
+      faqBrowse: '유형별 질문', faqBack: '유형 목록',
       language: '언어', changePin: 'PIN 변경', oldPin: '현재 PIN', save: '저장', saved: '저장했습니다', signOut: '로그아웃',
       offline: '서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.', retry: '다시 시도', perDay: '/ 일', perWeek: '/ 주',
       starts: '일시', capacity: '정원', groups: { life: '생활', departure: '퇴실', academic: '학업' },
@@ -126,7 +128,8 @@
       listening: 'リスニング', reading: 'リーディング', writing: 'ライティング', speaking: 'スピーキング',
       botHello: 'こんにちは!SMEAG Botです。Eマネー、申請、送迎、スコア、学校のルールについて聞いてください。',
       botPlaceholder: '質問を入力…', botSend: '送信', botFaq: 'SMEAG FAQより', botAi: 'SMEAG Bot(AI)の回答です。大切なことはオフィスに確認してください。',
-      suggestions: ['警告制度', 'アカデミック案内', '病院情報', 'チャージはどうやるの?', 'カードをなくしました', '申請の料金はいつ引かれる?', '送迎の予約方法'],
+      faqCats: { life: '生活', academic: 'アカデミック', warning: '警告制度', fees: '費用・ビザ', health: '病院', app: 'アプリ・Eマネー' },
+      faqBrowse: 'カテゴリー別の質問', faqBack: 'カテゴリー一覧',
       language: '言語', changePin: 'PINを変更', oldPin: '現在のPIN', save: '保存', saved: '保存しました', signOut: 'ログアウト',
       offline: 'サーバーに接続できません。インターネット接続を確認してください。', retry: '再試行', perDay: '/ 日', perWeek: '/ 週',
       starts: '日時', capacity: '定員', groups: { life: 'キャンパス生活', departure: '退寮', academic: '学業' },
@@ -160,7 +163,8 @@
       listening: '聽力', reading: '閱讀', writing: '寫作', speaking: '口說',
       botHello: '你好!我是SMEAG Bot。可以問我電子錢包、申請、接送、成績或校規的問題。',
       botPlaceholder: '輸入問題…', botSend: '送出', botFaq: '來自SMEAG FAQ', botAi: 'SMEAG Bot(AI)的回答。重要事項請向辦公室確認。',
-      suggestions: ['警告制度', '學術指南', '醫院資訊', '怎麼儲值?', '我的卡不見了', '申請費用什麼時候扣?', '怎麼預約接送?'],
+      faqCats: { life: '生活', academic: '學術', warning: '警告制度', fees: '費用・簽證', health: '醫院', app: 'App・電子錢包' },
+      faqBrowse: '依類別看問題', faqBack: '類別列表',
       language: '語言', changePin: '變更PIN', oldPin: '目前的PIN', save: '儲存', saved: '已儲存', signOut: '登出',
       offline: '無法連線到伺服器，請檢查網路。', retry: '重試', perDay: '/ 天', perWeek: '/ 週',
       starts: '時間', capacity: '名額', groups: { life: '校園生活', departure: '退宿', academic: '學業' },
@@ -194,7 +198,8 @@
       listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói',
       botHello: 'Xin chào! Mình là SMEAG Bot. Hãy hỏi mình về ví điện tử, yêu cầu, đưa đón, điểm số hoặc nội quy.',
       botPlaceholder: 'Nhập câu hỏi…', botSend: 'Gửi', botFaq: 'Từ FAQ của SMEAG', botAi: 'Câu trả lời của SMEAG Bot (AI). Hãy xác nhận điều quan trọng với văn phòng.',
-      suggestions: ['Chế độ cảnh cáo', 'Hướng dẫn học tập', 'Thông tin bệnh viện', 'Nạp tiền thế nào?', 'Tôi bị mất thẻ', 'Khi nào phí yêu cầu bị trừ?', 'Đặt đưa đón thế nào?'],
+      faqCats: { life: 'Sinh hoạt', academic: 'Học tập', warning: 'Cảnh cáo', fees: 'Phí & visa', health: 'Bệnh viện', app: 'App & e-money' },
+      faqBrowse: 'Câu hỏi theo chủ đề', faqBack: 'Tất cả chủ đề',
       language: 'Ngôn ngữ', changePin: 'Đổi PIN', oldPin: 'PIN hiện tại', save: 'Lưu', saved: 'Đã lưu', signOut: 'Đăng xuất',
       offline: 'Không kết nối được máy chủ. Hãy kiểm tra Internet.', retry: 'Thử lại', perDay: '/ ngày', perWeek: '/ tuần',
       starts: 'Thời gian', capacity: 'Số chỗ', groups: { life: 'Đời sống', departure: 'Rời trường', academic: 'Học tập' },
@@ -228,7 +233,8 @@
       listening: 'Аудирование', reading: 'Чтение', writing: 'Письмо', speaking: 'Говорение',
       botHello: 'Привет! Я SMEAG Bot. Спрашивайте о e-money, заявках, трансферах, баллах и правилах школы.',
       botPlaceholder: 'Задайте вопрос…', botSend: 'Отправить', botFaq: 'Из FAQ SMEAG', botAi: 'Ответ SMEAG Bot (ИИ). Важное уточняйте в офисе.',
-      suggestions: ['Система предупреждений', 'Учебная информация', 'Больницы', 'Как пополнить?', 'Я потерял карту', 'Когда списывается плата за заявку?', 'Как заказать трансфер?'],
+      faqCats: { life: 'Быт', academic: 'Учёба', warning: 'Предупреждения', fees: 'Сборы и виза', health: 'Больницы', app: 'Приложение и e-money' },
+      faqBrowse: 'Вопросы по темам', faqBack: 'Все темы',
       language: 'Язык', changePin: 'Сменить PIN', oldPin: 'Текущий PIN', save: 'Сохранить', saved: 'Сохранено', signOut: 'Выйти',
       offline: 'Нет связи с сервером. Проверьте интернет.', retry: 'Повторить', perDay: '/ день', perWeek: '/ неделя',
       starts: 'Начало', capacity: 'Мест', groups: { life: 'Жизнь в кампусе', departure: 'Отъезд', academic: 'Учёба' },
@@ -262,7 +268,8 @@
       listening: '听力', reading: '阅读', writing: '写作', speaking: '口语',
       botHello: '你好!我是SMEAG Bot。可以问我电子钱包、申请、接送、成绩或校规的问题。',
       botPlaceholder: '输入问题…', botSend: '发送', botFaq: '来自SMEAG FAQ', botAi: 'SMEAG Bot(AI)的回答。重要事项请向办公室确认。',
-      suggestions: ['警告制度', '学术指南', '医院信息', '怎么充值?', '我的卡丢了', '申请费用什么时候扣?', '怎么预约接送?'],
+      faqCats: { life: '生活', academic: '学术', warning: '警告制度', fees: '费用・签证', health: '医院', app: 'App・电子钱包' },
+      faqBrowse: '按类别看问题', faqBack: '类别列表',
       language: '语言', changePin: '修改PIN', oldPin: '当前PIN', save: '保存', saved: '已保存', signOut: '退出登录',
       offline: '无法连接服务器，请检查网络。', retry: '重试', perDay: '/ 天', perWeek: '/ 周',
       starts: '时间', capacity: '名额', groups: { life: '校园生活', departure: '退宿', academic: '学业' },
@@ -296,7 +303,8 @@
       listening: 'Comprensión auditiva', reading: 'Lectura', writing: 'Escritura', speaking: 'Expresión oral',
       botHello: '¡Hola! Soy SMEAG Bot. Pregúntame sobre e-money, solicitudes, traslados, notas o normas de la escuela.',
       botPlaceholder: 'Escribe una pregunta…', botSend: 'Enviar', botFaq: 'De las FAQ de SMEAG', botAi: 'Respuesta de SMEAG Bot (IA). Confirma lo importante con la oficina.',
-      suggestions: ['Sistema de advertencias', 'Guía académica', 'Hospitales', '¿Cómo recargo?', 'Perdí mi tarjeta', '¿Cuándo se cobra una solicitud?', '¿Cómo reservo un traslado?'],
+      faqCats: { life: 'Vida en el campus', academic: 'Académico', warning: 'Advertencias', fees: 'Tasas y visado', health: 'Hospitales', app: 'App y e-money' },
+      faqBrowse: 'Preguntas por tema', faqBack: 'Todos los temas',
       language: 'Idioma', changePin: 'Cambiar PIN', oldPin: 'PIN actual', save: 'Guardar', saved: 'Guardado', signOut: 'Cerrar sesión',
       offline: 'No se puede conectar con el servidor. Revisa tu conexión a internet.', retry: 'Reintentar', perDay: '/ día', perWeek: '/ semana',
       starts: 'Inicio', capacity: 'Plazas', groups: { life: 'Vida en el campus', departure: 'Salida', academic: 'Estudios' },
@@ -509,7 +517,7 @@
 
   function resetSession() {
     S.token = null; lsSet(TOKEN_KEY, null);
-    S.me = S.notices = S.requests = S.scores = null; S.catalog = {}; S.chat = [];
+    S.me = S.notices = S.requests = S.scores = null; S.catalog = {}; S.chat = []; S.faq = S.faqCat = null;
     S.wallet = { kind: 'all', rows: [], next: null, summary: null, loaded: false };
   }
   function signOut(expired) {
@@ -974,10 +982,38 @@
     if (!S.chat.length) S.chat.push({ role: 'assistant', text: t('botHello'), source: 'hello' });
     frame('bot', t('bot'),
       '<div class="chat" id="chat">' + S.chat.map(msgHtml).join('') + (S.chatBusy ? '<div class="msg bot typing">…</div>' : '') + '</div>' +
-      (S.chat.length <= 1 ? '<div class="suggest">' + t('suggestions').map(function (s) { return '<button type="button" class="chip" data-ask="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="chatpad"></div>',
+      faqHtml() + '<div class="chatpad"></div>',
       { after: '<div class="composer"><form id="botForm"><input class="input" id="botInput" maxlength="800" autocomplete="off" placeholder="' + esc(t('botPlaceholder')) + '" aria-label="' + esc(t('botPlaceholder')) + '"><button class="btn" type="submit"' + (S.chatBusy ? ' disabled' : '') + '>' + esc(t('botSend')) + '</button></form></div>' });
     window.scrollTo(0, document.body.scrollHeight);
+    loadFaq();
+  }
+  // FAQ browse list under the chat: category buttons → that category's questions → the answer appears in the chat.
+  function loadFaq() {
+    if (S.faq && S.faq.lang === S.lang) return;
+    S.faq = { lang: S.lang, categories: [], items: [] };
+    api('GET', '/api/campus/bot/faq?lang=' + encodeURIComponent(S.lang)).then(function (d) {
+      S.faq = { lang: S.lang, categories: d.categories || [], items: d.items || [] };
+      if (view() === 'bot' && !S.chatBusy) viewBot();
+    }).catch(function () { S.faq = null; });
+  }
+  function faqHtml() {
+    var f = S.faq; if (!f || !f.categories.length) return '';
+    var names = t('faqCats') || {};
+    if (!S.faqCat) return '<div class="faqbox"><div class="tiny muted">' + esc(t('faqBrowse')) + '</div><div class="suggest">' + f.categories.map(function (c) {
+      return '<button type="button" class="chip" data-faqcat="' + esc(c) + '">' + esc(names[c] || c) + '</button>';
+    }).join('') + '</div></div>';
+    return '<div class="faqbox"><div class="suggest"><button type="button" class="chip" data-faqcat="">← ' + esc(t('faqBack')) + '</button><span class="chip" aria-pressed="true">' + esc(names[S.faqCat] || S.faqCat) + '</span></div>' +
+      '<div class="faqlist">' + f.items.filter(function (i) { return i.category === S.faqCat; }).map(function (i) {
+        return '<button type="button" class="faqq" data-faqid="' + i.id + '">' + esc(i.question) + '</button>';
+      }).join('') + '</div></div>';
+  }
+  function faqAnswer(id) {
+    var it = (S.faq && S.faq.items || []).filter(function (i) { return String(i.id) === String(id); })[0];
+    if (!it || S.chatBusy) return;
+    S.chat.push({ role: 'user', text: it.question }, { role: 'assistant', text: it.answer, source: 'faq' });
+    S.faqCat = null; viewBot();
+    var msgs = document.querySelectorAll('#chat .msg.bot'); var last = msgs[msgs.length - 1];
+    if (last) last.scrollIntoView({ block: 'start' });
   }
   function msgHtml(m) {
     if (m.role === 'user') return '<div class="msg user">' + esc(m.text) + '</div>';
@@ -1093,7 +1129,8 @@
     if (el.id === 'freezeNo') { document.getElementById('freezeBox').innerHTML = freezeBox(false, false); return; }
     if (el.id === 'freezeYes') return setFrozen(true);
     if (el.id === 'unfreezeBtn') return setFrozen(false);
-    if (el.hasAttribute('data-ask')) return ask(el.getAttribute('data-ask'));
+    if (el.hasAttribute('data-faqcat')) { S.faqCat = el.getAttribute('data-faqcat') || null; viewBot(); var box = document.querySelector('.faqbox'); if (box) box.scrollIntoView({ block: 'start' }); return; }
+    if (el.hasAttribute('data-faqid')) return faqAnswer(el.getAttribute('data-faqid'));
     if (el.id === 'signOutBtn') return signOut();
     if (el.id === 'toSignin') return signOut();
     if (el.id === 'qrSignin') { var sid = S.me && S.me.person.studentId; if (sid) lsSet('smeagCampusSid', sid); location.hash = '#home'; return signOut(); }

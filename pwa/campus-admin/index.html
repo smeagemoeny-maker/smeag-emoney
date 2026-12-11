@@ -74,6 +74,7 @@
       noticesHint: 'Shown on the student Home screen and the Notices list. Leave campus empty for every campus.',
       catalogHint: 'Activities, pickup routes, rental cars and courses that students choose from. The fee here is what gets charged on approval: once, per day (car rental) or per week (course).',
       faqHint: 'SMEAG Bot answers only from these entries, current notices and the student\'s own data. Keep answers short and exact; add Korean words to Keywords so Korean questions match too.',
+      fCategory: 'Category (bot list)', faqNoCat: 'No category (not in the list)',
       fTitleEn: 'Title (English)', fTitleKo: 'Title (Korean)', fBodyEn: 'Text (English)', fBodyKo: 'Text (Korean)', fCampus: 'Campus (empty = all)',
       fPinned: 'Pinned to top', fPublish: 'Publish from', fHide: 'Hide after', fKind: 'Kind', fNameEn: 'Name (English)', fNameKo: 'Name (Korean)',
       fDetailEn: 'Details (English)', fDetailKo: 'Details (Korean)', fFee: 'Fee (₱)', fUnit: 'Charged', fStarts: 'Activity date & time', fCapacity: 'Seats (activities)',
@@ -114,6 +115,7 @@
       noticesHint: '학생 앱 홈과 공지 목록에 표시됩니다. 캠퍼스를 비우면 모든 캠퍼스에 보입니다.',
       catalogHint: '학생이 고르는 액티비티, 픽업 노선, 렌탈 차량, 교육과정입니다. 여기 금액이 승인 시 차감됩니다: 1회, 일당(렌탈), 주당(과정).',
       faqHint: 'SMEAG 봇은 이 항목들, 현재 공지, 학생 본인 정보로만 답합니다. 답은 짧고 정확하게 쓰고, 키워드에 한국어 단어도 넣으세요.',
+      fCategory: '유형 (봇 목록)', faqNoCat: '유형 없음 (목록에 안 보임)',
       fTitleEn: '제목 (영어)', fTitleKo: '제목 (한국어)', fBodyEn: '내용 (영어)', fBodyKo: '내용 (한국어)', fCampus: '캠퍼스 (비우면 전체)',
       fPinned: '상단 고정', fPublish: '게시 시작', fHide: '숨김 시각', fKind: '종류', fNameEn: '이름 (영어)', fNameKo: '이름 (한국어)',
       fDetailEn: '설명 (영어)', fDetailKo: '설명 (한국어)', fFee: '금액 (₱)', fUnit: '차감 방식', fStarts: '액티비티 일시', fCapacity: '정원 (액티비티)',
@@ -480,15 +482,22 @@
     faq: {
       title: 'tabFaq', hint: 'faqHint',
       // Translated answers: the bot sends the one in the question's language when it answers from the FAQ.
-      fields: [['question', 'fQuestion', 'text', true], ['answer', 'fAnswer', 'textarea', true, 'English'],
+      // Category and translated questions: the bot's browse list (category → questions) shows them in the app language.
+      fields: [['category', 'fCategory', 'faqcat'], ['question', 'fQuestion', 'text', true, 'English'],
+        ['question_ko', 'fQuestion', 'text', false, '한국어'], ['question_ja', 'fQuestion', 'text', false, '日本語'], ['question_zh', 'fQuestion', 'text', false, '繁體中文'],
+        ['question_cn', 'fQuestion', 'text', false, '简体中文'], ['question_vi', 'fQuestion', 'text', false, 'Tiếng Việt'], ['question_ru', 'fQuestion', 'text', false, 'Русский'],
+        ['question_es', 'fQuestion', 'text', false, 'Español'], ['answer', 'fAnswer', 'textarea', true, 'English'],
         ['answer_ko', 'fAnswer', 'textarea', false, '한국어'], ['answer_ja', 'fAnswer', 'textarea', false, '日本語'], ['answer_zh', 'fAnswer', 'textarea', false, '繁體中文'],
         ['answer_cn', 'fAnswer', 'textarea', false, '简体中文'], ['answer_vi', 'fAnswer', 'textarea', false, 'Tiếng Việt'], ['answer_ru', 'fAnswer', 'textarea', false, 'Русский'],
         ['answer_es', 'fAnswer', 'textarea', false, 'Español'], ['keywords', 'fKeywords', 'text'], ['campus', 'fCampus', 'campus'], ['active', 'fActive', 'bool'], ['sort', 'fSort', 'number']],
-      line: function (r) { return '<b>' + esc(r.question) + '</b>' + (r.active ? '' : ' <span class="pill cancelled">' + esc(t('off')) + '</span>') + '<div class="small muted">' + esc(String(r.answer || '').slice(0, 160)) + '</div>'; }
+      line: function (r) { return '<b>' + esc(r.question) + '</b>' + (r.active ? '' : ' <span class="pill cancelled">' + esc(t('off')) + '</span>') + '<div class="small muted">' + esc(faqCatName(r.category)) + ' · ' + esc(String(r.answer || '').slice(0, 160)) + '</div>'; }
     }
   };
   var KINDS = { activity: 'kindActivity', pickup: 'kindPickup', car: 'kindCar', course: 'kindCourse' };
   function kindName(k) { return KINDS[k] ? t(KINDS[k]) : k; }
+  // Bot FAQ categories (same keys as FAQ_CATEGORIES in api/src/campusBot.mjs).
+  var FAQ_CATS = [['life', '생활 Life'], ['academic', '아카데믹 Academic'], ['warning', '경고 제도 Warnings'], ['fees', '비용·비자 Fees & visa'], ['health', '병원 Hospitals'], ['app', '앱·이머니 App & e-money']];
+  function faqCatName(c) { for (var i = 0; i < FAQ_CATS.length; i++) if (FAQ_CATS[i][0] === c) return FAQ_CATS[i][1]; return t('faqNoCat'); }
   function unitShort(u) { return u === 'day' ? t('unitDay') : u === 'week' ? t('unitWeek') : u; }
   var editing = null;
   function input(f, v) {
@@ -496,6 +505,7 @@
     if (f[2] === 'textarea') return '<textarea class="input" id="' + id + '">' + esc(v || '') + '</textarea>';
     if (f[2] === 'bool') return '<select class="input" id="' + id + '"><option value="true"' + (v !== false ? ' selected' : '') + '>' + esc(t('yes')) + '</option><option value="false"' + (v === false ? ' selected' : '') + '>' + esc(t('no')) + '</option></select>';
     if (f[2] === 'kind') return '<select class="input" id="' + id + '">' + ['activity', 'pickup', 'car', 'course'].map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + esc(kindName(k)) + '</option>'; }).join('') + '</select>';
+    if (f[2] === 'faqcat') return '<select class="input" id="' + id + '"><option value="">' + esc(t('faqNoCat')) + '</option>' + FAQ_CATS.map(function (k) { return '<option value="' + k[0] + '"' + (v === k[0] ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select>';
     if (f[2] === 'unit') return '<select class="input" id="' + id + '">' + [['once', t('once')], ['day', t('perDay')], ['week', t('perWeek')]].map(function (k) { return '<option value="' + k[0] + '"' + (v === k[0] ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select>';
     if (f[2] === 'campus') return '<select class="input" id="' + id + '"><option value="">' + esc(t('allCampuses')) + '</option>' + ['Capital', 'Encanto', 'Tarlac'].map(function (k) { return '<option' + (String(v || '').toUpperCase() === k.toUpperCase() ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>';
     if (f[2] === 'dorm') return '<select class="input" id="' + id + '"><option value="">' + esc(t('allDorms')) + '</option>' + ['capital', 'encanto', 'baydream'].map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + k.toUpperCase() + '</option>'; }).join('') + '</select>';

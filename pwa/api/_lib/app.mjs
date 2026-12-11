@@ -438,6 +438,7 @@ const routes = [
   ["POST", /^\/api\/campus\/driver$/, async ({ body }) => { supabaseOnly(); return campus.driverRide(body || {}); }],
   studentRoute("GET", /^\/api\/campus\/scores$/, ({ student }) => campus.scores(student)),
   studentRoute("POST", /^\/api\/campus\/bot$/, ({ student, body }) => campusBot.ask(student, body)),
+  studentRoute("GET", /^\/api\/campus\/bot\/faq$/, ({ student, url }) => campusBot.faqList(student, query(url, "lang"))),
 
   // ----- SMEAG Campus app: staff (office login; campus managers see their own campus only) -----
   campusStaffRoute("GET", /^\/api\/campus-admin\/requests$/, ({ campuses, url }) =>
