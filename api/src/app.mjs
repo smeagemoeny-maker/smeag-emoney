@@ -43,6 +43,7 @@ import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
 import * as smeRefund from "./smeadminRefund.mjs";
 import * as localFee from "./localFee.mjs";
+import { wiseRates } from "./fx.mjs";
 import * as outing from "./outing.mjs";
 import * as cardRelay from "./cardRelay.mjs";
 import * as staffBot from "./staffBot.mjs";
@@ -325,6 +326,8 @@ const routes = [
     // bank.`order` = staff login_id, taken from the session like charges.
     return { transaction: await backoffice.createOfficeTransaction(body, session.loginId) };
   }],
+  // Public: Wise live exchange rates for the office fee calculator (fixed currency list).
+  ["GET", /^\/api\/fx\/wise$/, ({ url }) => wiseRates(url.searchParams.get("pairs"))],
   ["GET", /^\/api\/office\/local-fee-paid$/, async ({ req, url }) => {
     const { access } = verifyRequest(req);
     assertCanUseOffice(access);
