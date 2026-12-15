@@ -110,7 +110,7 @@ td:last-child .d{text-align:right}
 <table><tbody id="lines"></tbody></table>
 <div class="cty">
 <h3>Price by country · 나라별 금액 <span class="d" id="ctyBasis"></span></h3>
-<table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th><th>≈ KRW (Wise)</th></tr></thead><tbody id="ctyLines"></tbody></table>
+<table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th><th>≈ KRW (Wise)</th><th>Local fees · 현지납부비</th></tr></thead><tbody id="ctyLines"></tbody></table>
 <p class="fx" id="fxNote">Loading Wise rates… · Wise 환율 불러오는 중…</p>
 </div>
 <div class="cm" id="cmBox">
@@ -215,10 +215,10 @@ function calc(){
  const fp=wk=>w<=3?wk*4*[.45,.65,.85][w-1]:wk*w;
  const cell=(u,wk)=>wk?`<td>${cur(u,fp(wk))}<span class="d">${cur(u,wk)}/wk</span></td>`:'<td class="na">N/A</td>';
  const krw=(u,v)=>{const x=FX[u];return x?`<td>₩${fmt(v*x)}</td>`:'<td class="na">—</td>'};
- $('ctyBasis').textContent=`· ${w}wk · ${w}주 · ${basis(w)} · tuition + dorm only · 수업료+기숙사비만`;
- $('ctyLines').innerHTML=`<tr class="kr"><td>Korea · 한국 (KRW)</td><td>₩${fmt(tu)}</td><td>${r.p?'₩'+fmt(dm):'—'}</td><td>₩${fmt(tu+dm)}</td><td>₩${fmt(tu+dm)}</td></tr>`+CTY.map(([k,nm,u],i)=>{
+ $('ctyBasis').textContent=`· ${w}wk · ${w}주 · ${basis(w)} · Total = tuition + dorm · 합계 = 수업료+기숙사비 · local fees (₱, same for every country) shown separately · 현지납부비(₱, 나라 공통)는 따로 표시`;
+ $('ctyLines').innerHTML=`<tr class="kr"><td>Korea · 한국 (KRW)</td><td>₩${fmt(tu)}</td><td>${r.p?'₩'+fmt(dm):'—'}</td><td>₩${fmt(tu+dm)}</td><td>₩${fmt(tu+dm)}</td><td>₱${fmt(ps)}</td></tr>`+CTY.map(([k,nm,u],i)=>{
   const a=c.w&&c.w[i],b=r.p?(r.w&&r.w[i]):0,ok=a&&(b||!r.p),t=ok?fp(a)+(b?fp(b):0):0;
-  return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}</td>${krw(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td>'}</tr>`}).join('');
+  return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}</td>${krw(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
  applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:''),amount:Math.round(v*100)/100}));
