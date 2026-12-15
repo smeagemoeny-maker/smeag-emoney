@@ -785,19 +785,19 @@
       var fee = (items || []).map(function (x) {
         return { name: String(x.name || x.label || '').slice(0, 60), cents: toCents(x.amount) };
       }).filter(function (x) { return x.name && x.cents > 0; });
-      if (!fee.length && !rc) return warn('No recharge or local fee items to apply.').then(function () { return false; });
+      if (!fee.length && !rc) return warn('No recharge or local fee items to apply.\n적용할 충전/현지납부비 항목이 없습니다.').then(function () { return false; });
       var total = fee.reduce(function (a, x) { return a + x.cents; }, 0);
       var after = student.balance + rc - total;
       if (after < 0) {
-        return warn('Insufficient balance.\n\nBalance: ' + money(student.balance) + ' PHP\nRecharge: +' + money(rc) +
-          ' PHP\nLocal fees: -' + money(total) + ' PHP').then(function () { return false; });
+        return warn('Insufficient balance. 잔액 부족\n\nBalance 잔액: ' + money(student.balance) + ' PHP\nRecharge 충전: +' + money(rc) +
+          ' PHP\nLocal fees 현지납부비: -' + money(total) + ' PHP').then(function () { return false; });
       }
       setSaving(true);
-      var detail = (rc ? '  Recharge: +' + money(rc) + '\n' : '') +
+      var detail = (rc ? '  Recharge 충전: +' + money(rc) + '\n' : '') +
         fee.map(function (x) { return '  ' + x.name + ': -' + money(x.cents); }).join('\n');
-      return messageBox('Apply to e-money?\n\nName: ' + student.name + '\n' + detail +
-        '\n\nNet change: ' + signedMoney(rc - total) + ' PHP\nBalance after: ' + money(after) + ' PHP',
-        'RECHARGE / LOCAL FEE', 'YesNo', 'question').then(function (answer) {
+      return messageBox('Apply to e-money? e-money에 적용할까요?\n\nName 이름: ' + student.name + '\n' + detail +
+        '\n\nNet change 순변동: ' + signedMoney(rc - total) + ' PHP\nBalance after 적용 후 잔액: ' + money(after) + ' PHP',
+        'RECHARGE / LOCAL FEE · 충전 / 현지납부비', 'YesNo', 'question').then(function (answer) {
         if (answer !== 'Yes') { setSaving(false); return false; }
         var uid = student.uid, before = student.balance;
         // Recharge first (category 'Recharge' = REPORT recharge), then the fee deductions.
@@ -814,8 +814,8 @@
           resetForm();
           showSaved(rows, isNaN(txn.balanceBefore) ? before : toCents(txn.balanceBefore), txn.id);
           setSaving(false);
-          messageBox((txn.repeated ? 'This transaction was already completed (not charged again).' : 'Saved.') +
-            '\n\nNo. ' + txn.id + '\nBalance: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
+          messageBox((txn.repeated ? 'This transaction was already completed (not charged again).\n이미 처리된 거래입니다 (다시 차감 안 됨).' : 'Saved. 저장되었습니다.') +
+            '\n\nNo. ' + txn.id + '\nBalance 잔액: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
           return true;
         }, function (ex) {
           setSaving(false);

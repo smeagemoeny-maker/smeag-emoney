@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMEAG 캐피탈 지상비 계산기</title>
+<title>SMEAG Local Fee Calculator · 지상비 계산기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,7 @@ header .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-i
 header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:600}
 header p{margin:0;opacity:.85;font-size:14px}
 </style>
-<header><div class="wrap"><h1>캐피탈 지상비 계산기</h1><p>2026 SMEAG TUITION FEE (KOREA) 기준 · 단위 원</p></div></header>
+<header><div class="wrap"><h1>Capital Fee Calculator <span style="opacity:.8;font-size:.6em">캐피탈 지상비 계산기</span></h1><p>Based on 2026 SMEAG TUITION FEE (KOREA) · KRW 기준 · 단위 원</p></div></header>
 
 <style>
 main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding-block:24px 40px}
@@ -45,19 +45,19 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 </style>
 <main><div class="wrap">
 <section class="panel" aria-label="조건 입력">
-<h2>조건</h2>
-<label for="course">코스</label>
+<h2>Options · 조건</h2>
+<label for="course">Course · 코스</label>
 <select id="course"></select>
-<label for="room">기숙사</label>
+<label for="room">Dormitory · 기숙사</label>
 <select id="room"></select>
-<label for="weeks">주수</label>
-<div class="wk"><button type="button" id="minus" aria-label="1주 줄이기">−</button><input type="number" id="weeks" min="1" max="52" value="4" inputmode="numeric"><button type="button" id="plus" aria-label="1주 늘리기">+</button></div>
+<label for="weeks">Weeks · 주수</label>
+<div class="wk"><button type="button" id="minus" aria-label="-1 week · 1주 줄이기">−</button><input type="number" id="weeks" min="1" max="52" value="4" inputmode="numeric"><button type="button" id="plus" aria-label="+1 week · 1주 늘리기">+</button></div>
 <div class="chips" id="quick"></div>
-<label class="chk"><input type="checkbox" id="comm"> 에이전시 커미션 보기</label>
-<label for="year">입학 연도 (보증금 기준)</label>
-<select id="year"><option value="2026">2026년 — 기숙사 보증금 3,000페소</option><option value="2027">2027년 — 기숙사 보증금 2,000페소</option></select>
-<label for="exName">기타 추가 항목 (선택)</label>
-<div class="row2"><input type="text" id="exName" placeholder="예: 픽업비"><input type="number" id="exAmt" placeholder="금액" inputmode="numeric"></div>
+<label class="chk"><input type="checkbox" id="comm"> Show agency commission · 에이전시 커미션 보기</label>
+<label for="year">Entry year (deposit) · 입학 연도 (보증금 기준)</label>
+<select id="year"><option value="2026">2026 — Dorm deposit ₱3,000 · 기숙사 보증금 3,000페소</option><option value="2027">2027 — Dorm deposit ₱2,000 · 기숙사 보증금 2,000페소</option></select>
+<label for="exName">Other item (optional) · 기타 추가 항목 (선택)</label>
+<div class="row2"><input type="text" id="exName" placeholder="e.g. Pickup · 예: 픽업비"><input type="number" id="exAmt" placeholder="Amount · 금액" inputmode="numeric"></div>
 </section>
 
 <style>
@@ -100,21 +100,21 @@ tr.off .it input{opacity:1}
 td:last-child .d{text-align:right}
 </style>
 <section aria-label="계산 결과">
-<div class="total"><small>예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
+<div class="total"><small>Estimated total · 예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
 <div class="panel">
 <table><tbody id="lines"></tbody></table>
 <div class="cm" id="cmBox">
-<h3>에이전시 커미션</h3>
+<h3>Agency commission · 에이전시 커미션</h3>
 <table><tbody id="cmLines"></tbody></table>
 </div>
 <div class="ph">
-<div class="rc"><label for="rcAmt">Recharge · e-money 충전 <span class="d">(직접 입력, 선택)</span></label><div class="rcin"><span>+ ₱</span><input type="number" id="rcAmt" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>
-<h3>현지납부비 (페소, 현지에서 납부)</h3>
+<div class="rc"><label for="rcAmt">Recharge · e-money 충전 <span class="d">(manual, optional · 직접 입력, 선택)</span></label><div class="rcin"><span>+ ₱</span><input type="number" id="rcAmt" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>
+<h3>Local fees (PHP, paid in the Philippines) · 현지납부비 (페소, 현지에서 납부)</h3>
 <table><tbody id="phpLines"></tbody></table>
 </div>
-<div class="acts"><button type="button" id="apply" class="apply" hidden>적용 · e-money 차감</button><button type="button" id="copy">견적 문구 복사</button><button type="button" class="ghost" id="reset">처음으로</button><span id="msg" role="status"></span></div>
+<div class="acts"><button type="button" id="apply" class="apply" hidden>Apply · 적용 (e-money)</button><button type="button" id="copy">Copy quote · 견적 문구 복사</button><button type="button" class="ghost" id="reset">Reset · 처음으로</button><span id="msg" role="status"></span></div>
 <div class="net" id="net" hidden></div>
-<p class="note">금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 비자 연장 5,130페소는 8주까지 기준이며 9주 이상은 추가 연장비를 별도 확인해야 합니다. SSP는 1회 기준이며 연장 시 추가 납부될 수 있어 유효기간 확인이 필요합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시 부과됩니다.</p>
+<p class="note">Click an amount to edit it; ↺ restores the original. Unchecked lines are left out of totals, commission and the copied quote. Recharge adds to the e-money balance; checked local fees are deducted from it when you press Apply.<br>금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 비자 연장 5,130페소는 8주까지 기준이며 9주 이상은 추가 연장비를 별도 확인해야 합니다. SSP는 1회 기준이며 연장 시 추가 납부될 수 있어 유효기간 확인이 필요합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시 부과됩니다.</p>
 </div>
 </section>
 </div></main>
@@ -129,12 +129,12 @@ const T={
  adv:{n:'IELTS / TOEFL 5.5~7.0',p:[562500,812500,1062500,1250000]}
 };
 const R={
- r1:{n:'1인실',p:[535500,773500,1011500,1190000]},
- r2:{n:'2인실',p:[459000,663000,867000,1020000]},
- r3:{n:'3인실',p:[400500,578500,756500,890000]},
- r4:{n:'4인실',p:[355500,513500,671500,790000]},
- r5:{n:'5인실',p:[328500,474500,620500,730000]},
- hotel:{n:'외부 호텔 (기숙사비 별도)',p:null}
+ r1:{n:'Single · 1인실',p:[535500,773500,1011500,1190000]},
+ r2:{n:'Double · 2인실',p:[459000,663000,867000,1020000]},
+ r3:{n:'Triple · 3인실',p:[400500,578500,756500,890000]},
+ r4:{n:'Quad · 4인실',p:[355500,513500,671500,790000]},
+ r5:{n:'5-person · 5인실',p:[328500,474500,620500,730000]},
+ hotel:{n:'Outside hotel · 외부 호텔 (기숙사비 별도)',p:null}
 };
 // 원화 항목(수업료·기숙사비·입학금)은 기본으로 체크 해제 — 필요할 때만 체크
 const KRW_OFF=['tu','dm','fee'];
@@ -144,9 +144,9 @@ const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 $('course').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('room').innerHTML=Object.entries(R).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('room').value='r3';
-$('quick').innerHTML=[1,2,3,4,8,12,16,24].map(w=>`<button type="button" data-w="${w}">${w}주</button>`).join('');
+$('quick').innerHTML=[1,2,3,4,8,12,16,24].map(w=>`<button type="button" data-w="${w}">${w}wk · ${w}주</button>`).join('');
 const price=(p,w)=>w<=3?p[w-1]:p[3]/4*w;
-const basis=w=>w<=3?`${w}주 표 금액`:`4주 ${'단가'} × ${w}/4`;
+const basis=w=>w<=3?`${w}-week rate · ${w}주 표 금액`:`4-week rate × ${w}/4 · 4주 단가 × ${w}/4`;
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,off:[...OFF],ov:OV}))}catch(e){}}
 let last='',applyItems=[];
@@ -156,32 +156,32 @@ function calc(){
  let w=parseInt($('weeks').value,10);if(!(w>=1))w=1;if(w>52)w=52;
  const c=T[$('course').value],r=R[$('room').value],hotel=!r.p;
  const tu=price(c.p,w),dm=r.p?price(r.p,w):0;
- const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'기타';
+ const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'Other · 기타';
  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const on=k=>!OFF.has(k);
- const L=[['tu','수업료',`${c.n} · ${basis(w)}`,tu,''],['dm','기숙사비',r.p?`${r.n} · ${basis(w)}`:'외부 호텔 — 별도 계산',dm,''],['fee','입학금','',FEE,'']];
+ const L=[['tu','Tuition · 수업료',`${c.n} · ${basis(w)}`,tu,''],['dm','Dormitory · 기숙사비',r.p?`${r.n} · ${basis(w)}`:'Outside hotel — separate · 외부 호텔 — 별도 계산',dm,''],['fee','Registration · 입학금','',FEE,'']];
  if(ea)L.push(['ex',en,'',ea,'']);
  const ielts=['pre','adv'].includes($('course').value);
- const P=[['book',ielts?'교재비 (IELTS/TOEFL)':'교재비 (ESL)','1회',ielts?2500:700,''],
-  ['dep','보증금',hotel?'외부 호텔':`내부 기숙사 · ${$('year').value}년`,hotel?200:($('year').value==='2027'?2000:3000),''],
-  ['ssp','SSP','1회',7800,'연장 시 추가 납부 가능 — 유효기간 확인 필요'],
-  ['sspi','SSP I-CARD','1회',4300,'']];
- if(w>=5)P.push(['visa','비자 연장','8주까지 기준',5130,w>=9?'9주 이상 — 추가 연장비 별도 확인':'']);
- if(w*7>=60)P.push(['visai','VISA I-CARD','60일 이상 체류',4300,'']);
- P.push(['pick','공항 픽업 (admin)','',1200,''],['mf','Maintenance fee (admin)',`500 × ${w}주`,500*w,'']);
- if(!hotel)P.push(['eb','E-bill 전기·수도 (admin)',`600 × ${w}주`,600*w,'']);
+ const P=[['book',ielts?'Book (IELTS/TOEFL) · 교재비':'Book (ESL) · 교재비','once · 1회',ielts?2500:700,''],
+  ['dep','Deposit · 보증금',hotel?'Outside hotel · 외부 호텔':`Dorm · 내부 기숙사 · ${$('year').value}`,hotel?200:($('year').value==='2027'?2000:3000),''],
+  ['ssp','SSP','once · 1회',7800,'May be charged again on extension — check validity · 연장 시 추가 납부 가능 — 유효기간 확인 필요'],
+  ['sspi','SSP I-CARD','once · 1회',4300,'']];
+ if(w>=5)P.push(['visa','Visa extension · 비자 연장','up to 8 weeks · 8주까지 기준',5130,w>=9?'9+ weeks — check extra extension fee · 9주 이상 — 추가 연장비 별도 확인':'']);
+ if(w*7>=60)P.push(['visai','VISA I-CARD','stay 60+ days · 60일 이상 체류',4300,'']);
+ P.push(['pick','Airport pickup · 공항 픽업 (admin)','',1200,''],['mf','Maintenance fee (admin)',`500 × ${w}wk · ${w}주`,500*w,'']);
+ if(!hotel)P.push(['eb','E-bill (electric/water) · 전기·수도 (admin)',`600 × ${w}wk · ${w}주`,600*w,'']);
  const val=x=>{x[5]=x[3];if(x[0] in OV)x[3]=OV[x[0]];};L.forEach(val);P.forEach(val);
  const g=k=>{const x=L.find(y=>y[0]===k);return x?x[3]:0};
  const tot=A=>A.reduce((a,x)=>a+(on(x[0])?x[3]:0),0);
- const row=cur=>([k,a,d,v,x,x5])=>`<tr class="${on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}" aria-label="${esc(a)} 금액">${k in OV?`<button type="button" class="rs" data-r="${k}" title="원래 금액으로" aria-label="${esc(a)} 원래 금액으로">↺</button>`:''}</span>${k in OV?`<span class="d">수정됨 · 원래 ${cur}${fmt(x5)}</span>`:''}</td></tr>`;
+ const row=cur=>([k,a,d,v,x,x5])=>`<tr class="${on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}" aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`;
  const sum=tot(L),ps=tot(P);
- $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>합계</td><td>${fmt(sum)}</td></tr>`;
- $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
- $('tot').textContent=fmt(sum)+'원';
- $('totSub').textContent=`${c.n} · ${r.n} · ${w}주 · 주당 약 ${fmt((g('tu')+g('dm'))/w)}원`;
- $('phpTot').innerHTML=`<small>+ 현지납부비 </small>₱${fmt(ps)}`;
+ $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
+ $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
+ $('tot').textContent='₩'+fmt(sum)+' 원';
+ $('totSub').textContent=`${c.n} · ${r.n} · ${w}wk · ${w}주 · per week ≈ ₩${fmt((g('tu')+g('dm'))/w)} 주당`;
+ $('phpTot').innerHTML=`<small>+ Local fees · 현지납부비 </small>₱${fmt(ps)}`;
  const cmT=on('tu')?g('tu')*.3:0,cmD=on('dm')&&r.p?g('dm')*.3:0,cmF=on('fee')?g('fee'):0,cm=cmT+cmD+cmF;
- $('cmLines').innerHTML=[[`입학금`,cmF],[`수업료 × 30%`,cmT],[r.p?`기숙사비 × 30%`:'기숙사 (외부 호텔 — 커미션 없음)',cmD]].map(([a,v])=>`<tr><td>${a}</td><td>${fmt(v)}</td></tr>`).join('')+`<tr class="sum"><td>커미션 합계</td><td>${fmt(cm)}</td></tr><tr><td>학교 순입금액 (합계 − 커미션)</td><td>${fmt(sum-cm)}</td></tr>`;
+ $('cmLines').innerHTML=[[`Registration · 입학금`,cmF],[`Tuition · 수업료 × 30%`,cmT],[r.p?`Dormitory · 기숙사비 × 30%`:'Dorm (outside hotel — no commission) · 외부 호텔 커미션 없음',cmD]].map(([a,v])=>`<tr><td>${a}</td><td>${fmt(v)}</td></tr>`).join('')+`<tr class="sum"><td>Commission total · 커미션 합계</td><td>${fmt(cm)}</td></tr><tr><td>School net (total − commission) · 학교 순입금액</td><td>${fmt(sum-cm)}</td></tr>`;
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
  applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:EN[k]+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:''),amount:Math.round(v*100)/100}));
@@ -189,9 +189,9 @@ function calc(){
  const rc=Math.max(0,Math.round((Number($('rcAmt').value)||0)*100)/100);applyItems.recharge=rc;
  const fees=applyItems.reduce((a,x)=>a+x.amount,0);
  $('net').hidden=window.parent===window;
- $('net').innerHTML=`e-money: 충전 <b style="color:#2E7D32">+₱${fmt(rc)}</b> · 차감 <b style="color:#C62828">−₱${fmt(fees)}</b> · 순변동 <b>${rc-fees>=0?'+':'−'}₱${fmt(Math.abs(rc-fees))}</b>`;
+ $('net').innerHTML=`e-money: Recharge 충전 <b style="color:#2E7D32">+₱${fmt(rc)}</b> · Deduct 차감 <b style="color:#C62828">−₱${fmt(fees)}</b> · Net 순변동 <b>${rc-fees>=0?'+':'−'}₱${fmt(Math.abs(rc-fees))}</b>`;
  const txt=(A,cur)=>A.filter(x=>on(x[0])).map(([,a,,v,x])=>`${a}: ${cur}${fmt(v)}${cur?'':'원'}${x?` (${x})`:''}`);
- last=[`[SMEAG 캐피탈 지상비 견적]`,`코스: ${c.n}`,`기숙사: ${r.n}`,`기간: ${w}주`,...txt(L,''),`합계: ${fmt(sum)}원`,``,`[현지납부비 (페소)]`,...txt(P,'₱'),`현지납부비 합계: ₱${fmt(ps)}`].join('\n');
+ last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
  save();
 }
 for(const id of ['lines','phpLines']){
@@ -206,13 +206,13 @@ $('minus').addEventListener('click',()=>setW((+$('weeks').value||1)-1));
 $('plus').addEventListener('click',()=>setW((+$('weeks').value||0)+1));
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setW(+b.dataset.w)});
 for(const id of ['course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='복사했어요'}catch(e){$('msg').textContent='복사가 막혔어요 — 표를 직접 선택해 주세요'}setTimeout(()=>$('msg').textContent='',2500)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied · 복사했어요'}catch(e){$('msg').textContent='Copy blocked — select the table manually · 복사가 막혔어요'}setTimeout(()=>$('msg').textContent='',2500)});
 $('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
 // "적용": only inside the office console popup — the parent page charges the student's e-money.
 if(window.parent!==window){
  $('apply').hidden=false;
  $('apply').addEventListener('click',()=>{
-  if(!applyItems.length&&!applyItems.recharge){$('msg').textContent='적용할 충전/현지납부비 항목이 없어요';setTimeout(()=>$('msg').textContent='',2500);return}
+  if(!applyItems.length&&!applyItems.recharge){$('msg').textContent='Nothing to apply · 적용할 충전/현지납부비 항목이 없어요';setTimeout(()=>$('msg').textContent='',2500);return}
   window.parent.postMessage({type:'smeag-calc-apply',weeks:applyItems.weeks,recharge:applyItems.recharge,items:applyItems.map(x=>({key:x.key,label:x.label,name:x.name,amount:x.amount}))},location.origin);
  });
 }
