@@ -96,6 +96,8 @@ td .w{display:block;font-size:13px;color:#c2410c}
 .it{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15px;font-weight:400;color:var(--ink);cursor:pointer}
 .it input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
 tr.off td{opacity:.45}tr.off td:last-child{text-decoration:line-through}
+tr.paid td{opacity:.5;background:#f1f3f6}tr.paid .it{cursor:not-allowed}td .pd{display:block;font-size:13px;color:#2E7D32;font-weight:600}
+.who{font-size:14px;margin:0 0 8px;color:var(--mute)}.who b{color:var(--ink)}
 tr.off .it input{opacity:1}
 .am{display:inline-flex;align-items:center;gap:2px;justify-content:flex-end}
 .amt{width:7.5em;min-height:40px;padding:6px 8px;text-align:right;font:500 16px "Space Grotesk",sans-serif;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink)}
@@ -120,6 +122,7 @@ td:last-child .d{text-align:right}
 <div class="ph">
 <div class="rc"><label for="rcAmt">Recharge · e-money 충전 <span class="d">(manual, optional · 직접 입력, 선택)</span></label><div class="rcin"><span>+ ₱</span><input type="number" id="rcAmt" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>
 <h3>Local fees (PHP, paid in the Philippines) · 현지납부비 (페소, 현지에서 납부)</h3>
+<p class="who" id="who" hidden></p>
 <table><tbody id="phpLines"></tbody></table>
 </div>
 <div class="acts"><button type="button" id="apply" class="apply" hidden>Apply to Office · 적용</button><button type="button" id="copy">Copy quote · 견적 문구 복사</button><button type="button" class="ghost" id="reset">Reset · 처음으로</button><span id="msg" role="status"></span></div>
@@ -174,6 +177,10 @@ const basis=w=>w<=3?`${w}-week rate · ${w}주 표 금액`:`4-week rate × ${w}/
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,off:[...OFF],ov:OV}))}catch(e){}}
 let last='',applyItems=[];
+// Paid local fees of the student tagged in the office (sent by the parent page): matched lines are shown
+// disabled (납부됨) and left out of totals and "적용"; unpaid lines stay active.
+let PAID=null;const PD={};
+const feeKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/icard/g,'card');
 // e-money names stored in the bank table (office grid / PAYMENT INQUIRY)
 const EN={book:'Book',dep:'Dorm deposit',ssp:'SSP',sspi:'SSP I-CARD',visa:'Visa extension',visai:'VISA I-CARD',crtv:'CRTV',pick:'Airport pickup',mf:'Maintenance fee',eb:'E-bill (electric/water)'};
 function calc(){
@@ -182,7 +189,7 @@ function calc(){
  const tu=price(c.p,w),dm=r.p?price(r.p,w):0;
  const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'Other · 기타';
  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
- const on=k=>!OFF.has(k);
+ const on=k=>!OFF.has(k)&&!(k in PD);
  const L=[['tu','Tuition · 수업료',`${c.n} · ${basis(w)}`,tu,''],['dm','Dormitory · 기숙사비',r.p?`${r.n} · ${basis(w)}`:'Outside hotel — separate · 외부 호텔 — 별도 계산',dm,''],['fee','Registration · 입학금','',FEE,'']];
  if(ea)L.push(['ex',en,'',ea,'']);
  const ielts=['pre','adv'].includes($('course').value);
@@ -199,9 +206,15 @@ function calc(){
  P.push(['pick','Airport pickup · 공항 픽업 (admin)','',1200,''],['mf','Maintenance fee (admin)',`500 × ${w}wk · ${w}주`,500*w,'']);
  if(!hotel)P.push(['eb','E-bill (electric/water) · 전기·수도 (admin)',`600 × ${w}wk · ${w}주`,600*w,'']);
  const val=x=>{x[5]=x[3];if(x[0] in OV)x[3]=OV[x[0]];};L.forEach(val);P.forEach(val);
+ const nm=k=>(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:'');
+ for(const k in PD)delete PD[k];
+ if(PAID){const used=new Set();P.forEach(x=>{const key=feeKey(nm(x[0]));for(let i=PAID.rows.length-1;i>=0;i--){if(!used.has(i)&&feeKey(PAID.rows[i].sMenu)===key){used.add(i);PD[x[0]]=PAID.rows[i];break}}})}
+ const pc=Object.keys(PD).length;
+ $('who').hidden=!PAID;
+ if(PAID)$('who').innerHTML=`Student · 학생: <b>${esc(PAID.name||PAID.uid)}</b> — paid ${pc} · 납부 ${pc}건 (grey, not counted · 회색 = 계산 제외), unpaid ${P.length-pc} · 미납 ${P.length-pc}건`;
  const g=k=>{const x=L.find(y=>y[0]===k);return x?x[3]:0};
  const tot=A=>A.reduce((a,x)=>a+(on(x[0])?x[3]:0),0);
- const row=cur=>([k,a,d,v,x,x5])=>`<tr class="${on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}" aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`;
+ const row=cur=>([k,a,d,v,x,x5])=>{const pd=PD[k];return `<tr class="${pd?'paid':on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${pd?' disabled':on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}${pd?`<span class="pd">✓ Paid · 납부됨 ₱${fmt(pd.payment)} · ${esc(String(pd.date||'').slice(0,10))}</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}"${pd?' disabled':''} aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`};
  const sum=tot(L),ps=tot(P);
  $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
  $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
@@ -223,7 +236,7 @@ function calc(){
   return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}</td>${krw(u,t)}${php(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
- applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:''),amount:Math.round(v*100)/100}));
+ applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:nm(k),amount:Math.round(v*100)/100}));
  applyItems.weeks=w;
  const rc=Math.max(0,Math.round((Number($('rcAmt').value)||0)*100)/100);applyItems.recharge=rc;
  const fees=applyItems.reduce((a,x)=>a+x.amount,0);
@@ -255,6 +268,8 @@ if(window.parent!==window){
   window.parent.postMessage({type:'smeag-calc-apply',weeks:applyItems.weeks,recharge:applyItems.recharge,items:applyItems.map(x=>({key:x.key,label:x.label,name:x.name,amount:x.amount}))},location.origin);
  });
 }
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;const d=e.data;
+ if(d&&d.type==='smeag-calc-paid'){PAID=d.uid?{uid:d.uid,name:d.name,rows:d.rows||[]}:null;calc()}});
 load();calc();
 async function loadFx(){
  const n=$('fxNote');

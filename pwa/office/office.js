@@ -878,13 +878,16 @@
         setSaving(false);
         if (!student || student.uid !== uid) return false;
         var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
-        var used = {};
+        var used = {}, have = {};
+        var keepSaved = lines.filter(function (l) { return l.saved; });
+        keepSaved.forEach(function (l) { have[l.table + ':' + l.bankId] = true; });
         var out = rc ? [{ type: 'INCREASE', mainMenu: 'Recharge', subMenu: 'Recharge', unitPrice: rc, qty: 1, amount: rc, memo: null, include: true }] : [];
         fee.forEach(function (x) {
           var hit = null;
           for (var k = paid.length - 1; k >= 0; k--) {
             if (!used[k] && feeKey(paid[k].sMenu) === feeKey(x.name)) { hit = paid[k]; used[k] = true; break; }
           }
+          if (hit && have[hit.table + ':' + hit.id]) return;
           if (hit) {
             var c = toCents(hit.payment);
             out.push({ type: 'DECREASE', mainMenu: hit.mMenu || 'LOCAL FEE', subMenu: hit.sMenu || x.name, unitPrice: c, qty: hit.qty || 1, amount: -c, memo: null,
@@ -893,7 +896,7 @@
             out.push({ type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: x.name, unitPrice: x.cents, qty: 1, amount: -x.cents, memo: null, include: true });
           }
         });
-        lines = out;
+        lines = keepSaved.concat(out);
         clearInputs();
         refreshGrid(false);
         var left = pendingLines().length, done = out.length - left;
@@ -935,7 +938,18 @@
       });
     }
 
-    return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, focusUid: function () { txtUid.focus(); } };
+    // For the 지상비 계산기 popup: the tagged student and the fees already paid (charges in the office-menu categories).
+    function paidFees() {
+      if (!student) return Promise.resolve({ uid: null });
+      var s = student;
+      return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(s.uid)).then(function (res) {
+        var rows = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; })
+          .map(function (r) { return { sMenu: r.sMenu, mMenu: r.mMenu, payment: r.payment, date: r.date }; });
+        return { uid: s.uid, name: s.name, rows: rows };
+      }, function () { return { uid: s.uid, name: s.name, rows: [] }; });
+    }
+
+    return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, paidFees: paidFees, focusUid: function () { txtUid.focus(); } };
   }
 
   /* ================= mobile layout (office-mobile.css) ================= */

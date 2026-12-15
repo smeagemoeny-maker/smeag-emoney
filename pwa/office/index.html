@@ -126,8 +126,17 @@
 (function () {
   var layer = document.getElementById('calcLayer'), fr = document.getElementById('calcFrame');
   function close() { layer.hidden = true; }
+  // Send the tagged student's paid fees: paid lines show disabled in the calculator, unpaid ones are counted.
+  var frReady = false;
+  function sendPaid() {
+    if (!frReady || !window.OfficeMenu || !window.OfficeMenu.paidFees) return;
+    window.OfficeMenu.paidFees().then(function (d) {
+      if (fr.contentWindow) fr.contentWindow.postMessage({ type: 'smeag-calc-paid', uid: d.uid, name: d.name, rows: d.rows }, location.origin);
+    });
+  }
+  fr.addEventListener('load', function () { frReady = true; sendPaid(); });
   document.getElementById('btnCalc').addEventListener('click', function () {
-    if (!fr.src) fr.src = 'calculator.html';
+    if (!fr.src) fr.src = 'calculator.html'; else sendPaid();
     layer.hidden = false;
   });
   document.getElementById('calcClose').addEventListener('click', close);
