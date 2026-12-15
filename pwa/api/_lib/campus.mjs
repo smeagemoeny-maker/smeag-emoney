@@ -657,6 +657,18 @@ const REVIEW_REWARDS = [
 ];
 const REVIEW_REWARD_LABEL = tx("Reward", "혜택", "特典", "優惠", "Ưu đãi", "Бонус", "优惠", "Beneficio");
 
+// Stay-out form: weekday outings need the manager's permission in person (shown above the form).
+const STAYOUT_WEEKDAY_NOTE = tx(
+  "If you plan to travel or go out on weekdays, ask your manager for permission at the main office (9:00 AM - 6:00 PM only).",
+  "평일에 여행·외출할 계획이면 메인 오피스에서 담당 매니저에게 허가를 받아야 합니다 (09:00~18:00만 가능).",
+  "平日に旅行・外出する予定がある場合は、メインオフィスで担当マネージャーの許可を受けてください(09:00〜18:00のみ)。",
+  "平日若要旅行或外出，請到主辦公室向負責經理申請許可(僅限09:00~18:00)。",
+  "Nếu định đi du lịch hoặc ra ngoài vào ngày thường, hãy xin phép quản lý tại văn phòng chính (chỉ 9:00 - 18:00).",
+  "Если вы планируете поездку или выход в будни, получите разрешение у своего менеджера в главном офисе (только с 9:00 до 18:00).",
+  "平日如要旅行或外出，请到主办公室向负责经理申请许可(仅限09:00~18:00)。",
+  "Si piensas viajar o salir entre semana, pide permiso a tu encargado en la oficina principal (solo de 9:00 a 18:00).",
+);
+
 export const REQUEST_TYPES = {
   activity: {
     group: "life", en: "Activity sign-up", ko: "액티비티 신청", catalog: "activity",
@@ -706,13 +718,17 @@ export const REQUEST_TYPES = {
   overnight: {
     // pair: this field and the next one share a row in the app.
     group: "life", ...tx("Stay-out permission", "외박 신청서", "外泊申請", "外宿申請", "Xin ngủ ngoài", "Ночёвка вне кампуса", "外宿申请", "Permiso para dormir fuera"),
+    intro: [STAYOUT_WEEKDAY_NOTE],
     fields: [
-      f("destination", "text", "Where are you staying?", "숙박 장소", { max: 120, pair: true }),
-      f("attachment", "file", "Attach a file", "파일 첨부", { ...optional, ...tx("Attach a file", "파일 첨부", "ファイル添付", "附加檔案", "Đính kèm tệp", "Прикрепить файл", "附加文件", "Adjuntar archivo") }),
-      f("leaveDate", "date", "Leave date", "외박 시작일", { min: "today", pair: true }),
-      f("leaveTime", "time", "Leave time", "시작 시간", { step: 30, ...tx("Leave time", "시작 시간", "出発時間", "出發時間", "Giờ đi", "Время ухода", "出发时间", "Hora de salida") }),
-      f("returnDate", "date", "Return date", "복귀일", { min: "today", pair: true }),
-      f("returnTime", "time", "Return time", "복귀 시간", { step: 30, ...tx("Return time", "복귀 시간", "帰寮時間", "返回時間", "Giờ về", "Время возвращения", "返回时间", "Hora de regreso") }),
+      f("campus", "select", "Campus", "캠퍼스", {
+        ...tx("Campus", "캠퍼스", "キャンパス", "校區", "Cơ sở", "Кампус", "校区", "Campus"), prefill: "campus", pair: true,
+        options: [opt("capital", "SMEAG CAPITAL", "SMEAG CAPITAL"), opt("encanto", "ENCANTO", "ENCANTO"), opt("baydream", "BAYDREAM", "BAYDREAM")],
+      }),
+      f("room", "text", "Room number", "방 번호", { max: 10, ...tx("Room number", "방 번호", "部屋番号", "房號", "Số phòng", "Номер комнаты", "房号", "Número de habitación") }),
+      f("passportName", "text", "Name (as on passport)", "여권 영문 이름", {
+        max: 80, pair: true, ...tx("Name (as on passport)", "여권 영문 이름", "パスポートの氏名", "護照英文姓名", "Họ tên (theo hộ chiếu)", "Имя (как в паспорте)", "护照英文姓名", "Nombre (como en el pasaporte)"),
+      }),
+      f("nationality", "text", "Nationality", "국적", { max: 40, ...tx("Nationality", "국적", "国籍", "國籍", "Quốc tịch", "Гражданство", "国籍", "Nacionalidad") }),
       f("contactType", "select", "Contact while away", "외박 중 연락처", {
         ...tx("Contact while away", "외박 중 연락처", "外泊中の連絡先", "外宿期間聯絡方式", "Liên lạc khi vắng mặt", "Связь на время отсутствия", "外宿期间联系方式", "Contacto mientras estás fuera"), pair: true,
         options: [
@@ -722,7 +738,47 @@ export const REQUEST_TYPES = {
         ],
       }),
       f("contact", "text", "Number / ID", "번호 / ID", { max: 60, ...tx("Number / ID", "번호 / ID", "番号 / ID", "號碼 / ID", "Số / ID", "Номер / ID", "号码 / ID", "Número / ID") }),
+      f("stayNight", "select", "When are you staying out?", "외박하는 날", {
+        ...tx("When are you staying out?", "외박하는 날", "外泊する日", "外宿日期", "Bạn ngủ ngoài khi nào?", "Когда вы ночуете вне кампуса?", "外宿日期", "¿Cuándo duermes fuera?"),
+        options: [
+          { value: "friday", ...tx("Friday night", "금요일 밤", "金曜日の夜", "週五晚上", "Tối thứ Sáu", "Пятница (ночь)", "周五晚上", "Viernes por la noche") },
+          { value: "saturday", ...tx("Saturday night", "토요일 밤", "土曜日の夜", "週六晚上", "Tối thứ Bảy", "Суббота (ночь)", "周六晚上", "Sábado por la noche") },
+          { value: "sunday", ...tx("Sunday night", "일요일 밤", "日曜日の夜", "週日晚上", "Tối Chủ nhật", "Воскресенье (ночь)", "周日晚上", "Domingo por la noche") },
+          { value: "other", ...tx("Other", "기타", "その他", "其他", "Khác", "Другое", "其他", "Otro") },
+        ],
+      }),
+      f("stayNightOther", "text", "Other (which night?)", "기타 (외박하는 날)", {
+        max: 80, showWhen: { stayNight: "other" }, ...tx("Other (which night?)", "기타 (외박하는 날)", "その他(外泊する日)", "其他(外宿日期)", "Khác (đêm nào?)", "Другое (какая ночь?)", "其他(外宿日期)", "Otro (¿qué noche?)"),
+      }),
+      f("leaveDate", "date", "Leave date", "외박 시작일", { min: "today", pair: true }),
+      f("leaveTime", "time", "Leave time", "시작 시간", { step: 30, ...tx("Leave time", "시작 시간", "出発時間", "出發時間", "Giờ đi", "Время ухода", "出发时间", "Hora de salida") }),
+      f("returnDate", "date", "Return date", "복귀일", { min: "today", pair: true }),
+      f("returnTime", "time", "Return time", "복귀 시간", { step: 30, ...tx("Return time", "복귀 시간", "帰寮時間", "返回時間", "Giờ về", "Время возвращения", "返回时间", "Hora de regreso") }),
+      f("travelTo", "select", "Travel destination", "여행지", {
+        ...tx("Travel destination", "여행지", "旅行先", "旅遊地點", "Điểm đến", "Куда едете", "旅游地点", "Destino"),
+        options: [
+          opt("cebu_city", "Cebu City", "세부 시티"), opt("mactan", "Mactan", "막탄"),
+          { value: "south_tour", ...tx("South tour", "남부 투어", "南部ツアー", "南部之旅", "Tour miền Nam", "Южный тур", "南部之旅", "Tour del sur") },
+          { value: "north_tour", ...tx("North tour", "북부 투어", "北部ツアー", "北部之旅", "Tour miền Bắc", "Северный тур", "北部之旅", "Tour del norte") },
+          opt("bohol", "Bohol", "보홀"), opt("camotes", "Camotes", "카모테스"),
+          { value: "other", ...tx("Other", "기타", "その他", "其他", "Khác", "Другое", "其他", "Otro") },
+        ],
+      }),
+      f("travelToOther", "text", "Other destination", "기타 여행지", {
+        max: 120, showWhen: { travelTo: "other" }, ...tx("Other destination", "기타 여행지", "その他の旅行先", "其他地點", "Điểm đến khác", "Другое место", "其他地点", "Otro destino"),
+      }),
+      f("stayPlace", "text", "Where you stay (hotel / Airbnb address)", "숙박 장소 (호텔 / 에어비앤비 주소)", {
+        max: 200, ...tx("Where you stay (hotel / Airbnb address)", "숙박 장소 (호텔 / 에어비앤비 주소)", "宿泊先(ホテル / Airbnbの住所)", "住宿地點(飯店 / Airbnb地址)", "Nơi ở (địa chỉ khách sạn / Airbnb)", "Где остановитесь (адрес отеля / Airbnb)", "住宿地点(酒店 / Airbnb地址)", "Alojamiento (dirección del hotel / Airbnb)"),
+      }),
+      f("earlyGo", "select", "Early go permission", "조기 외출 허가", {
+        ...tx("Early go permission", "조기 외출 허가", "早退許可", "提早外出許可", "Xin phép đi sớm", "Разрешение уйти раньше", "提早外出许可", "Permiso para salir antes"),
+        options: [
+          { value: "no", ...tx("I don't need it", "필요 없음", "必要ありません", "不需要", "Tôi không cần", "Не нужно", "不需要", "No lo necesito") },
+          { value: "yes", ...tx("I need it, so I will contact the student manager", "필요함 (학생 매니저에게 연락하겠습니다)", "必要です(学生マネージャーに連絡します)", "需要(我會聯絡學生經理)", "Tôi cần, tôi sẽ liên hệ quản lý học viên", "Нужно, я свяжусь с менеджером студентов", "需要(我会联系学生经理)", "Sí, contactaré con el encargado de estudiantes") },
+        ],
+      }),
       f("companion", "text", "Going with (names)", "동행자", { ...optional, max: 120 }),
+      f("attachment", "file", "Attach a file", "파일 첨부", { ...optional, ...tx("Attach a file", "파일 첨부", "ファイル添付", "附加檔案", "Đính kèm tệp", "Прикрепить файл", "附加文件", "Adjuntar archivo") }),
       f("note", "textarea", "Note", "메모", optional),
     ],
   },

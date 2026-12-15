@@ -10,7 +10,9 @@ const { validatePayload } = _test;
 const day = phToday();
 const next = new Date(Date.parse(day) + 864e5).toISOString().slice(0, 10);
 const person = { id: 42 };
-const base = { destination: "Bohol", leaveDate: day, leaveTime: "18:00", returnDate: next, returnTime: "20:30", contactType: "kakao", contact: "smeag_kim" };
+const base = {
+  campus: "capital", room: "512", passportName: "KIM MINSU", nationality: "Korea", stayNight: "saturday", travelTo: "bohol",
+  stayPlace: "Bohol Beach Resort, Panglao", earlyGo: "no", leaveDate: day, leaveTime: "18:00", returnDate: next, returnTime: "20:30", contactType: "kakao", contact: "smeag_kim" };
 const check = (extra) => validatePayload("overnight", { ...base, ...extra }, { person });
 
 test("leave and return need a date and a half-hour time, and the return comes after the leave", () => {
@@ -33,4 +35,15 @@ test("an attachment must be a file this student uploaded", () => {
   assert.equal(check({ attachment: "42/20261209151500_ab12cd34.jpg" }).attachment, "42/20261209151500_ab12cd34.jpg");
   assert.throws(() => check({ attachment: "7/20261209151500_ab12cd34.jpg" }), /Attach the file again/);
   assert.throws(() => check({ attachment: "42/../secret.pdf" }), /Attach the file again/);
+});
+
+test("stay-out night and destination: 'other' asks for the text, the listed choices do not", () => {
+  assert.equal(check({}).stayNightOther, undefined);
+  assert.throws(() => check({ stayNight: "other" }), /which night/);
+  assert.equal(check({ stayNight: "other", stayNightOther: "Holiday Monday" }).stayNightOther, "Holiday Monday");
+  assert.throws(() => check({ travelTo: "other" }), /Other destination is required/);
+  assert.equal(check({ travelTo: "other", travelToOther: "Siquijor" }).travelToOther, "Siquijor");
+  assert.throws(() => check({ travelTo: "manila" }), /valid travel destination/);
+  assert.throws(() => check({ earlyGo: "" }), /Early go permission is required/);
+  assert.throws(() => check({ passportName: "" }), /as on passport/);
 });
