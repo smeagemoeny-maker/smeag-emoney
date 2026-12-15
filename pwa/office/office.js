@@ -470,7 +470,11 @@
 
     // EXCEPTION lines are recorded but do not change the balance (production: transaction_type 'exception').
     function balanceEffect(l) { return l.type === 'EXCEPTION' ? 0 : l.amount; }
-    function netChange() { return lines.reduce(function (a, l) { return a + balanceEffect(l); }, 0); }
+    // A line is either saved (already in the DB: checkbox shown checked + locked) or pending.
+    // Pending lines are sent by CONFIRM only while their checkbox is checked (unchecked = left out).
+    function isPending(l) { return !l.saved && l.include !== false; }
+    function pendingLines() { return lines.filter(isPending); }
+    function netChange() { return pendingLines().reduce(function (a, l) { return a + balanceEffect(l); }, 0); }
 
     /* ---- student ---- */
     function loadStudent(uid) {
@@ -635,45 +639,72 @@
       var p = type === 'EXCEPTION' ? inputDialog('! EXCEPTION', 'Reason for exception:') : Promise.resolve(undefined);
       p.then(function (memo) {
         if (type === 'EXCEPTION' && memo === null) return;   // cancelled
-        lines.push({ type: type, mainMenu: cat, subMenu: item.name, unitPrice: price, qty: qty, amount: amount, memo: memo || null, afterBalance: 0 });
+        lines.push({ type: type, mainMenu: cat, subMenu: item.name, unitPrice: price, qty: qty, amount: amount, memo: memo || null, afterBalance: 0, include: true });
         refreshGrid(true);
         setQty(1);
       });
     }
 
+    // REMOVE ITEM: the selected row — a pending row leaves the grid; a saved row is taken back from the DB
+    // (that line only, balance restored). With no row selected, every unchecked pending row is removed.
     function removeSelected() {
-      if (currentIndex < 0 || currentIndex >= lines.length) { warn('Select an item to remove.'); return; }
-      lines.splice(currentIndex, 1);
-      refreshGrid(true);
+      if (saving) return;
+      if (currentIndex < 0 || currentIndex >= lines.length) {
+        var off = lines.filter(function (l) { return !l.saved && l.include === false; });
+        if (!off.length) { warn('Select an item to remove.\n삭제할 줄을 선택하세요.'); return; }
+        lines = lines.filter(function (l) { return off.indexOf(l) < 0; });
+        refreshGrid(false);
+        return;
+      }
+      var l = lines[currentIndex];
+      if (!l.saved) { lines.splice(currentIndex, 1); refreshGrid(true); return; }
+      undoSavedLine(l);
     }
 
     /* ---- grid ---- */
-    function refreshGrid(selectLast) {
+    function refreshGrid(selectLast, keepIndex) {
       var running = student ? student.balance : 0;
       var html = '';
       lines.forEach(function (l, i) {
-        running += balanceEffect(l);
-        l.afterBalance = running;
+        var pend = isPending(l), shown;
+        if (l.saved) shown = money(l.afterBalance);
+        else if (pend) { running += balanceEffect(l); l.afterBalance = running; shown = money(running); }
+        else shown = '—';
         var sign = l.amount >= 0 ? '+' : '-';
-        var tip = l.memo ? ' title="' + escapeHtml('Reason: ' + l.memo) + '"' : '';
-        html += '<tr data-i="' + i + '" class="t-' + l.type.toLowerCase() + '"' + tip + '>' +
-          '<td class="rh"></td>' +
-          '<td data-i18n="data">' + l.type + '</td>' +
+        var tip = l.saved ? 'Saved · 등록됨' + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
+          : (l.memo ? 'Reason: ' + l.memo : '');
+        var box = l.saved
+          ? '<input type="checkbox" class="g-chk paid" checked disabled aria-label="Saved · 등록됨">'
+          : '<input type="checkbox" class="g-chk" data-c="' + i + '"' + (pend ? ' checked' : '') + ' aria-label="Include · 포함">';
+        html += '<tr data-i="' + i + '" class="t-' + l.type.toLowerCase() + (l.saved ? ' t-saved' : '') + (!l.saved && !pend ? ' t-off' : '') + '"' +
+          (tip ? ' title="' + escapeHtml(tip) + '"' : '') + '>' +
+          '<td class="rh">' + box + '</td>' +
+          '<td data-i18n="data">' + l.type + (l.saved ? ' ✓' : '') + '</td>' +
           '<td data-i18n="data">' + escapeHtml(l.mainMenu) + '</td>' +
           '<td data-i18n="data">' + escapeHtml(l.subMenu) + '</td>' +
           '<td class="r">' + sign + money(l.unitPrice) + '</td>' +
           '<td class="c">' + l.qty + '</td>' +
-          '<td class="r">' + money(running) + '</td></tr>';
+          '<td class="r">' + shown + '</td></tr>';
       });
       gridBody.innerHTML = html;
+      var keep = keepIndex != null && keepIndex < lines.length ? keepIndex : -1;
       currentIndex = -1;
-      if (selectLast && lines.length > 0) {
+      if (keep >= 0) setCurrent(keep);
+      else if (selectLast && lines.length > 0) {
         setCurrent(lines.length - 1);
         var last = gridBody.lastElementChild;
         if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
       }
       updateTotals();
     }
+    gridBody.addEventListener('change', function (e) {
+      var c = e.target.getAttribute && e.target.getAttribute('data-c');
+      if (c === null || c === undefined || saving) return;
+      var l = lines[parseInt(c, 10)];
+      if (!l || l.saved) return;
+      l.include = e.target.checked;
+      refreshGrid(false, currentIndex);
+    });
 
     function setCurrent(i) {
       currentIndex = i;
@@ -693,8 +724,19 @@
       if (e.key === 'ArrowUp') { e.preventDefault(); setCurrent(Math.max(0, currentIndex - 1)); }
     });
 
+    // CONFIRM shows how many lines are still to be saved; with none left (all saved / empty) it is disabled.
+    var btnConfirm = el('btnConfirm');
+    var confirmCnt = document.createElement('span');
+    confirmCnt.className = 'confirm-cnt';
+    confirmCnt.setAttribute('data-noi18n', '');
+    btnConfirm.appendChild(confirmCnt);
     function updateTotals() {
-      lblNet.textContent = 'NET CHANGE: ' + signedMoney(netChange()) + ' PHP';
+      var n = pendingLines().length, paid = lines.filter(function (l) { return l.saved; }).length;
+      lblNet.textContent = 'NET CHANGE: ' + signedMoney(netChange()) + ' PHP' + (paid ? '  ·  SAVED ✓ ' + paid : '');
+      confirmCnt.textContent = n ? String(n) : '';
+      confirmCnt.hidden = !n;
+      btnConfirm.disabled = saving || n === 0;
+      btnConfirm.title = n ? n + ' line(s) left to save · 저장할 줄 ' + n + '개' : 'Nothing left to save · 저장할 줄 없음';
     }
 
     /* ---- confirm / reset ---- */
@@ -702,6 +744,7 @@
       saving = on;
       ['btnConfirm', 'btnDefault', 'btnIncrease', 'btnDecrease', 'btnException', 'btnRemove'].forEach(function (id) { el(id).disabled = on; });
       txtUid.readOnly = on;
+      if (!on) updateTotals();
     }
 
     // Idempotency key for CONFIRM: the same cart (same student + same lines) keeps the same key until it
@@ -715,14 +758,16 @@
     function confirmTransaction() {
       if (saving) return;
       if (!student) { warn('Please scan/enter UID first.'); return; }
-      if (lines.length === 0) { warn('No items to confirm.'); return; }
+      var todo = pendingLines();
+      if (todo.length === 0) { warn('No items to confirm.\n저장할 항목이 없습니다.'); return; }
+      if (student.balance + netChange() < 0) { warn('Insufficient balance. 잔액 부족\n\nBalance 잔액: ' + money(student.balance) + ' PHP\nNet change 순변동: ' + signedMoney(netChange()) + ' PHP'); return; }
       var net = signedMoney(netChange());
       setSaving(true);
-      messageBox('Confirm transaction?\n\nName: ' + student.name + '\nNet change: ' + net + ' PHP',
+      messageBox('Confirm transaction? 저장할까요?\n\nName 이름: ' + student.name + '\nLines 줄: ' + todo.length + '\nNet change 순변동: ' + net + ' PHP',
         'CONFIRM TRANSACTION', 'YesNo', 'question').then(function (answer) {
         if (answer !== 'Yes') { setSaving(false); return; }
         var uid = student.uid;
-        var payload = lines.map(function (l) {
+        var payload = todo.map(function (l) {
           return { type: l.type, mMenu: l.mainMenu, sMenu: l.subMenu, unitPrice: l.unitPrice / 100, qty: l.qty };
         });
         var sig = uid.toUpperCase() + '|' + JSON.stringify(payload);
@@ -730,11 +775,21 @@
         return api.saveTransaction(uid, payload, pendingConfirm.key).then(function (res) {
           pendingConfirm = null;
           var txn = res.transaction;
+          var ids = txn.bankIds || [];
+          // Keep the saved lines in the grid (checked + locked); unchecked pending lines are dropped.
+          var run = toCents(txn.balanceBefore);
+          todo.forEach(function (l, k) {
+            run += balanceEffect(l);
+            l.saved = true; l.afterBalance = run; l.paidAt = new Date().toISOString();
+            l.bankId = ids.length === todo.length ? ids[k] : null; l.table = 'bank';
+          });
+          lines = lines.filter(function (l) { return l.saved; });
           if (student && student.uid === uid) student.balance = toCents(txn.balanceAfter);
           updateStudentLabels();
-          resetForm();
+          clearInputs();
+          refreshGrid(false);
           setSaving(false);
-          return messageBox((txn.repeated ? 'This transaction was already completed (not charged again).' : 'Transaction completed.') + '\n\nNo. ' + txn.id + '\nBalance: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
+          return messageBox((txn.repeated ? 'This transaction was already completed (not charged again).\n이미 처리된 거래입니다.' : 'Transaction completed. 저장되었습니다.') + '\n\nNo. ' + txn.id + '\nBalance 잔액: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
         }, function (ex) {
           setSaving(false);
           return messageBox('Transaction failed.\n\n' + ex.message, 'SMEAG', 'OK', 'error');
@@ -742,13 +797,17 @@
       });
     }
 
-    function resetForm() {
-      lines = [];
+    function clearInputs() {
       cboCategory.value = '';
       itemsCache = [];
       fillSelect(cboItem, []);
       txtPrice.value = '0.00';
       setQty(1);
+    }
+
+    function resetForm() {
+      lines = [];
+      clearInputs();
       refreshGrid(false);
     }
 
@@ -774,66 +833,79 @@
     updateStudentLabels();
     updateTotals();
 
-    // 지상비 계산기 "적용": charge the checked local-fee lines (PHP) to the current student's e-money at once
-    // (one DECREASE transaction, same API/RPC as CONFIRM), then show the saved lines in the grid.
-    var feeConfirm = null; // { sig, key } — same idempotency rule as CONFIRM
+    // 지상비 계산기 "적용": the calculator's lines go into the grid. Local fees this card already paid
+    // (same item name in bank/beforebank, category LOCAL FEE) come in checked + locked; the rest are pending
+    // (checked = will be saved). CONFIRM saves the pending ones; it shows how many are left.
     function applyLocalFees(items, recharge) {
       if (saving) return Promise.resolve(false);
-      if (!student) return warn('Please scan/enter UID first.').then(function () { txtUid.focus(); return false; });
-      if (lines.length) return warn('Confirm or reset the items already in the grid first.').then(function () { return false; });
+      if (!student) return warn('Please scan/enter UID first.\nUID를 먼저 입력하세요.').then(function () { txtUid.focus(); return false; });
+      if (pendingLines().length) return warn('Confirm or reset the items already in the grid first.\n그리드에 저장 안 된 줄이 있습니다. 먼저 CONFIRM 또는 DEFAULT 하세요.').then(function () { return false; });
       var rc = Math.max(0, toCents(recharge));
       var fee = (items || []).map(function (x) {
         return { name: String(x.name || x.label || '').slice(0, 60), cents: toCents(x.amount) };
       }).filter(function (x) { return x.name && x.cents > 0; });
       if (!fee.length && !rc) return warn('No recharge or local fee items to apply.\n적용할 충전/현지납부비 항목이 없습니다.').then(function () { return false; });
-      var total = fee.reduce(function (a, x) { return a + x.cents; }, 0);
-      var after = student.balance + rc - total;
-      if (after < 0) {
-        return warn('Insufficient balance. 잔액 부족\n\nBalance 잔액: ' + money(student.balance) + ' PHP\nRecharge 충전: +' + money(rc) +
-          ' PHP\nLocal fees 현지납부비: -' + money(total) + ' PHP').then(function () { return false; });
-      }
+      var uid = student.uid;
       setSaving(true);
-      var detail = (rc ? '  Recharge 충전: +' + money(rc) + '\n' : '') +
-        fee.map(function (x) { return '  ' + x.name + ': -' + money(x.cents); }).join('\n');
-      return messageBox('Apply to e-money? e-money에 적용할까요?\n\nName 이름: ' + student.name + '\n' + detail +
-        '\n\nNet change 순변동: ' + signedMoney(rc - total) + ' PHP\nBalance after 적용 후 잔액: ' + money(after) + ' PHP',
-        'RECHARGE / LOCAL FEE · 충전 / 현지납부비', 'YesNo', 'question').then(function (answer) {
-        if (answer !== 'Yes') { setSaving(false); return false; }
-        var uid = student.uid, before = student.balance;
-        // Recharge first (category 'Recharge' = REPORT recharge), then the fee deductions.
-        var rows = (rc ? [{ type: 'INCREASE', mMenu: 'Recharge', sMenu: 'Recharge', cents: rc }] : [])
-          .concat(fee.map(function (x) { return { type: 'DECREASE', mMenu: 'LOCAL FEE', sMenu: x.name, cents: x.cents }; }));
-        var payload = rows.map(function (r) { return { type: r.type, mMenu: r.mMenu, sMenu: r.sMenu, unitPrice: r.cents / 100, qty: 1 }; });
-        var sig = uid.toUpperCase() + '|' + JSON.stringify(payload);
-        if (!feeConfirm || feeConfirm.sig !== sig) feeConfirm = { sig: sig, key: newClientKey() };
-        return api.saveTransaction(uid, payload, feeConfirm.key).then(function (res) {
-          feeConfirm = null;
-          var txn = res.transaction;
-          if (student && student.uid === uid) student.balance = toCents(txn.balanceAfter);
-          updateStudentLabels();
-          resetForm();
-          showSaved(rows, isNaN(txn.balanceBefore) ? before : toCents(txn.balanceBefore), txn.id);
-          setSaving(false);
-          messageBox((txn.repeated ? 'This transaction was already completed (not charged again).\n이미 처리된 거래입니다 (다시 차감 안 됨).' : 'Saved. 저장되었습니다.') +
-            '\n\nNo. ' + txn.id + '\nBalance 잔액: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
-          return true;
-        }, function (ex) {
-          setSaving(false);
-          return messageBox('Transaction failed.\n\n' + ex.message, 'SMEAG', 'OK', 'error').then(function () { return false; });
+      return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(uid)).then(function (res) {
+        setSaving(false);
+        if (!student || student.uid !== uid) return false;
+        var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
+        var used = {};
+        var out = rc ? [{ type: 'INCREASE', mainMenu: 'Recharge', subMenu: 'Recharge', unitPrice: rc, qty: 1, amount: rc, memo: null, include: true }] : [];
+        fee.forEach(function (x) {
+          var hit = null;
+          for (var k = paid.length - 1; k >= 0; k--) {
+            if (!used[k] && paid[k].sMenu === x.name) { hit = paid[k]; used[k] = true; break; }
+          }
+          if (hit) {
+            var c = toCents(hit.payment);
+            out.push({ type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: x.name, unitPrice: c, qty: hit.qty || 1, amount: -c, memo: null,
+              saved: true, bankId: hit.id, table: hit.table, afterBalance: toCents(hit.balanceAfter), paidAt: hit.date });
+          } else {
+            out.push({ type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: x.name, unitPrice: x.cents, qty: 1, amount: -x.cents, memo: null, include: true });
+          }
         });
+        lines = out;
+        clearInputs();
+        refreshGrid(false);
+        var left = pendingLines().length, done = out.length - left;
+        if (!left) messageBox('All items are already paid. 모두 이미 납부되었습니다.', 'SMEAG', 'OK', 'info');
+        else if (done) messageBox(done + ' item(s) already paid (checked). ' + left + ' left — press CONFIRM to save.\n' +
+          done + '개는 이미 납부(체크 표시), ' + left + '개 남음 — CONFIRM을 눌러 저장하세요.', 'SMEAG', 'OK', 'info');
+        return true;
+      }, function (ex) {
+        setSaving(false);
+        return messageBox('Could not load paid items.\n납부 내역을 불러오지 못했습니다.\n\n' + ex.message, 'SMEAG', 'OK', 'error').then(function () { return false; });
       });
     }
-    // Read-only rows for a transaction already saved (not in `lines`, so CONFIRM cannot send them again).
-    function showSaved(rows, startCents, txnId) {
-      var running = startCents, net = 0;
-      gridBody.innerHTML = rows.map(function (r) {
-        var d = r.type === 'INCREASE' ? r.cents : -r.cents;
-        running += d; net += d;
-        return '<tr class="t-' + r.type.toLowerCase() + ' t-saved" title="Saved · No. ' + escapeHtml(String(txnId)) + '"><td class="rh"></td>' +
-          '<td>' + r.type + ' ✓</td><td>' + escapeHtml(r.mMenu) + '</td><td>' + escapeHtml(r.sMenu) + '</td>' +
-          '<td class="r">' + (d >= 0 ? '+' : '-') + money(r.cents) + '</td><td class="c">1</td><td class="r">' + money(running) + '</td></tr>';
-      }).join('');
-      lblNet.textContent = 'SAVED No. ' + txnId + ': ' + signedMoney(net) + ' PHP';
+
+    // REMOVE ITEM on a saved line: take that line back from the DB (balance restored, later rows re-chained).
+    function undoSavedLine(l) {
+      if (!student) return;
+      if (!l.bankId || l.table !== 'bank') { warn('This saved line cannot be removed here (no row id or already archived).\n이 줄은 여기서 삭제할 수 없습니다.'); return; }
+      var uid = student.uid;
+      setSaving(true);
+      messageBox('Remove saved line? 저장된 줄을 삭제할까요?\n\n' + l.mainMenu + ' / ' + l.subMenu + ': ' + signedMoney(l.amount) + ' PHP\n\n' +
+        'It is deleted from the database and the balance goes back.\nDB에서 삭제되고 잔액이 원래대로 돌아갑니다.',
+        'REMOVE · 삭제', 'YesNo', 'warning').then(function (answer) {
+        if (answer !== 'Yes') { setSaving(false); return; }
+        return api.request('POST', '/api/office/transactions/undo', { uid: uid, bankIds: [l.bankId] }).then(function (res) {
+          var u = res.undo;
+          lines = lines.filter(function (x) { return x !== l; });
+          (u.rechained || []).forEach(function (r) {
+            lines.forEach(function (x) { if (x.saved && x.bankId === r.id) x.afterBalance = toCents(r.totalmoney); });
+          });
+          if (student && student.uid === uid) student.balance = toCents(u.balanceAfter);
+          updateStudentLabels();
+          setSaving(false);
+          refreshGrid(false);
+          return messageBox('Removed. 삭제되었습니다.\n\nBalance 잔액: ' + money(toCents(u.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
+        }, function (ex) {
+          setSaving(false);
+          return messageBox('Remove failed. 삭제 실패\n\n' + ex.message, 'SMEAG', 'OK', 'error');
+        });
+      });
     }
 
     return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, focusUid: function () { txtUid.focus(); } };

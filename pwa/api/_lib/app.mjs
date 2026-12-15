@@ -325,6 +325,20 @@ const routes = [
     // bank.`order` = staff login_id, taken from the session like charges.
     return { transaction: await backoffice.createOfficeTransaction(body, session.loginId) };
   }],
+  ["GET", /^\/api\/office\/local-fee-paid$/, async ({ req, url }) => {
+    const { access } = verifyRequest(req);
+    assertCanUseOffice(access);
+    liveOnly();
+    if (!backoffice.localFeesPaid) throw httpError(501, "Needs the Supabase backend.");
+    return { rows: await backoffice.localFeesPaid(url.searchParams.get("uid")) };
+  }],
+  ["POST", /^\/api\/office\/transactions\/undo$/, async ({ req, body }) => {
+    const { session, access } = verifyRequest(req);
+    assertCanUseOffice(access);
+    liveOnly();
+    if (!backoffice.undoOfficeTransaction) throw httpError(501, "Undo needs the Supabase backend.");
+    return { undo: await backoffice.undoOfficeTransaction(body, session.loginId) };
+  }],
 
   // ----- SMEAG OFFICE tabs (office.mjs, Supabase only) -----
   officeRoute("GET", /^\/api\/office\/people$/, ({ url }) =>

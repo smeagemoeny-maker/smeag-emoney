@@ -177,3 +177,4 @@ body.m .infopanel > .btn-calc { position: absolute; right: 12px; bottom: 8px; to
 body.m .lbl-balance { padding-right: 96px; }
 body.m .calc-layer { padding: 0; }
 body.m .calc-box { width: 100%; height: 100%; border-radius: 0; }
+body.m .bottom > #btnConfirm { position: relative !important; }

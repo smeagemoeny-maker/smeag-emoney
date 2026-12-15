@@ -41,6 +41,7 @@ const ACTIONS = [
   ["PATCH", /^\/api\/people\/\d+$/, "Edit buyer"],
   ["GET", /^\/api\/office\/menus$/, "Office: load menus"],
   ["POST", /^\/api\/office\/transactions$/, "Office: confirm transaction"],
+  ["POST", /^\/api\/office\/transactions\/undo$/, "Office: undo transaction"],
   ["POST", /^\/api\/card-relay$/, "Phone reader: PC pairing opened"],
   ["POST", /^\/api\/card-relay\/\d{4}\/join$/, "Phone reader: phone joined"],
   ["POST", /^\/api\/card-relay\/\d{4}\/tap$/, "Phone reader: card tap"],

@@ -885,6 +885,76 @@ export async function createOfficeTransaction({ uid, lines, clientKey }, staffLo
   };
 }
 
+// LOCAL FEE lines this card already paid (bank + beforebank), for the office grid after the calculator's "적용".
+export async function localFeesPaid(uid) {
+  const normalized = normalizeUid(uid);
+  if (!normalized) throw httpError(400, "UID is required.");
+  const cols = "id,category,subcategory,transaction_type,payment,quantity,beforeamount,totalmoney,transaction_date,order";
+  const f = `uid=eq.${encodeURIComponent(normalized)}&category=eq.${encodeURIComponent("LOCAL FEE")}&order=id.asc&limit=500`;
+  const [a, b] = await Promise.all([
+    rest(`bank?select=${cols}&${f}`),
+    rest(`beforebank?select=${cols}&${f}`).catch(() => []),
+  ]);
+  const map = (table) => (r) => ({
+    id: Number(r.id), table, sMenu: r.subcategory, type: String(r.transaction_type || "").toUpperCase(),
+    payment: Number(r.payment), qty: Number(r.quantity || 1), balanceAfter: Number(r.totalmoney),
+    date: r.transaction_date, staff: r.order,
+  });
+  return [...b.map(map("beforebank")), ...a.map(map("bank"))];
+}
+
+// REMOVE ITEM on saved office rows (one or more lines, not necessarily the whole transaction).
+// Allowed only for the staff's own office rows of the last 12 h, and only while every bank row of the card
+// from the first removed one on is such a row (nothing else was bought or charged after it). The removed
+// rows are deleted, the rows after them get their before/after balances recomputed, and the card balance
+// follows (only if it still equals the newest row, so a concurrent change is never overwritten).
+export async function undoOfficeTransaction({ uid, bankIds }, staffLoginId) {
+  const normalized = normalizeUid(uid);
+  if (!normalized) throw httpError(400, "UID is required.");
+  if (!staffLoginId) throw httpError(401, "Staff login is required.");
+  const ids = [...new Set((Array.isArray(bankIds) ? bankIds : []).map(Number))].sort((a, b) => a - b);
+  if (!ids.length || ids.length > 50 || ids.some((n) => !Number.isInteger(n) || n <= 0)) throw httpError(400, "Invalid bank ids.");
+  const u = encodeURIComponent(normalized);
+  const tail = await rest(`bank?select=id,uid,transaction_type,payment,beforeamount,totalmoney,transaction_source,order,transaction_date&uid=eq.${u}&id=gte.${ids[0]}&order=id.asc&limit=200`);
+  const byId = new Map(tail.map((r) => [Number(r.id), r]));
+  if (ids.some((id) => !byId.has(id))) throw httpError(404, "Some rows are already gone. Reload the student.");
+  for (const r of tail) {
+    if (String(r.transaction_source || "").toLowerCase() !== "office" || String(r.order || "") !== String(staffLoginId) ||
+        Date.now() - new Date(r.transaction_date).getTime() > 12 * 3600 * 1000) {
+      throw httpError(409, ids.includes(Number(r.id))
+        ? "Only your own office rows of the last 12 hours can be removed here."
+        : "The card was used after this row, so it cannot be removed here.");
+    }
+  }
+  const cents = (v) => Math.round(Number(v) * 100);
+  const startCents = cents(tail[0].beforeamount), oldEnd = Number(tail[tail.length - 1].totalmoney);
+  let run = startCents;
+  const keep = [];
+  for (const r of tail) {
+    if (ids.includes(Number(r.id))) continue;
+    const delta = cents(r.totalmoney) - cents(r.beforeamount);
+    const before = run;
+    run += delta;
+    if (run < 0) throw httpError(409, "Removing these lines would make the balance negative.");
+    if (before !== cents(r.beforeamount) || run !== cents(r.totalmoney)) keep.push({ id: Number(r.id), before: before / 100, after: run / 100, old: r });
+  }
+  const newEnd = run / 100;
+  const patched = await rest(`person?uid=eq.${u}&totalmoney=eq.${oldEnd}`, {
+    method: "PATCH", body: { totalmoney: newEnd }, headers: { Prefer: "return=representation" },
+  });
+  if (!patched?.length) throw httpError(409, "The balance changed meanwhile. Reload the student.");
+  try {
+    await rest(`bank?id=in.(${ids.join(",")})&uid=eq.${u}`, { method: "DELETE" });
+    for (const k of keep) {
+      await rest(`bank?id=eq.${k.id}`, { method: "PATCH", body: { beforeamount: k.before, totalmoney: k.after } });
+    }
+  } catch (e) {
+    await rest(`person?uid=eq.${u}&totalmoney=eq.${newEnd}`, { method: "PATCH", body: { totalmoney: oldEnd } }).catch(() => {});
+    throw e;
+  }
+  return { undone: ids, balanceBefore: oldEnd, balanceAfter: newEnd, rechained: keep.map((k) => ({ id: k.id, beforeamount: k.before, totalmoney: k.after })) };
+}
+
 // ---------- helpers ----------
 
 function productId(id) {
