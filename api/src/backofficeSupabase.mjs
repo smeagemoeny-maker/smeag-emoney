@@ -886,12 +886,12 @@ export async function createOfficeTransaction({ uid, lines, clientKey }, staffLo
 }
 
 // Local fee (지상비) lines this card already paid (bank + beforebank), for the office grid on tag and after the
-// calculator's "적용". Calculator saves use category LOCAL FEE; fees taken by hand are under Visa (SSP, SSP | CARD, ...).
+// calculator's "적용". Calculator saves use category LOCAL FEE; fees taken by hand are under Visa (SSP, SSP | CARD, ...) and Admin.
 export async function localFeesPaid(uid) {
   const normalized = normalizeUid(uid);
   if (!normalized) throw httpError(400, "UID is required.");
   const cols = "id,category,subcategory,transaction_type,payment,quantity,beforeamount,totalmoney,transaction_date,order";
-  const f = `uid=eq.${encodeURIComponent(normalized)}&category=in.(${encodeURIComponent('"LOCAL FEE",Visa')})&order=id.asc&limit=500`;
+  const f = `uid=eq.${encodeURIComponent(normalized)}&category=in.(${encodeURIComponent('"LOCAL FEE",Visa,Admin')})&order=id.asc&limit=500`;
   const [a, b] = await Promise.all([
     rest(`bank?select=${cols}&${f}`),
     rest(`beforebank?select=${cols}&${f}`).catch(() => []),

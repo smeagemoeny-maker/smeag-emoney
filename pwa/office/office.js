@@ -510,7 +510,7 @@
 
     // On tag: the LOCAL FEE (지상비) lines this card already paid come into the grid checked + locked (납부됨).
     // Only while nothing is pending, so a cart being built is never replaced. A failure here is silent.
-    function isFeeMenu(m) { return m === 'LOCAL FEE' || m === 'Visa'; }
+    function isFeeMenu(m) { return m === 'LOCAL FEE' || m === 'Visa' || m === 'Admin'; }
     // "SSP | CARD" (Visa menu) and "SSP I-CARD" (calculator) are the same fee.
     function feeKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/icard/g, 'card'); }
     function loadPaidLocalFees(uid, seq) {
