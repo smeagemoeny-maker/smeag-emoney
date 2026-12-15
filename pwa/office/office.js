@@ -774,7 +774,61 @@
     updateStudentLabels();
     updateTotals();
 
-    return { loadStudent: loadStudent, loadMenus: loadMenus, focusUid: function () { txtUid.focus(); } };
+    // 지상비 계산기 "적용": charge the checked local-fee lines (PHP) to the current student's e-money at once
+    // (one DECREASE transaction, same API/RPC as CONFIRM), then show the saved lines in the grid.
+    var feeConfirm = null; // { sig, key } — same idempotency rule as CONFIRM
+    function applyLocalFees(items) {
+      if (saving) return Promise.resolve(false);
+      if (!student) return warn('Please scan/enter UID first.').then(function () { txtUid.focus(); return false; });
+      if (lines.length) return warn('Confirm or reset the items already in the grid first.').then(function () { return false; });
+      var fee = (items || []).map(function (x) {
+        return { name: String(x.name || x.label || '').slice(0, 60), cents: toCents(x.amount) };
+      }).filter(function (x) { return x.name && x.cents > 0; });
+      if (!fee.length) return warn('No local fee items to apply.').then(function () { return false; });
+      var total = fee.reduce(function (a, x) { return a + x.cents; }, 0);
+      if (student.balance - total < 0) {
+        return warn('Insufficient balance.\n\nBalance: ' + money(student.balance) + ' PHP\nLocal fees: ' + money(total) + ' PHP').then(function () { return false; });
+      }
+      setSaving(true);
+      var detail = fee.map(function (x) { return '  ' + x.name + ': ' + money(x.cents); }).join('\n');
+      return messageBox('Charge local fees to e-money?\n\nName: ' + student.name + '\n' + detail +
+        '\n\nTotal: -' + money(total) + ' PHP\nBalance after: ' + money(student.balance - total) + ' PHP',
+        'LOCAL FEE', 'YesNo', 'question').then(function (answer) {
+        if (answer !== 'Yes') { setSaving(false); return false; }
+        var uid = student.uid, before = student.balance;
+        var payload = fee.map(function (x) { return { type: 'DECREASE', mMenu: 'LOCAL FEE', sMenu: x.name, unitPrice: x.cents / 100, qty: 1 }; });
+        var sig = uid.toUpperCase() + '|' + JSON.stringify(payload);
+        if (!feeConfirm || feeConfirm.sig !== sig) feeConfirm = { sig: sig, key: newClientKey() };
+        return api.saveTransaction(uid, payload, feeConfirm.key).then(function (res) {
+          feeConfirm = null;
+          var txn = res.transaction;
+          if (student && student.uid === uid) student.balance = toCents(txn.balanceAfter);
+          updateStudentLabels();
+          resetForm();
+          showSaved(fee, toCents(txn.balanceBefore != null ? txn.balanceBefore : before / 100), txn.id);
+          setSaving(false);
+          messageBox((txn.repeated ? 'This transaction was already completed (not charged again).' : 'Local fees charged.') +
+            '\n\nNo. ' + txn.id + '\nBalance: ' + money(toCents(txn.balanceAfter)) + ' PHP', 'SMEAG', 'OK', 'info');
+          return true;
+        }, function (ex) {
+          setSaving(false);
+          return messageBox('Transaction failed.\n\n' + ex.message, 'SMEAG', 'OK', 'error').then(function () { return false; });
+        });
+      });
+    }
+    // Read-only rows for a transaction already saved (not in `lines`, so CONFIRM cannot send them again).
+    function showSaved(fee, startCents, txnId) {
+      var running = startCents;
+      gridBody.innerHTML = fee.map(function (x) {
+        running -= x.cents;
+        return '<tr class="t-decrease t-saved" title="Saved · No. ' + escapeHtml(String(txnId)) + '"><td class="rh"></td>' +
+          '<td>DECREASE ✓</td><td>LOCAL FEE</td><td>' + escapeHtml(x.name) + '</td>' +
+          '<td class="r">-' + money(x.cents) + '</td><td class="c">1</td><td class="r">' + money(running) + '</td></tr>';
+      }).join('');
+      lblNet.textContent = 'SAVED No. ' + txnId + ': ' + signedMoney(-fee.reduce(function (a, x) { return a + x.cents; }, 0)) + ' PHP';
+    }
+
+    return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, focusUid: function () { txtUid.focus(); } };
   }
 
   /* ================= mobile layout (office-mobile.css) ================= */
@@ -1160,6 +1214,7 @@
     drawLogo();
     buildTabs(showPage);
     var page = createOfficeMenu(api);
+    window.OfficeMenu = page;   // used by the 지상비 계산기 popup (index.html)
     wireNfc(api, page);
     addViewToggle();
     addZoomControls();

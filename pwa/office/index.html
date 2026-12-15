@@ -54,6 +54,7 @@
             <span id="lblName" class="lbl-info lbl-name">Name: </span>
             <span id="lblCampus" class="lbl-info lbl-campus">Campus: </span>
             <span id="lblBalance" class="lbl-info lbl-balance">Balance: 0.00 PHP</span>
+            <button type="button" id="btnCalc" class="btn-calc" title="지상비 계산기" aria-label="지상비 계산기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><rect x="8" y="5.5" width="8" height="4" rx=".5"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>CALC</span></button>
           </div>
 
           <!-- ④ input area -->
@@ -114,6 +115,34 @@
     </div>
   </div>
 </div>
+<!-- 지상비 계산기 popup (calculator.html) -->
+<div class="calc-layer" id="calcLayer" hidden>
+  <div class="calc-box" role="dialog" aria-modal="true" aria-label="지상비 계산기">
+    <div class="calc-bar"><span>지상비 계산기</span><button type="button" id="calcClose" aria-label="닫기">✕</button></div>
+    <iframe id="calcFrame" title="지상비 계산기" allow="clipboard-write"></iframe>
+  </div>
+</div>
+<script>
+(function () {
+  var layer = document.getElementById('calcLayer'), fr = document.getElementById('calcFrame');
+  function close() { layer.hidden = true; }
+  document.getElementById('btnCalc').addEventListener('click', function () {
+    if (!fr.src) fr.src = 'calculator.html';
+    layer.hidden = false;
+  });
+  document.getElementById('calcClose').addEventListener('click', close);
+  layer.addEventListener('click', function (e) { if (e.target === layer) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !layer.hidden) close(); });
+  // "적용" inside the calculator → charge the student's e-money (office.js applyLocalFees)
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || e.source !== fr.contentWindow) return;
+    var d = e.data;
+    if (!d || d.type !== 'smeag-calc-apply' || !window.OfficeMenu) return;
+    close();
+    window.OfficeMenu.applyLocalFees(d.items).then(function (ok) { if (!ok) layer.hidden = false; });
+  });
+})();
+</script>
 <script src="i18n-dict.js"></script>
 <script src="i18n-data.js"></script>
 <script src="i18n.js"></script>
