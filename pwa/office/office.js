@@ -510,16 +510,18 @@
 
     // On tag: the LOCAL FEE (지상비) lines this card already paid come into the grid checked + locked (납부됨).
     // Only while nothing is pending, so a cart being built is never replaced. A failure here is silent.
-    function isFeeMenu(m) { return m === 'LOCAL FEE' || m === 'Visa' || m === 'Admin'; }
+    var HISTORY_MENUS = ['LOCAL FEE', 'Recharge', 'CashOut', 'Refund', 'Souvenir', 'Records', 'Visa', 'EBILL', 'Academic', 'Admin', 'Activities', 'Diving Shop'];
+    function isFeeMenu(m) { return HISTORY_MENUS.indexOf(m) >= 0; }
     // "SSP | CARD" (Visa menu) and "SSP I-CARD" (calculator) are the same fee.
     function feeKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/icard/g, 'card'); }
+    // On tag: every office-menu line of this card (charges and recharges) comes in checked + locked.
     function loadPaidLocalFees(uid, seq) {
       return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(uid)).then(function (res) {
         if (seq !== lookupSeq || !student || student.uid !== uid || saving || pendingLines().length) return;
-        var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
+        var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE' || r.type === 'INCREASE' || r.type === 'EXCEPTION'; });
         var fee = paid.map(function (r) {
           var c = toCents(r.payment);
-          return { type: 'DECREASE', mainMenu: r.mMenu || 'LOCAL FEE', subMenu: r.sMenu || '', unitPrice: c, qty: r.qty || 1, amount: -c, memo: null,
+          return { type: r.type, mainMenu: r.mMenu || 'LOCAL FEE', subMenu: r.sMenu || '', unitPrice: c, qty: r.qty || 1, amount: r.type === 'INCREASE' ? c : -c, memo: null,
             saved: true, bankId: r.id, table: r.table, afterBalance: toCents(r.balanceAfter), paidAt: r.date };
         });
         var ids = {};
@@ -696,7 +698,7 @@
         else if (pend) { running += balanceEffect(l); l.afterBalance = running; shown = money(running); }
         else shown = '—';
         var sign = l.amount >= 0 ? '+' : '-';
-        var tip = l.saved ? (isFeeMenu(l.mainMenu) ? 'Paid · 납부됨' : 'Saved · 등록됨') + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
+        var tip = l.saved ? (isFeeMenu(l.mainMenu) && l.type === 'DECREASE' ? 'Paid · 납부됨' : 'Saved · 등록됨') + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
           : (l.memo ? 'Reason: ' + l.memo : '');
         var box = l.saved
           ? '<input type="checkbox" class="g-chk paid" checked disabled aria-label="Saved · 등록됨">'

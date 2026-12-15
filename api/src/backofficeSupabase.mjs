@@ -885,13 +885,15 @@ export async function createOfficeTransaction({ uid, lines, clientKey }, staffLo
   };
 }
 
-// Local fee (지상비) lines this card already paid (bank + beforebank), for the office grid on tag and after the
-// calculator's "적용". Calculator saves use category LOCAL FEE; fees taken by hand are under Visa (SSP, SSP | CARD, ...) and Admin.
+// Office-menu lines of this card (bank + beforebank): every OFFICE MENU category plus LOCAL FEE (calculator "적용").
+// Shown checked in the office grid on tag; the calculator matches its local fees (Visa SSP, Admin, ...) against them.
+const OFFICE_HISTORY_CATEGORIES = ["LOCAL FEE", "Recharge", "CashOut", "Refund", "Souvenir", "Records", "Visa", "EBILL",
+  "Academic", "Admin", "Activities", "Diving Shop"];
 export async function localFeesPaid(uid) {
   const normalized = normalizeUid(uid);
   if (!normalized) throw httpError(400, "UID is required.");
   const cols = "id,category,subcategory,transaction_type,payment,quantity,beforeamount,totalmoney,transaction_date,order";
-  const f = `uid=eq.${encodeURIComponent(normalized)}&category=in.(${encodeURIComponent('"LOCAL FEE",Visa,Admin')})&order=id.asc&limit=500`;
+  const f = `uid=eq.${encodeURIComponent(normalized)}&category=in.(${encodeURIComponent(OFFICE_HISTORY_CATEGORIES.map((c) => `"${c}"`).join(","))})&order=id.asc&limit=500`;
   const [a, b] = await Promise.all([
     rest(`bank?select=${cols}&${f}`),
     rest(`beforebank?select=${cols}&${f}`).catch(() => []),
