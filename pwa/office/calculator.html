@@ -71,6 +71,11 @@ td:last-child{text-align:right;font-family:"Space Grotesk",sans-serif;font-weigh
 td .d{display:block;font-size:13px;color:var(--mute)}
 tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 .cm{margin-top:16px;display:none}
+.cty{margin-top:18px}.cty h3{margin:0 0 6px;font-size:15px}.cty h3 .d{font-weight:400;font-size:13px;color:var(--mute)}
+.cty th{font-size:12px;font-weight:600;color:var(--mute);text-align:right;padding:4px 0 6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.cty th:first-child{text-align:left;padding-left:0}
+.cty td{text-align:right;font-family:"Space Grotesk",sans-serif;font-weight:500;white-space:nowrap;padding-left:12px}.cty td:first-child{text-align:left;padding-left:0;font-family:Inter,"Noto Sans KR",sans-serif;font-weight:400}
+.cty td.na{color:var(--mute);font-weight:400}.cty tr.kr td{font-weight:700}.cty td .d{font-weight:400}
+.cty{overflow-x:auto}
 .cm.show{display:block}
 .cm h3{margin:0 0 6px;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -103,6 +108,10 @@ td:last-child .d{text-align:right}
 <div class="total"><small>Estimated total · 예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
 <div class="panel">
 <table><tbody id="lines"></tbody></table>
+<div class="cty">
+<h3>Price by country · 나라별 금액 <span class="d" id="ctyBasis"></span></h3>
+<table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th></tr></thead><tbody id="ctyLines"></tbody></table>
+</div>
 <div class="cm" id="cmBox">
 <h3>Agency commission · 에이전시 커미션</h3>
 <table><tbody id="cmLines"></tbody></table>
@@ -114,7 +123,7 @@ td:last-child .d{text-align:right}
 </div>
 <div class="acts"><button type="button" id="apply" class="apply" hidden>Apply to Office · 적용</button><button type="button" id="copy">Copy quote · 견적 문구 복사</button><button type="button" class="ghost" id="reset">Reset · 처음으로</button><span id="msg" role="status"></span></div>
 <div class="net" id="net" hidden></div>
-<p class="note">Click an amount to edit it; ↺ restores the original. Unchecked lines are left out of totals, commission and the copied quote. Apply puts the checked local fees (and the recharge) into the Office grid; items already paid show as checked, and CONFIRM saves the rest to e-money.<br>금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 현지납부비는 2025년 7월 SMEAG LOCAL FEE 표(30일 무비자 입국) 기준입니다: 비자 연장 1차 5,130(~59일, 5–8주) · 2차 6,400(~84일, 9–12주) · 이후 4주마다 4,430 (4/8/12/16/20/24주 = 0/5,130/11,530/15,960/20,390/24,820). Maintenance 4주당 2,000, 전기·수도 4주당 2,400(초과분 별도)은 주 단위로 나눠 계산합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시, CRTV는 6차 연장(25주 이상) 때 필요합니다. SSP는 1회 기준이며 연장 시 다시 낼 수 있습니다. 중국·대만 등 다른 비자는 /simulator에서 계산하세요.</p>
+<p class="note">Click an amount to edit it; ↺ restores the original. Price by country = smeadmin weekly rate per market × weeks (KRW row uses the table above). N/A = no price set in smeadmin. Unchecked lines are left out of totals, commission and the copied quote. Apply puts the checked local fees (and the recharge) into the Office grid; items already paid show as checked, and CONFIRM saves the rest to e-money.<br>금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 나라별 금액은 smeadmin 코스·방 정보의 나라별 주당 금액 × 주수입니다(한국 행은 위 원화 계산과 동일, 일본은 엔, 나머지는 달러). smeadmin에 금액이 없으면 N/A로 표시합니다. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 현지납부비는 2025년 7월 SMEAG LOCAL FEE 표(30일 무비자 입국) 기준입니다: 비자 연장 1차 5,130(~59일, 5–8주) · 2차 6,400(~84일, 9–12주) · 이후 4주마다 4,430 (4/8/12/16/20/24주 = 0/5,130/11,530/15,960/20,390/24,820). Maintenance 4주당 2,000, 전기·수도 4주당 2,400(초과분 별도)은 주 단위로 나눠 계산합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시, CRTV는 6차 연장(25주 이상) 때 필요합니다. SSP는 1회 기준이며 연장 시 다시 낼 수 있습니다. 중국·대만 등 다른 비자는 /simulator에서 계산하세요.</p>
 </div>
 </section>
 </div></main>
@@ -122,20 +131,29 @@ td:last-child .d{text-align:right}
 <script>
 {
 const T={
- esl:{n:'ESL · ESL Junior (Course 1~3)',p:[378000,546000,714000,840000]},
+ esl:{n:'ESL · ESL Junior (Course 1~3)',p:[378000,546000,714000,840000],w:[210,27000,210,205,205,205,205,205]},
  esl4:{n:'ESL (Course 4)',p:[598500,864500,1130500,1330000]},
- sm:{n:'ESL2 · Speaking Master (Course 1~3)',p:[513000,741000,969000,1140000]},
- pre:{n:'IELTS / TOEFL Pre',p:[513000,741000,969000,1140000]},
- adv:{n:'IELTS / TOEFL 5.5~7.0',p:[562500,812500,1062500,1250000]}
+ sm:{n:'ESL2 · ESL2 Junior · Speaking Master (Course 1~3)',p:[513000,741000,969000,1140000],w:[285,34750,285,275,275,275,275,275]},
+ pre:{n:'IELTS / TOEFL Pre',p:[513000,741000,969000,1140000],w:[285,33250,285,275,275,275,275,275]},
+ adv:{n:'IELTS / TOEFL 5.5~7.0',p:[562500,812500,1062500,1250000],w:[315,37750,315,305,305,305,305,305]},
+ // smeadmin course_info.i_pay(주당) × 4 = 4주 금액, 1~3주는 4주 금액의 45/65/85%
+ tpre:{n:'TOEIC Pre',p:[486000,702000,918000,1080000],w:[270,30250,270,255,255,255,255,255]},
+ toeic:{n:'TOEIC 600~900',p:[513000,741000,969000,1140000],w:[285,32750,285,275,275,275,275,275]},
+ biz:{n:'Business',p:[751500,1085500,1419500,1670000],w:[415,45250,415,405,405,405,405,405]},
+ famp:{n:'Family Program (Parents) · 가족연수 부모',p:[378000,546000,714000,840000],w:[210,27000,210,205,205,205,205,205]},
+ famc:{n:'Family Program (Child) · 가족연수 아이',p:[693000,1001000,1309000,1540000],w:[385,39500,385,370,370,370,370,370]},
+ bee:{n:'Busybee (Nursery)',p:[693000,1001000,1309000,1540000],w:[385,39500,385,370,370,370,370,370]}
 };
 const R={
- r1:{n:'Single · 1인실',p:[535500,773500,1011500,1190000]},
- r2:{n:'Double · 2인실',p:[459000,663000,867000,1020000]},
- r3:{n:'Triple · 3인실',p:[400500,578500,756500,890000]},
- r4:{n:'Quad · 4인실',p:[355500,513500,671500,790000]},
- r5:{n:'5-person · 5인실',p:[328500,474500,620500,730000]},
+ r1:{n:'Single · 1인실',p:[535500,773500,1011500,1190000],w:[295,33250,295,285,0,0,0,285]},
+ r2:{n:'Double · 2인실',p:[459000,663000,867000,1020000],w:[255,29000,255,240,0,0,0,240]},
+ r3:{n:'Triple · 3인실',p:[400500,578500,756500,890000],w:[220,25500,220,210,0,0,0,210]},
+ r4:{n:'Quad · 4인실',p:[355500,513500,671500,790000],w:[195,22750,195,190,0,0,0,190]},
+ r5:{n:'5-person · 5인실',p:[328500,474500,620500,730000],w:[180,20250,180,170,0,0,0,170]},
  hotel:{n:'Outside hotel · 외부 호텔 (기숙사비 별도)',p:null}
 };
+// 나라별 주당 금액(smeadmin course_info / room_info 의 i_pay_cn…etc): 순서 = CTY, 0 = smeadmin에 금액 없음
+const CTY=[['cn','China · 중국','USD'],['jp','Japan · 일본','JPY'],['tw','Taiwan · 대만','USD'],['vt','Vietnam · 베트남','USD'],['ru','Russia · 러시아','USD'],['sa','Saudi Arabia · 사우디','USD'],['mgl','Mongolia · 몽골','USD'],['etc','Others · 기타 국가','USD']];
 // 원화 항목(수업료·기숙사비·입학금)은 기본으로 체크 해제 — 필요할 때만 체크
 const KRW_OFF=['tu','dm','fee'];
 const OFF=new Set(KRW_OFF),OV={},FEE=100000,KEY='smeag-jisangbi-v2';
@@ -187,6 +205,12 @@ function calc(){
  $('phpTot').innerHTML=`<small>+ Local fees · 현지납부비 </small>₱${fmt(ps)}`;
  const cmT=on('tu')?g('tu')*.3:0,cmD=on('dm')&&r.p?g('dm')*.3:0,cmF=on('fee')?g('fee'):0,cm=cmT+cmD+cmF;
  $('cmLines').innerHTML=[[`Registration · 입학금`,cmF],[`Tuition · 수업료 × 30%`,cmT],[r.p?`Dormitory · 기숙사비 × 30%`:'Dorm (outside hotel — no commission) · 외부 호텔 커미션 없음',cmD]].map(([a,v])=>`<tr><td>${a}</td><td>${fmt(v)}</td></tr>`).join('')+`<tr class="sum"><td>Commission total · 커미션 합계</td><td>${fmt(cm)}</td></tr><tr><td>School net (total − commission) · 학교 순입금액</td><td>${fmt(sum-cm)}</td></tr>`;
+ const cur=(u,v)=>u==='JPY'?'¥'+fmt(v):u==='KRW'?'₩'+fmt(v):'$'+fmt(v);
+ const cell=(u,wk,n)=>wk?`<td>${cur(u,wk*n)}<span class="d">${cur(u,wk)}/wk</span></td>`:'<td class="na">N/A</td>';
+ $('ctyBasis').textContent=`· ${w}wk · ${w}주 · tuition + dorm only · 수업료+기숙사비만`;
+ $('ctyLines').innerHTML=`<tr class="kr"><td>Korea · 한국 (KRW)</td><td>₩${fmt(tu)}</td><td>${r.p?'₩'+fmt(dm):'—'}</td><td>₩${fmt(tu+dm)}</td></tr>`+CTY.map(([k,nm,u],i)=>{
+  const a=c.w&&c.w[i],b=r.p?(r.w&&r.w[i]):0,tot=a&&(b||!r.p)?cur(u,a*w+(b||0)*w):'N/A';
+  return `<tr><td>${nm} (${u})</td>${cell(u,a,w)}${r.p?cell(u,b,w):'<td>—</td>'}<td${tot==='N/A'?' class="na"':''}>${tot}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
  applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:''),amount:Math.round(v*100)/100}));
