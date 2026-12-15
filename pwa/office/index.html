@@ -139,7 +139,7 @@
     var d = e.data;
     if (!d || d.type !== 'smeag-calc-apply' || !window.OfficeMenu) return;
     close();
-    window.OfficeMenu.applyLocalFees(d.items).then(function (ok) { if (!ok) layer.hidden = false; });
+    window.OfficeMenu.applyLocalFees(d.items, d.recharge).then(function (ok) { if (!ok) layer.hidden = false; });
   });
 })();
 </script>
