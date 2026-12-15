@@ -925,7 +925,8 @@ select null, 'fees', $$How much are the local fees?$$, $$Local fees 2027 (paid i
 - Visa: 4 weeks none, 8 weeks ₱5,130, 12 weeks ₱11,530, 16 weeks ₱15,960, 20 weeks ₱20,390, 24 weeks ₱24,820
 - Photos: 1 passport photo (student profile); 2×2 photo: 1 for 4 weeks, 4 for 24 weeks (ECC)
 Total: 4 weeks ₱20,900 · 8 weeks ₱31,430 · 12 weeks ₱47,730 · 16 weeks ₱57,560 · 20 weeks ₱67,390 · 24 weeks ₱77,220
-Fees can change with immigration rules.$$,
+Fees can change with immigration rules.
+Amounts may differ by nationality.$,
   $$local fee fees ssp visa i-card icard deposit utilities airport pickup total cost price how much 현지납부비 현지비용 로컬피 비자 보증금 공과금 합계 비용 얼마 現地費用 ビザ 保証金 當地費用 当地费用 簽證 签证 押金 phí địa phương thị thực tiền cọc местные сборы виза депозит tasas locales visado depósito$$, 1500, true,
   $$현지 납부비는 얼마예요?$$, $$現地費用はいくらですか?$$, $$當地費用多少?$$, $$当地费用多少?$$, $$Phí địa phương bao nhiêu?$$, $$Сколько стоят местные сборы?$$, $$¿Cuánto son las tasas locales?$$,
   $$2027 현지 납부비 (2일차에 메인 오피스 2번 테이블에서 일시불)
@@ -939,7 +940,8 @@ Fees can change with immigration rules.$$,
 - 비자: 4주 없음, 8주 5,130, 12주 11,530, 16주 15,960, 20주 20,390, 24주 24,820페소
 - 사진: 여권 사진 1장(학생 프로필), 2×2 사진 4주 1장 / 24주 4장(ECC)
 합계: 4주 20,900 · 8주 31,430 · 12주 47,730 · 16주 57,560 · 20주 67,390 · 24주 77,220페소
-이민국 상황에 따라 변경될 수 있습니다.$$,
+이민국 상황에 따라 변경될 수 있습니다.
+국가별로 금액이 상이할 수 있습니다.$,
   $$2027年 現地費用(2日目にメインオフィス2番テーブルで一括払い)
 - SSP 7,800ペソ(延長時は再度支払い)
 - SSP I-card 4,500ペソ
@@ -951,7 +953,8 @@ Fees can change with immigration rules.$$,
 - ビザ:4週なし、8週5,130、12週11,530、16週15,960、20週20,390、24週24,820ペソ
 - 写真:パスポート写真1枚(学生プロフィール)、2×2写真は4週1枚/24週4枚(ECC)
 合計:4週20,900・8週31,430・12週47,730・16週57,560・20週67,390・24週77,220ペソ
-入国管理局の状況により変わることがあります。$$,
+入国管理局の状況により変わることがあります。
+国籍によって金額が異なる場合があります。$,
   $$2027 當地費用(第2天在主辦公室2號桌一次繳清)
 - SSP 7,800披索(延長時需再繳)
 - SSP I-card 4,500披索
@@ -963,7 +966,8 @@ Fees can change with immigration rules.$$,
 - 簽證:4週無、8週5,130、12週11,530、16週15,960、20週20,390、24週24,820披索
 - 照片:護照照片1張(學生資料)，2×2照片4週1張/24週4張(ECC)
 合計:4週20,900・8週31,430・12週47,730・16週57,560・20週67,390・24週77,220披索
-費用可能依移民局規定變動。$$,
+費用可能依移民局規定變動。
+金額可能依國籍而有所不同。$,
   $$2027 当地费用(第2天在主办公室2号桌一次性缴清)
 - SSP 7,800比索(延长时需再缴)
 - SSP I-card 4,500比索
@@ -975,7 +979,8 @@ Fees can change with immigration rules.$$,
 - 签证:4周无、8周5,130、12周11,530、16周15,960、20周20,390、24周24,820比索
 - 照片:护照照片1张(学生资料)，2×2照片4周1张/24周4张(ECC)
 合计:4周20,900・8周31,430・12周47,730・16周57,560・20周67,390・24周77,220比索
-费用可能根据移民局规定变动。$$,
+费用可能根据移民局规定变动。
+金额可能因国籍而有所不同。$,
   $$Phí địa phương 2027 (nộp đủ vào ngày 2 tại bàn số 2 văn phòng chính)
 - SSP ₱7,800 (nộp lại khi gia hạn)
 - SSP I-card ₱4,500
@@ -987,7 +992,8 @@ Fees can change with immigration rules.$$,
 - Visa: 4 tuần không có, 8 tuần ₱5,130, 12 tuần ₱11,530, 16 tuần ₱15,960, 20 tuần ₱20,390, 24 tuần ₱24,820
 - Ảnh: 1 ảnh hộ chiếu (hồ sơ học viên); ảnh 2×2: 1 tấm cho 4 tuần, 4 tấm cho 24 tuần (ECC)
 Tổng: 4 tuần ₱20,900 · 8 tuần ₱31,430 · 12 tuần ₱47,730 · 16 tuần ₱57,560 · 20 tuần ₱67,390 · 24 tuần ₱77,220
-Phí có thể thay đổi theo quy định của cục di trú.$$,
+Phí có thể thay đổi theo quy định của cục di trú.
+Số tiền có thể khác nhau tùy quốc tịch.$,
   $$Местные сборы 2027 (оплачиваются полностью на 2-й день у стола 2 главного офиса)
 - SSP ₱7,800 (при продлении оплачивается снова)
 - SSP I-card ₱4,500
@@ -999,7 +1005,8 @@ Phí có thể thay đổi theo quy định của cục di trú.$$,
 - Виза: 4 недели — нет, 8 недель ₱5,130, 12 недель ₱11,530, 16 недель ₱15,960, 20 недель ₱20,390, 24 недели ₱24,820
 - Фото: 1 фото на паспорт (профиль студента); фото 2×2: 1 шт. на 4 недели, 4 шт. на 24 недели (ECC)
 Итого: 4 недели ₱20,900 · 8 недель ₱31,430 · 12 недель ₱47,730 · 16 недель ₱57,560 · 20 недель ₱67,390 · 24 недели ₱77,220
-Суммы могут меняться по правилам иммиграционной службы.$$,
+Суммы могут меняться по правилам иммиграционной службы.
+Суммы могут отличаться в зависимости от гражданства.$,
   $$Tasas locales 2027 (se pagan completas el día 2 en la Mesa 2 de la oficina principal)
 - SSP ₱7,800 (se vuelve a pagar si amplías)
 - SSP I-card ₱4,500
@@ -1011,7 +1018,8 @@ Phí có thể thay đổi theo quy định của cục di trú.$$,
 - Visado: 4 semanas nada, 8 semanas ₱5,130, 12 semanas ₱11,530, 16 semanas ₱15,960, 20 semanas ₱20,390, 24 semanas ₱24,820
 - Fotos: 1 foto de pasaporte (perfil del estudiante); foto 2×2: 1 para 4 semanas, 4 para 24 semanas (ECC)
 Total: 4 semanas ₱20,900 · 8 semanas ₱31,430 · 12 semanas ₱47,730 · 16 semanas ₱57,560 · 20 semanas ₱67,390 · 24 semanas ₱77,220
-Las tasas pueden cambiar según las normas de inmigración.$$
+Las tasas pueden cambiar según las normas de inmigración.
+Los importes pueden variar según la nacionalidad.$
 where not exists (select 1 from public.campus_bot_faq where question = 'How much are the local fees?');
 
 insert into public.campus_bot_faq (campus, category, question, answer, keywords, sort, active,
