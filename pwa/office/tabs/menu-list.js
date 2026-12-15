@@ -122,7 +122,7 @@
     };
   }
 
-  var MAIN_MENUS = ['Recharge', 'AGRecharge', 'EBILL', 'Records', 'Refund', 'Souvenir', 'Visa', 'Academic', 'Admin', 'Activities', 'Diving Shop'];
+  var MAIN_MENUS = ['Recharge', 'EBILL', 'Records', 'Refund', 'Souvenir', 'Visa', 'Academic', 'Admin', 'Activities', 'Diving Shop'];
   var CAMPUSES = ['CAPITAL', 'ENCANTO', 'TARLAC', 'BAYDREAM'];
 
   window.OfficeTabs = window.OfficeTabs || {};
