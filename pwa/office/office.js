@@ -500,10 +500,32 @@
         if (!student || student.uid.toUpperCase() !== found.uid.toUpperCase()) lines = [];
         student = found;
         updateStudentLabels(); refreshGrid(false);
+        return loadPaidLocalFees(found.uid, seq);
       }, function (err) {
         if (seq !== lookupSeq) return;
         updateStudentLabels();
         return messageBox(err.message, 'SMEAG', 'OK', 'error');
+      });
+    }
+
+    // On tag: the LOCAL FEE (지상비) lines this card already paid come into the grid checked + locked (납부됨).
+    // Only while nothing is pending, so a cart being built is never replaced. A failure here is silent.
+    function loadPaidLocalFees(uid, seq) {
+      return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(uid)).then(function (res) {
+        if (seq !== lookupSeq || !student || student.uid !== uid || saving || pendingLines().length) return;
+        var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
+        var fee = paid.map(function (r) {
+          var c = toCents(r.payment);
+          return { type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: r.sMenu || '', unitPrice: c, qty: r.qty || 1, amount: -c, memo: null,
+            saved: true, bankId: r.id, table: r.table, afterBalance: toCents(r.balanceAfter), paidAt: r.date };
+        });
+        var ids = {};
+        fee.forEach(function (l) { ids[l.table + ':' + l.bankId] = true; });
+        var keep = lines.filter(function (l) { return l.saved && l.mainMenu !== 'LOCAL FEE' && !ids[l.table + ':' + l.bankId]; });
+        lines = fee.concat(keep);
+        refreshGrid(false);
+      }, function (ex) {
+        if (window.console) console.warn('local-fee-paid', ex && ex.message);
       });
     }
 
@@ -671,7 +693,7 @@
         else if (pend) { running += balanceEffect(l); l.afterBalance = running; shown = money(running); }
         else shown = '—';
         var sign = l.amount >= 0 ? '+' : '-';
-        var tip = l.saved ? 'Saved · 등록됨' + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
+        var tip = l.saved ? (l.mainMenu === 'LOCAL FEE' ? 'Paid · 납부됨' : 'Saved · 등록됨') + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
           : (l.memo ? 'Reason: ' + l.memo : '');
         var box = l.saved
           ? '<input type="checkbox" class="g-chk paid" checked disabled aria-label="Saved · 등록됨">'
