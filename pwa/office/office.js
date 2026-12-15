@@ -510,18 +510,21 @@
 
     // On tag: the LOCAL FEE (지상비) lines this card already paid come into the grid checked + locked (납부됨).
     // Only while nothing is pending, so a cart being built is never replaced. A failure here is silent.
+    function isFeeMenu(m) { return m === 'LOCAL FEE' || m === 'Visa'; }
+    // "SSP | CARD" (Visa menu) and "SSP I-CARD" (calculator) are the same fee.
+    function feeKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/icard/g, 'card'); }
     function loadPaidLocalFees(uid, seq) {
       return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(uid)).then(function (res) {
         if (seq !== lookupSeq || !student || student.uid !== uid || saving || pendingLines().length) return;
         var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
         var fee = paid.map(function (r) {
           var c = toCents(r.payment);
-          return { type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: r.sMenu || '', unitPrice: c, qty: r.qty || 1, amount: -c, memo: null,
+          return { type: 'DECREASE', mainMenu: r.mMenu || 'LOCAL FEE', subMenu: r.sMenu || '', unitPrice: c, qty: r.qty || 1, amount: -c, memo: null,
             saved: true, bankId: r.id, table: r.table, afterBalance: toCents(r.balanceAfter), paidAt: r.date };
         });
         var ids = {};
         fee.forEach(function (l) { ids[l.table + ':' + l.bankId] = true; });
-        var keep = lines.filter(function (l) { return l.saved && l.mainMenu !== 'LOCAL FEE' && !ids[l.table + ':' + l.bankId]; });
+        var keep = lines.filter(function (l) { return l.saved && !isFeeMenu(l.mainMenu) && !ids[l.table + ':' + l.bankId]; });
         lines = fee.concat(keep);
         refreshGrid(false);
       }, function (ex) {
@@ -693,7 +696,7 @@
         else if (pend) { running += balanceEffect(l); l.afterBalance = running; shown = money(running); }
         else shown = '—';
         var sign = l.amount >= 0 ? '+' : '-';
-        var tip = l.saved ? (l.mainMenu === 'LOCAL FEE' ? 'Paid · 납부됨' : 'Saved · 등록됨') + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
+        var tip = l.saved ? (isFeeMenu(l.mainMenu) ? 'Paid · 납부됨' : 'Saved · 등록됨') + (l.paidAt ? ' · ' + String(l.paidAt).slice(0, 10) : '') + (l.bankId ? ' · No. ' + l.bankId : '')
           : (l.memo ? 'Reason: ' + l.memo : '');
         var box = l.saved
           ? '<input type="checkbox" class="g-chk paid" checked disabled aria-label="Saved · 등록됨">'
@@ -878,11 +881,11 @@
         fee.forEach(function (x) {
           var hit = null;
           for (var k = paid.length - 1; k >= 0; k--) {
-            if (!used[k] && paid[k].sMenu === x.name) { hit = paid[k]; used[k] = true; break; }
+            if (!used[k] && feeKey(paid[k].sMenu) === feeKey(x.name)) { hit = paid[k]; used[k] = true; break; }
           }
           if (hit) {
             var c = toCents(hit.payment);
-            out.push({ type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: x.name, unitPrice: c, qty: hit.qty || 1, amount: -c, memo: null,
+            out.push({ type: 'DECREASE', mainMenu: hit.mMenu || 'LOCAL FEE', subMenu: hit.sMenu || x.name, unitPrice: c, qty: hit.qty || 1, amount: -c, memo: null,
               saved: true, bankId: hit.id, table: hit.table, afterBalance: toCents(hit.balanceAfter), paidAt: hit.date });
           } else {
             out.push({ type: 'DECREASE', mainMenu: 'LOCAL FEE', subMenu: x.name, unitPrice: x.cents, qty: 1, amount: -x.cents, memo: null, include: true });
