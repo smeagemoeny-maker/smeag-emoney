@@ -24,10 +24,10 @@ async function fetchRate(source, target) {
   return rate;
 }
 
-// pairs = "USD-KRW,JPY-KRW" (at most 6)
+// pairs = "USD-KRW,JPY-KRW" (at most 8)
 export async function wiseRates(pairs) {
   const list = String(pairs || "USD-KRW,JPY-KRW").split(",").map((p) => p.trim().toUpperCase()).filter(Boolean);
-  if (list.length > 6) throw httpError(400, "Too many pairs.");
+  if (list.length > 8) throw httpError(400, "Too many pairs.");
   const out = [];
   for (const p of list) {
     const [s, t] = p.split("-");

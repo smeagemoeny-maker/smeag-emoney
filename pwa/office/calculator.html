@@ -76,6 +76,10 @@ tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 .cty td{text-align:right;font-family:"Space Grotesk",sans-serif;font-weight:500;white-space:nowrap;padding-left:12px}.cty td:first-child{text-align:left;padding-left:0;font-family:Inter,"Noto Sans KR",sans-serif;font-weight:400}
 .cty td.na{color:var(--mute);font-weight:400}.cty tr.kr td{font-weight:700}.cty td .d{font-weight:400}
 .cty{overflow-x:auto}.fx{font-size:13px;color:var(--mute);margin:8px 0 0}.fx b{color:var(--ink);font-family:"Space Grotesk",sans-serif}.fx.err{color:#C62828}
+.fxrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:8px}.fxrow .fx{flex:1 1 280px;margin:0}
+.cv{flex:0 1 300px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}.cv h4{margin:0 0 8px;font-size:14px}
+.cv .in{display:flex;gap:6px}.cv input,.cv select{min-height:40px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:500 16px "Space Grotesk",sans-serif;background:#fff;color:var(--ink)}.cv input{flex:1 1 6em;min-width:0;text-align:right}.cv select{flex:0 1 auto;min-width:0}
+.cv ul{list-style:none;margin:8px 0 0;padding:0}.cv li{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:14px}.cv li b{font-family:"Space Grotesk",sans-serif}
 .cm.show{display:block}
 .cm h3{margin:0 0 6px;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -113,8 +117,11 @@ td:last-child .d{text-align:right}
 <div class="cty">
 <h3>Price by country · 나라별 금액 <span class="d" id="ctyBasis"></span></h3>
 <table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th><th>≈ KRW (Wise)</th><th>≈ PHP (Wise)</th><th>Local fees · 현지납부비</th></tr></thead><tbody id="ctyLines"></tbody></table>
-<p class="fx" id="fxNote">Loading Wise rates… · Wise 환율 불러오는 중…</p>
 </div>
+<div class="fxrow"><p class="fx" id="fxNote">Loading Wise rates… · Wise 환율 불러오는 중…</p>
+<div class="cv"><h4>Currency converter · 환율 계산기 <span class="d" style="font-weight:400;color:var(--mute)">(Wise)</span></h4>
+<div class="in"><input type="number" id="cvAmt" min="0" step="any" inputmode="decimal" value="1000" aria-label="Amount · 금액"><select id="cvCur" aria-label="Currency · 통화"><option value="KRW">₩ KRW 원</option><option value="PHP">₱ PHP 페소</option><option value="USD">$ USD 달러</option><option value="JPY">¥ JPY 엔</option><option value="CNY">CN¥ CNY 위안</option></select></div>
+<ul id="cvOut"></ul></div></div>
 <div class="cm" id="cmBox">
 <h3>Agency commission · 에이전시 커미션</h3>
 <table><tbody id="cmLines"></tbody></table>
@@ -223,7 +230,9 @@ function calc(){
  $('phpTot').innerHTML=`<small>+ Local fees · 현지납부비 </small>₱${fmt(ps)}`;
  const cmT=on('tu')?g('tu')*.3:0,cmD=on('dm')&&r.p?g('dm')*.3:0,cmF=on('fee')?g('fee'):0,cm=cmT+cmD+cmF;
  $('cmLines').innerHTML=[[`Registration · 입학금`,cmF],[`Tuition · 수업료 × 30%`,cmT],[r.p?`Dormitory · 기숙사비 × 30%`:'Dorm (outside hotel — no commission) · 외부 호텔 커미션 없음',cmD]].map(([a,v])=>`<tr><td>${a}</td><td>${fmt(v)}</td></tr>`).join('')+`<tr class="sum"><td>Commission total · 커미션 합계</td><td>${fmt(cm)}</td></tr><tr><td>School net (total − commission) · 학교 순입금액</td><td>${fmt(sum-cm)}</td></tr>`;
- const cur=(u,v)=>u==='JPY'?'¥'+fmt(v):u==='KRW'?'₩'+fmt(v):'$'+fmt(v);
+ const cur=(u,v)=>u==='JPY'?'¥'+fmt(v):u==='KRW'?'₩'+fmt(v):u==='CNY'?'CN¥'+fmt(v):'$'+fmt(v);
+ // 중국 행: 달러 금액을 위안(CNY)으로도 표시 (Wise USD→PHP / CNY→PHP 교차환율)
+ const cny=(u,v)=>u==='USD'&&PX.USD&&PX.CNY?`<span class="d">≈ CN¥${fmt(v*PX.USD/PX.CNY)}</span>`:'';
  // 해외도 원화와 같은 규칙: 1~3주 = 4주 금액의 45/65/85%, 4주 이상 = 주당 × 주수
  const fp=wk=>w<=3?wk*4*[.45,.65,.85][w-1]:wk*w;
  const cell=(u,wk)=>wk?`<td>${cur(u,fp(wk))}<span class="d">${cur(u,wk)}/wk</span></td>`:'<td class="na">N/A</td>';
@@ -233,7 +242,7 @@ function calc(){
  $('ctyBasis').textContent=`· ${w}wk · ${w}주 · ${basis(w)} · Total = tuition + dorm · 합계 = 수업료+기숙사비 · local fees (₱, same for every country) shown separately · 현지납부비(₱, 나라 공통)는 따로 표시`;
  $('ctyLines').innerHTML=`<tr class="kr"><td>Korea · 한국 (KRW)</td><td>₩${fmt(tu)}</td><td>${r.p?'₩'+fmt(dm):'—'}</td><td>₩${fmt(tu+dm)}</td><td>₩${fmt(tu+dm)}</td>${php('KRW',tu+dm)}<td>₱${fmt(ps)}</td></tr>`+CTY.map(([k,nm,u],i)=>{
   const a=c.w&&c.w[i],b=r.p?(r.w&&r.w[i]):0,ok=a&&(b||!r.p),t=ok?fp(a)+(b?fp(b):0):0;
-  return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}</td>${krw(u,t)}${php(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
+  return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}${k==='cn'?cny(u,t):''}</td>${krw(u,t)}${php(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
  applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:nm(k),amount:Math.round(v*100)/100}));
@@ -274,15 +283,24 @@ load();calc();
 async function loadFx(){
  const n=$('fxNote');
  try{
-  const r=await fetch(API+'/api/fx/wise?pairs=USD-KRW,JPY-KRW,USD-PHP,JPY-PHP,KRW-PHP',{cache:'no-store'});
+  const r=await fetch(API+'/api/fx/wise?pairs=USD-KRW,JPY-KRW,CNY-KRW,USD-PHP,JPY-PHP,CNY-PHP,KRW-PHP',{cache:'no-store'});
   const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
   for(const x of j.rates)(x.target==='PHP'?PX:FX)[x.source]=x.value;
   const t=new Date(Math.max(...j.rates.map(x=>x.time))).toLocaleString('ko-KR',{hour12:false});
-  n.className='fx';n.innerHTML=`Wise live rate · Wise 실시간 환율: <b>1 USD = ₩${FX.USD.toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · <b>1 JPY = ₩${FX.JPY.toLocaleString('ko-KR',{maximumFractionDigits:4})}</b> · <b>1 USD = ₱${PX.USD.toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · <b>1 JPY = ₱${PX.JPY.toLocaleString('ko-KR',{maximumFractionDigits:4})}</b> · <b>₩1,000 = ₱${(PX.KRW*1000).toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · ${t} 기준 (1분마다 갱신)`;
+  n.className='fx';n.innerHTML=`Wise live rate · Wise 실시간 환율: <b>1 USD = ₩${FX.USD.toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · <b>1 JPY = ₩${FX.JPY.toLocaleString('ko-KR',{maximumFractionDigits:4})}</b> · <b>1 USD = ₱${PX.USD.toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · <b>1 JPY = ₱${PX.JPY.toLocaleString('ko-KR',{maximumFractionDigits:4})}</b> · <b>1 CNY = ₩${FX.CNY.toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · <b>1 CNY = ₱${PX.CNY.toLocaleString('ko-KR',{maximumFractionDigits:4})}</b> · <b>₩1,000 = ₱${(PX.KRW*1000).toLocaleString('ko-KR',{maximumFractionDigits:2})}</b> · ${t} 기준 (1분마다 갱신)`;
  }catch(e){n.className='fx err';n.textContent='Wise rate unavailable · Wise 환율을 불러오지 못했어요 — 원화·페소 환산은 —로 표시';}
- calc();
+ calc();cv();
 }
-loadFx();setInterval(loadFx,60000);
+// 환율 계산기: 입력 통화 → 나머지 통화 (원화는 Wise 직접 환율, 그 외는 페소 기준 교차환율)
+const CV=[['KRW','₩','원'],['PHP','₱','페소'],['USD','$','달러'],['JPY','¥','엔'],['CNY','CN¥','위안']];
+function cv(){
+ const a=Number($('cvAmt').value)||0,f=$('cvCur').value,toP=c=>c==='PHP'?1:PX[c];
+ const conv=(t)=>{if(t==='KRW'&&f!=='PHP'&&FX[f])return a*FX[f];if(f==='KRW'&&t!=='PHP'&&FX[t])return a/FX[t];return toP(f)&&toP(t)?a*toP(f)/toP(t):NaN};
+ const dp=t=>t==='KRW'||t==='JPY'?0:2;
+ $('cvOut').innerHTML=CV.filter(([c])=>c!==f).map(([c,s,k])=>{const v=conv(c);return `<li><span>${c} · ${k}</span><b>${isNaN(v)?'—':s+v.toLocaleString('ko-KR',{minimumFractionDigits:dp(c),maximumFractionDigits:dp(c)})}</b></li>`}).join('');
+}
+for(const id of ['cvAmt','cvCur'])$(id).addEventListener('input',cv);
+cv();loadFx();setInterval(loadFx,60000);
 }
 </script>
 </body>
