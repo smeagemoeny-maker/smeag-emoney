@@ -13,8 +13,9 @@ var db = {
   buyers: [],         // last Buyer Info search result
   sales: [],          // POS sale lines for the history/report range
 };
-// cart: [{id, qty}]; confirm: tapped card {uid, loading, person, error} waiting for Pay / Cancel
-var state = { discount: 0, discountLabel: 'No Discount', cart: [], confirm: null, awaitingTap: false, paying: false, error: '' };
+// cart: [{id, qty, disc}] — disc = per-item discount {rate: 0..1} or {amount: ₱ off the line}, null = cart discount;
+// confirm: tapped card {uid, loading, person, error} waiting for Pay / Cancel
+var state = { discount: 0, discountLabel: 'No Discount', cart: [], discEdit: null, discMode: 'rate', confirm: null, awaitingTap: false, paying: false, error: '' };
 
 function toast(msg, isError) {
   var t = $('toast');
@@ -344,16 +345,25 @@ function changeQty(id, delta) {
   renderCart();
 }
 
-// Same rounding as the server: each line is discounted and rounded separately.
+// Same rounding as the server (pos_checkout): each line is discounted and rounded separately.
+// A per-item discount (l.disc) REPLACES the cart-wide discount for that line.
+function lineNet(l, p) {
+  var gross = p.price * l.qty, d = l.disc;
+  if (d && d.amount != null) return round2(gross - Math.min(d.amount, gross));
+  return round2(gross - gross * (d ? d.rate : state.discount / 100));
+}
+function discTag(d) {
+  if (!d) return '';
+  if (d.amount != null) return '−₱' + money(d.amount);
+  return d.rate === 0 ? 'No disc.' : '−' + Math.round(d.rate * 10000) / 100 + '%';
+}
 function totals() {
   var subtotal = 0, items = 0, total = 0;
-  var rate = state.discount / 100;
   state.cart.forEach(function (l) {
     var p = findProduct(l.id);
     if (!p) return;
-    var line = p.price * l.qty;
-    subtotal += line; items += l.qty;
-    total = round2(total + round2(line - line * rate));
+    subtotal += p.price * l.qty; items += l.qty;
+    total = round2(total + lineNet(l, p));
   });
   subtotal = round2(subtotal);
   return { subtotal: subtotal, items: items, discount: round2(subtotal - total), total: total };
@@ -363,21 +373,28 @@ function renderCart() {
   $('cartList').innerHTML = state.cart.length ? state.cart.map(function (l) {
     var p = findProduct(l.id);
     if (!p) return '';
+    var gross = round2(p.price * l.qty), open = state.discEdit === p.id;
     return '<div class="cart-item">' +
-      '<div><div class="ci-name">' + esc(p.name) + '</div><div class="ci-sub">' + money(p.price) + ' × ' + l.qty + ' = ' + money(p.price * l.qty) + '</div></div>' +
+      '<div><div class="ci-name">' + esc(p.name) + '</div><div class="ci-sub">' + money(p.price) + ' × ' + l.qty + ' = ' + money(gross) +
+        (l.disc ? ' <span class="ci-disc">' + esc(discTag(l.disc)) + ' → ' + money(lineNet(l, p)) + '</span>' : '') + '</div></div>' +
       '<div class="qty">' +
+        '<button class="btn disctag' + (l.disc ? ' on' : '') + (open ? ' open' : '') + '" data-q="d" data-id="' + p.id + '" title="Item discount">' + (l.disc ? esc(discTag(l.disc)) : '%') + '</button>' +
         '<button class="btn" data-q="-1" data-id="' + p.id + '">−</button><span>' + l.qty + '</span>' +
         '<button class="btn" data-q="1" data-id="' + p.id + '">+</button>' +
         '<button class="btn btn-danger btn-sm" data-q="x" data-id="' + p.id + '">✕</button>' +
       '</div>' +
-    '</div>';
+    '</div>' + (open ? itemDiscEditor(l, p) : '');
   }).join('') : '<div class="muted cart-empty">Your cart is empty. Select a product.</div>';
+  if (state.cart.some(function (l) { return l.disc; })) {
+    $('cartList').innerHTML += '<div class="muted disc-note">Items with their own discount (% tag) ignore the cart discount below.</div>';
+  }
 
   var t = totals();
   $('sSubtotal').textContent = money(t.subtotal);
   $('sItems').textContent = t.items;
-  $('discountRow').hidden = !state.discount;
-  $('sDiscLabel').textContent = state.discountLabel;
+  var anyItemDisc = state.cart.some(function (l) { return l.disc; });
+  $('discountRow').hidden = !t.discount;
+  $('sDiscLabel').textContent = anyItemDisc ? (state.discount ? state.discountLabel + ' + item discounts' : 'Item discounts') : state.discountLabel;
   $('sDiscount').textContent = '-' + money(t.discount);
   $('sTotal').textContent = money(t.total) + ' PHP';
   document.querySelectorAll('[data-discount]').forEach(function (b) { b.classList.toggle('sel', b.dataset.label === state.discountLabel); });
@@ -386,12 +403,62 @@ function renderCart() {
   renderPay();
 }
 
+// Item discount editor under a cart line: presets, or a custom % / ₱ amount. "Cart" = use the cart-wide discount.
+function itemDiscEditor(l, p) {
+  var d = l.disc, mode = state.discMode;
+  var presets = [['Cart', null], ['10%', 0.1], ['20%', 0.2], ['30%', 0.3], ['50%', 0.5], ['0%', 0]];
+  return '<div class="discedit">' +
+    '<div class="chips">' + presets.map(function (c) {
+      var sel = c[1] === null ? !d : (d && d.amount == null && d.rate === c[1]);
+      return '<button type="button" class="chip' + (sel ? ' sel' : '') + '" data-dp="' + (c[1] === null ? '' : c[1]) + '" data-id="' + p.id + '">' + c[0] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="discrow">' +
+      '<div class="dmode"><button type="button" class="' + (mode === 'rate' ? 'on' : '') + '" data-dm="rate">%</button>' +
+      '<button type="button" class="' + (mode === 'amount' ? 'on' : '') + '" data-dm="amount">₱</button></div>' +
+      '<input class="input discinput" id="discInput" inputmode="decimal" autocomplete="off" placeholder="' +
+        (mode === 'rate' ? 'e.g. 25 (%)' : 'e.g. 10 (₱ off this line)') + '">' +
+      '<button type="button" class="btn btn-sm discapply" data-da="' + p.id + '">Apply</button>' +
+    '</div><div class="discerr" id="discErr"></div></div>';
+}
+function setLineDisc(id, d) {
+  var line = state.cart.find(function (l) { return l.id === id; });
+  if (line) line.disc = d;
+  state.discEdit = null;
+  renderCart();
+}
+function applyCustomDisc(id) {
+  var line = state.cart.find(function (l) { return l.id === id; }), p = findProduct(id);
+  if (!line || !p) return;
+  var raw = $('discInput').value.trim(), v = Number(raw), gross = round2(p.price * line.qty);
+  var rate = state.discMode === 'rate';
+  if (raw === '' || !isFinite(v) || v < 0 || (rate ? v > 100 : v > gross)) {
+    $('discErr').textContent = rate ? 'Enter 0 – 100.' : 'Enter 0 – ₱' + money(gross) + '.';
+    return;
+  }
+  setLineDisc(id, rate ? { rate: Math.round(v * 100) / 10000 } : { amount: round2(v) });
+}
 $('cartList').onclick = function (e) {
+  var dp = e.target.closest('[data-dp]');
+  if (dp) return setLineDisc(Number(dp.dataset.id), dp.dataset.dp === '' ? null : { rate: Number(dp.dataset.dp) });
+  var dm = e.target.closest('[data-dm]');
+  if (dm) { state.discMode = dm.dataset.dm; renderCart(); var i = $('discInput'); if (i) i.focus(); return; }
+  var da = e.target.closest('[data-da]');
+  if (da) return applyCustomDisc(Number(da.dataset.da));
   var b = e.target.closest('button[data-q]');
   if (!b) return;
   var id = Number(b.dataset.id);
+  if (b.dataset.q === 'd') {
+    state.discEdit = state.discEdit === id ? null : id;
+    renderCart();
+    var inp = $('discInput'); if (inp) inp.focus();
+    return;
+  }
   if (b.dataset.q === 'x') { state.cart = state.cart.filter(function (l) { return l.id !== id; }); renderCart(); }
   else changeQty(id, Number(b.dataset.q));
+};
+$('cartList').onkeydown = function (e) {
+  if (e.target.id === 'discInput' && e.key === 'Enter') { e.preventDefault(); if (state.discEdit != null) applyCustomDisc(state.discEdit); }
+  if (e.target.id === 'discInput' && e.key === 'Escape') { state.discEdit = null; renderCart(); }
 };
 
 // Discount chips depend on the campus: Capital Cafe offers Student 10% / Staff 30%;
@@ -422,7 +489,7 @@ $('discountChips').onclick = function (e) {
 };
 
 function resetSale() {
-  state.cart = []; state.discount = 0; state.discountLabel = 'No Discount';
+  state.cart = []; state.discount = 0; state.discountLabel = 'No Discount'; state.discEdit = null;
   state.confirm = null; state.awaitingTap = false; state.error = '';
   renderCart();
 }
@@ -513,7 +580,7 @@ async function payWithCard(uid) {
   var t = totals(), campus = sellCampus();
   var items = state.cart.map(function (l) {
     var p = findProduct(l.id);
-    return { productId: p.id, name: p.name, category: p.category, price: p.price, qty: l.qty };
+    return { productId: p.id, name: p.name, category: p.category, price: p.price, qty: l.qty, disc: l.disc || null, net: lineNet(l, p) };
   });
   var label = state.discountLabel, pct = state.discount;
   state.paying = true; state.error = ''; renderPay();
@@ -521,7 +588,12 @@ async function payWithCard(uid) {
   try {
     res = await API.checkout({
       uid: uid, store: 'cafe', campus: campus,
-      cart: items.map(function (i) { return { productId: i.productId, quantity: i.qty }; }),
+      cart: items.map(function (i) {
+        var line = { productId: i.productId, quantity: i.qty };
+        if (i.disc && i.disc.amount != null) line.discountAmount = i.disc.amount;
+        else if (i.disc) line.discountRate = i.disc.rate;
+        return line;
+      }),
       discountLabel: label, discountRate: pct / 100,
     });
   } catch (e) {
@@ -548,7 +620,7 @@ async function payWithCard(uid) {
     buyerName: res.buyerName || uid,
     seller: manager().name || manager().login_id,
     items: items,
-    subtotal: t.subtotal, discountPct: pct,
+    subtotal: t.subtotal, discountPct: pct, discountLabel: label,
     discount: round2(t.subtotal - res.finalTotal), total: res.finalTotal,
     balanceAfter: res.remainingBalance,
   });
@@ -558,6 +630,11 @@ async function payWithCard(uid) {
   refreshFilters(); renderProducts();
 }
 
+function receiptDiscLabel(s) {
+  var item = s.items.some(function (i) { return i.disc || i.itemTag; });
+  var cart = s.discountPct ? 'Discount ' + s.discountPct + '%' : '';
+  return item ? (cart ? cart + ' + item discounts' : 'Item discounts') : (cart || 'Discount');
+}
 function receiptNo(order, id) {
   if (order) return 'R' + String(order).replace(/-/g, '').slice(0, 8).toUpperCase();
   return 'R' + String(id).padStart(6, '0');
@@ -568,10 +645,16 @@ function showReceipt(s) {
     '<div style="text-align:center;font-weight:bold">SMEAG CAFE</div>' +
     '<div style="text-align:center">' + esc(s.no) + ' — ' + esc(when) + '</div><hr/>' +
     '<div>Buyer: ' + esc(s.buyerName) + '</div><div>Seller: ' + esc(s.seller) + '</div><hr/>' +
-    s.items.map(function (i) { return '<div class="line"><span>' + esc(i.name) + ' ×' + i.qty + '</span><span>' + money(i.amount != null ? i.amount : i.price * i.qty) + '</span></div>'; }).join('') +
+    s.items.map(function (i) {
+      var gross = i.amount != null ? i.amount : i.price * i.qty;
+      var h = '<div class="line"><span>' + esc(i.name) + ' ×' + i.qty + '</span><span>' + money(gross) + '</span></div>';
+      var tag = i.disc ? discTag(i.disc) : i.itemTag;
+      if (tag) h += '<div class="line" style="padding-left:10px;font-size:11px"><span>Item discount ' + esc(tag) + '</span><span>-' + money(gross - (i.net != null ? i.net : i.paid)) + '</span></div>';
+      return h;
+    }).join('') +
     '<hr/>' +
     '<div class="line"><span>Subtotal</span><span>' + money(s.subtotal) + '</span></div>' +
-    (s.discountPct ? '<div class="line"><span>Discount ' + s.discountPct + '%</span><span>-' + money(s.discount) + '</span></div>' : '') +
+    (s.discount > 0.004 ? '<div class="line"><span>' + esc(receiptDiscLabel(s)) + '</span><span>-' + money(s.discount) + '</span></div>' : '') +
     '<div class="line"><b>TOTAL</b><b>' + money(s.total) + ' PHP</b></div>' +
     '<div class="line"><span>Balance after</span><span>' + money(s.balanceAfter) + '</span></div>' +
   '</div>');
@@ -694,10 +777,16 @@ function groupReceipts(rows) {
   return Array.from(groups.entries()).map(function (entry) {
     var lines = entry[1].sort(function (a, b) { return a.id - b.id; });
     var first = lines[0], last = lines[lines.length - 1];
-    var pct = discountPct(first.remark);
+    // bank.remark per line: cart discount label ('Student 10%') or a per-item discount ('Item 20%' / 'Item -₱10.00').
+    var pct = 0;
     var items = lines.map(function (l) {
-      var gross = pct && pct < 100 ? round2(l.payment / (1 - pct / 100)) : l.payment;
-      return { name: l.subcategory || '-', category: l.category || '-', qty: l.quantity || 1, amount: gross, paid: l.payment };
+      var rm = String(l.remark || ''), amt = /^Item -₱([\d.,]+)/.exec(rm), isItem = /^Item /.test(rm);
+      var off = amt ? Number(amt[1].replace(/,/g, '')) : 0, lp = amt ? 0 : discountPct(rm), gross;
+      if (amt) gross = round2(l.payment + off);
+      else gross = lp && lp < 100 ? round2(l.payment / (1 - lp / 100)) : l.payment;
+      if (!isItem && lp) pct = lp;
+      var itemTag = isItem ? (amt ? '−₱' + money(off) : '−' + lp + '%') : '';
+      return { name: l.subcategory || '-', category: l.category || '-', qty: l.quantity || 1, amount: gross, paid: l.payment, itemTag: itemTag };
     });
     var total = round2(lines.reduce(function (a, l) { return a + l.payment; }, 0));
     var subtotal = round2(items.reduce(function (a, i) { return a + i.amount; }, 0));
@@ -726,7 +815,7 @@ async function renderHistory() {
     return '<tr>' +
       '<td>' + esc(s.no) + '</td><td>' + esc(fmtDate(s.date)) + '</td><td>' + esc(s.buyerName) + '</td><td>' + esc(s.seller) + '</td>' +
       '<td>' + s.items.reduce(function (a, i) { return a + i.qty; }, 0) + '</td>' +
-      '<td class="num">' + (s.discountPct ? s.discountPct + '%' : '-') + '</td><td class="num">' + money(s.total) + '</td>' +
+      '<td class="num">' + (s.discountPct ? s.discountPct + '%' : '') + (s.items.some(function (i) { return i.itemTag; }) ? (s.discountPct ? ' + ' : '') + 'Item' : '') + (s.discount > 0.004 ? '' : '-') + '</td><td class="num">' + money(s.total) + '</td>' +
       '<td><button class="btn btn-sm" data-view="' + esc(s.key) + '">View</button></td>' +
     '</tr>';
   }).join('') || '<tr><td colspan="8" class="muted">No sales yet</td></tr>';
