@@ -40,7 +40,7 @@
       officeCode: 'Code from the office', officeCodeHint: 'Ask the SMEAG office for a 6-digit code if you cannot tap your card.',
       useCard: 'Use my card', useCode: 'Use an office code', pinMismatch: 'The two PINs are different.',
       home: 'Home', wallet: 'Wallet', requests: 'Requests', scores: 'Scores', bot: 'SMEAG Bot', botShort: 'Bot', notices: 'Notices', settings: 'Settings',
-      hello: 'Hi', balance: 'E-money balance', available: 'Available', held: 'Held for requests', cardActive: 'Card active', cardFrozenMsg: 'Your card is frozen. It cannot pay at stores.',
+      hello: 'Hi', txHistory: 'View payment history', balance: 'E-money balance', available: 'Available', held: 'Held for requests', cardActive: 'Card active', cardFrozenMsg: 'Your card is frozen. It cannot pay at stores.',
       daysLeft: function (n) { return n >= 0 ? n + ' days left' : 'Course ended'; }, courseEnds: 'Course ends',
       quick: 'Quick requests', latestNotices: 'Notices', seeAll: 'See all', myOpen: 'Waiting for the office', none: 'Nothing here yet.',
       last30: 'Last 30 days', topUps: 'Top-ups', spent: 'Spent', all: 'All', in: 'Top-ups', out: 'Spending', loadMore: 'Load more',
@@ -77,7 +77,7 @@
       officeCode: '오피스 코드', officeCodeHint: '카드를 찍을 수 없으면 SMEAG 오피스에서 6자리 코드를 받으세요.',
       useCard: '카드로 확인', useCode: '오피스 코드로 확인', pinMismatch: '두 PIN이 다릅니다.',
       home: '홈', wallet: '지갑', requests: '신청', scores: '점수', bot: 'SMEAG 봇', botShort: '봇', notices: '공지사항', settings: '설정',
-      hello: '안녕하세요', balance: '이머니 잔액', available: '사용 가능', held: '신청 대기 금액', cardActive: '카드 사용중', cardFrozenMsg: '카드가 정지되어 매장에서 결제할 수 없습니다.',
+      hello: '안녕하세요', txHistory: '결제내역 보기', balance: '이머니 잔액', available: '사용 가능', held: '신청 대기 금액', cardActive: '카드 사용중', cardFrozenMsg: '카드가 정지되어 매장에서 결제할 수 없습니다.',
       daysLeft: function (n) { return n >= 0 ? n + '일 남음' : '과정 종료'; }, courseEnds: '과정 종료일',
       quick: '바로 신청', latestNotices: '공지사항', seeAll: '전체 보기', myOpen: '오피스 처리 대기', none: '아직 없습니다.',
       last30: '최근 30일', topUps: '충전', spent: '사용', all: '전체', in: '충전', out: '사용', loadMore: '더 보기',
@@ -114,7 +114,7 @@
       officeCode: 'オフィスのコード', officeCodeHint: 'カードをかざせない場合は、SMEAGオフィスで6桁のコードをもらってください。',
       useCard: 'カードで確認', useCode: 'オフィスのコードで確認', pinMismatch: '2つのPINが違います。',
       home: 'ホーム', wallet: 'ウォレット', requests: '申請', scores: 'スコア', bot: 'SMEAG Bot', botShort: 'Bot', notices: 'お知らせ', settings: '設定',
-      hello: 'こんにちは', balance: 'Eマネー残高', available: '利用可能', held: '申請で保留中', cardActive: 'カード利用中', cardFrozenMsg: 'カードは停止中です。店舗で支払いできません。',
+      hello: 'こんにちは', txHistory: '利用履歴を見る', balance: 'Eマネー残高', available: '利用可能', held: '申請で保留中', cardActive: 'カード利用中', cardFrozenMsg: 'カードは停止中です。店舗で支払いできません。',
       daysLeft: function (n) { return n >= 0 ? '残り' + n + '日' : 'コース終了'; }, courseEnds: 'コース終了日',
       quick: 'すぐに申請', latestNotices: 'お知らせ', seeAll: 'すべて見る', myOpen: 'オフィスの処理待ち', none: 'まだありません。',
       last30: '過去30日', topUps: 'チャージ', spent: '利用', all: 'すべて', in: 'チャージ', out: '利用', loadMore: 'もっと見る',
@@ -149,7 +149,7 @@
       officeCode: '辦公室代碼', officeCodeHint: '無法刷卡時，請向SMEAG辦公室索取6位數代碼。',
       useCard: '用卡片確認', useCode: '用辦公室代碼確認', pinMismatch: '兩次輸入的PIN不一樣。',
       home: '首頁', wallet: '錢包', requests: '申請', scores: '成績', bot: 'SMEAG Bot', botShort: 'Bot', notices: '公告', settings: '設定',
-      hello: '你好', balance: '電子錢包餘額', available: '可用', held: '申請保留中', cardActive: '卡片使用中', cardFrozenMsg: '你的卡已停用，無法在商店付款。',
+      hello: '你好', txHistory: '查看交易紀錄', balance: '電子錢包餘額', available: '可用', held: '申請保留中', cardActive: '卡片使用中', cardFrozenMsg: '你的卡已停用，無法在商店付款。',
       daysLeft: function (n) { return n >= 0 ? '剩' + n + '天' : '課程已結束'; }, courseEnds: '課程結束日',
       quick: '快速申請', latestNotices: '公告', seeAll: '查看全部', myOpen: '等待辦公室處理', none: '目前沒有資料。',
       last30: '最近30天', topUps: '儲值', spent: '消費', all: '全部', in: '儲值', out: '消費', loadMore: '載入更多',
@@ -184,7 +184,7 @@
       officeCode: 'Mã từ văn phòng', officeCodeHint: 'Nếu không chạm thẻ được, hãy xin văn phòng SMEAG mã 6 số.',
       useCard: 'Dùng thẻ của tôi', useCode: 'Dùng mã văn phòng', pinMismatch: 'Hai mã PIN không giống nhau.',
       home: 'Trang chủ', wallet: 'Ví', requests: 'Yêu cầu', scores: 'Điểm', bot: 'SMEAG Bot', botShort: 'Bot', notices: 'Thông báo', settings: 'Cài đặt',
-      hello: 'Xin chào', balance: 'Số dư ví điện tử', available: 'Khả dụng', held: 'Đang giữ cho yêu cầu', cardActive: 'Thẻ đang hoạt động', cardFrozenMsg: 'Thẻ của bạn đang bị khóa, không thể thanh toán ở cửa hàng.',
+      hello: 'Xin chào', txHistory: 'Xem lịch sử giao dịch', balance: 'Số dư ví điện tử', available: 'Khả dụng', held: 'Đang giữ cho yêu cầu', cardActive: 'Thẻ đang hoạt động', cardFrozenMsg: 'Thẻ của bạn đang bị khóa, không thể thanh toán ở cửa hàng.',
       daysLeft: function (n) { return n >= 0 ? 'Còn ' + n + ' ngày' : 'Khóa học đã kết thúc'; }, courseEnds: 'Ngày kết thúc khóa',
       quick: 'Yêu cầu nhanh', latestNotices: 'Thông báo', seeAll: 'Xem tất cả', myOpen: 'Đang chờ văn phòng', none: 'Chưa có gì.',
       last30: '30 ngày qua', topUps: 'Nạp tiền', spent: 'Chi tiêu', all: 'Tất cả', in: 'Nạp tiền', out: 'Chi tiêu', loadMore: 'Xem thêm',
@@ -219,7 +219,7 @@
       officeCode: 'Код из офиса', officeCodeHint: 'Если не получается приложить карту, возьмите 6-значный код в офисе SMEAG.',
       useCard: 'Использовать карту', useCode: 'Использовать код из офиса', pinMismatch: 'PIN-коды не совпадают.',
       home: 'Главная', wallet: 'Кошелёк', requests: 'Заявки', scores: 'Баллы', bot: 'SMEAG Bot', botShort: 'Бот', notices: 'Объявления', settings: 'Настройки',
-      hello: 'Привет', balance: 'Баланс e-money', available: 'Доступно', held: 'Зарезервировано под заявки', cardActive: 'Карта активна', cardFrozenMsg: 'Карта заблокирована и не может платить в магазинах.',
+      hello: 'Привет', txHistory: 'История платежей', balance: 'Баланс e-money', available: 'Доступно', held: 'Зарезервировано под заявки', cardActive: 'Карта активна', cardFrozenMsg: 'Карта заблокирована и не может платить в магазинах.',
       daysLeft: function (n) { return n >= 0 ? 'осталось дней: ' + n : 'Курс окончен'; }, courseEnds: 'Конец курса',
       quick: 'Быстрые заявки', latestNotices: 'Объявления', seeAll: 'Все', myOpen: 'Ждут офиса', none: 'Пока ничего нет.',
       last30: 'За 30 дней', topUps: 'Пополнения', spent: 'Расходы', all: 'Все', in: 'Пополнения', out: 'Расходы', loadMore: 'Показать ещё',
@@ -254,7 +254,7 @@
       officeCode: '办公室代码', officeCodeHint: '无法刷卡时，请向SMEAG办公室领取6位数代码。',
       useCard: '用卡片确认', useCode: '用办公室代码确认', pinMismatch: '两次输入的PIN不一致。',
       home: '首页', wallet: '钱包', requests: '申请', scores: '成绩', bot: 'SMEAG Bot', botShort: 'Bot', notices: '公告', settings: '设置',
-      hello: '你好', balance: '电子钱包余额', available: '可用', held: '申请冻结中', cardActive: '卡片使用中', cardFrozenMsg: '你的卡已停用，无法在商店付款。',
+      hello: '你好', txHistory: '查看交易记录', balance: '电子钱包余额', available: '可用', held: '申请冻结中', cardActive: '卡片使用中', cardFrozenMsg: '你的卡已停用，无法在商店付款。',
       daysLeft: function (n) { return n >= 0 ? '剩' + n + '天' : '课程已结束'; }, courseEnds: '课程结束日',
       quick: '快速申请', latestNotices: '公告', seeAll: '查看全部', myOpen: '等待办公室处理', none: '暂无内容。',
       last30: '最近30天', topUps: '充值', spent: '消费', all: '全部', in: '充值', out: '消费', loadMore: '加载更多',
@@ -289,7 +289,7 @@
       officeCode: 'Código de la oficina', officeCodeHint: 'Si no puedes usar tu tarjeta, pide un código de 6 dígitos en la oficina de SMEAG.',
       useCard: 'Usar mi tarjeta', useCode: 'Usar un código de la oficina', pinMismatch: 'Los dos PIN no coinciden.',
       home: 'Inicio', wallet: 'Monedero', requests: 'Solicitudes', scores: 'Notas', bot: 'SMEAG Bot', botShort: 'Bot', notices: 'Avisos', settings: 'Ajustes',
-      hello: 'Hola', balance: 'Saldo de e-money', available: 'Disponible', held: 'Reservado para solicitudes', cardActive: 'Tarjeta activa', cardFrozenMsg: 'Tu tarjeta está bloqueada. No puede pagar en las tiendas.',
+      hello: 'Hola', txHistory: 'Ver historial de pagos', balance: 'Saldo de e-money', available: 'Disponible', held: 'Reservado para solicitudes', cardActive: 'Tarjeta activa', cardFrozenMsg: 'Tu tarjeta está bloqueada. No puede pagar en las tiendas.',
       daysLeft: function (n) { return n >= 0 ? 'Quedan ' + n + ' días' : 'Curso terminado'; }, courseEnds: 'Fin del curso',
       quick: 'Solicitudes rápidas', latestNotices: 'Avisos', seeAll: 'Ver todo', myOpen: 'Esperando a la oficina', none: 'Todavía no hay nada.',
       last30: 'Últimos 30 días', topUps: 'Recargas', spent: 'Gastos', all: 'Todo', in: 'Recargas', out: 'Gastos', loadMore: 'Ver más',
@@ -558,7 +558,7 @@
     if (v !== 'bot') window.scrollTo(0, 0);
   }
 
-  function balanceCard() {
+  function balanceCard(onHome) {
     var w = S.me.wallet, p = S.me.person;
     return '<section class="card balance"><div class="lbl">' + esc(t('balance')) + '</div>' +
       '<div class="amt">' + esc(peso(w.balance)) + '</div>' +
@@ -567,6 +567,7 @@
       (w.cardFrozen ? '' : '<span class="cardstate"><i></i>' + esc(t('cardActive')) + '</span>') + '</div>' +
       (w.cardFrozen ? '<div class="frozen">' + esc(t('cardFrozenMsg')) + '</div>' : '') +
       '<div class="sub"><span>' + esc(t('courseEnds')) + ' ' + esc(p.endDate || '-') + (p.daysLeft != null ? ' · ' + esc(t('daysLeft')(p.daysLeft)) : '') + '</span></div>' +
+      (onHome ? '<a class="balhist" href="#wallet">' + esc(t('txHistory')) + ' ›</a>' : '') +
     '</section>';
   }
 
@@ -576,7 +577,7 @@
     var open = (S.requests || []).filter(function (r) { return ['submitted', 'reviewing'].indexOf(r.status) >= 0; }).slice(0, 3);
     var ns = (S.notices || []).slice(0, 3);
     frame('home', t('hello') + ', ' + (p.name || '').split(' ')[0],
-      balanceCard() +
+      balanceCard(true) +
       '<section><div class="sectionlabel">' + esc(t('quick')) + '</div><div class="quick" style="margin-top:8px">' +
         quickTypes.map(function (q) { var d = typeDef(q[0]); return d ? '<button type="button" data-new="' + q[0] + '">' + icon(q[1]) + esc(L(d)) + '</button>' : ''; }).join('') +
       '</div></section>' +
