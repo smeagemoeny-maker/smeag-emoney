@@ -373,7 +373,7 @@
 
   // ---------- routing ----------
   var VIEWS = ['home', 'wallet', 'requests', 'scores', 'bot', 'notices', 'settings'];
-  function view() { var h = location.hash.replace('#', ''); return VIEWS.indexOf(h) >= 0 ? h : 'home'; }
+  function view() { var h = location.hash.replace('#', '').split('/')[0]; return VIEWS.indexOf(h) >= 0 ? h : 'home'; }
   window.addEventListener('hashchange', function () {
     if (qrToken()) return boot(); // another personal QR link opened in this tab
     if (S.token) render();
@@ -543,7 +543,7 @@
     opts = opts || {};
     app.innerHTML =
       '<div class="shell"><header class="top">' +
-        (opts.back ? '<a class="iconbtn" href="#home" aria-label="Back">' + icon('back') + '</a>' : '') +
+        (opts.back ? '<a class="iconbtn" href="' + (opts.backTo || '#home') + '" aria-label="Back">' + icon('back') + '</a>' : '') +
         '<h1>' + esc(title) + '</h1>' + langToggle() +
         (v === 'home' ? '<a class="iconbtn" href="#settings" aria-label="' + esc(t('settings')) + '">' + icon('gear') + '</a>' : '') +
       '</header><main id="main" class="stack">' + body + '</main></div>' + (viewOnly() ? '' : nav(v)) + (opts.after || '');
@@ -594,7 +594,7 @@
       '<span class="s">' + esc(r.created) + (r.fee ? ' · ' + esc(peso(r.fee)) : '') + '</span></div>';
   }
   function noticeLine(n) {
-    return '<div class="li" style="grid-template-columns:1fr"><span class="t">' + (n.pinned ? '📌 ' : '') + esc(L(n, 'title')) + '</span><span class="s">' + esc(n.published) + '</span></div>';
+    return '<a class="li noticelink" href="#notices/' + esc(n.id) + '"><span class="t">' + (n.pinned ? '📌 ' : '') + esc(L(n, 'title')) + '</span><span class="v muted">›</span><span class="s">' + esc(n.published) + '</span></a>';
   }
 
   // ----- wallet -----
@@ -972,10 +972,16 @@
   // ----- notices -----
   function viewNotices() {
     var ns = S.notices || [];
-    frame('notices', t('notices'), ns.length ? ns.map(function (n) {
-      return '<article class="card"><h2 style="margin-bottom:4px">' + (n.pinned ? '📌 ' : '') + esc(L(n, 'title')) + '</h2><div class="tiny muted">' + esc(n.published) + '</div>' +
-        '<p style="white-space:pre-wrap;margin:10px 0 0">' + esc(L(n, 'body')) + '</p></article>';
-    }).join('') : '<div class="card empty">' + esc(t('none')) + '</div>', { back: true });
+    var id = (location.hash.split('/')[1] || '');
+    var n = id ? ns.filter(function (x) { return String(x.id) === id; })[0] : null;
+    if (n) {
+      frame('notices', t('notices'), '<article class="card"><h2 style="margin-bottom:4px">' + (n.pinned ? '📌 ' : '') + esc(L(n, 'title')) + '</h2><div class="tiny muted">' + esc(n.published) + '</div>' +
+        (n.image_url ? '<a class="noticeimg" href="' + esc(n.image_url) + '" target="_blank" rel="noopener"><img src="' + esc(n.image_url) + '" alt="' + esc(L(n, 'title')) + '" loading="lazy"></a>' : '') +
+        '<p style="white-space:pre-wrap;margin:10px 0 0">' + esc(L(n, 'body')) + '</p></article>', { back: true, backTo: '#notices' });
+      return;
+    }
+    frame('notices', t('notices'), ns.length ? '<section class="card"><div class="list">' + ns.map(noticeLine).join('') + '</div></section>' :
+      '<div class="card empty">' + esc(t('none')) + '</div>', { back: true });
   }
 
   // ----- bot -----

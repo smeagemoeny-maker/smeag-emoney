@@ -426,7 +426,7 @@ function noticeFilter(campus) {
 }
 
 export async function notices({ person }) {
-  const rows = await rest(`campus_notices?select=id,campus,title_en,title_ko,body_en,body_ko,pinned,published_at&${noticeFilter(person.campus)}&order=pinned.desc,published_at.desc&limit=30`);
+  const rows = await rest(`campus_notices?select=id,campus,title_en,title_ko,body_en,body_ko,image_url,pinned,published_at&${noticeFilter(person.campus)}&order=pinned.desc,published_at.desc&limit=30`);
   return { notices: rows.map((n) => ({ ...n, published: phDateTime(n.published_at) })) };
 }
 
@@ -1405,7 +1405,7 @@ export async function staffDecide(campuses, id, { status, note, waive, reward },
 // ----- notices / catalog / bot FAQ: plain CRUD -----
 
 const TABLES = {
-  notices: { table: "campus_notices", fields: ["campus", "title_en", "title_ko", "body_en", "body_ko", "pinned", "published_at", "expires_at"], required: ["title_en", "body_en"], order: "pinned.desc,published_at.desc" },
+  notices: { table: "campus_notices", fields: ["campus", "title_en", "title_ko", "body_en", "body_ko", "image_url", "pinned", "published_at", "expires_at"], required: ["title_en", "body_en"], order: "pinned.desc,published_at.desc" },
   catalog: { table: "campus_catalog", fields: ["kind", "campus", "title_en", "title_ko", "detail_en", "detail_ko", "fee", "fee_unit", "starts_at", "capacity", "active", "sort"], required: ["kind", "title_en"], order: "kind.asc,sort.asc,id.asc" },
   hkclosed: { table: "campus_hk_closed", fields: ["dorm", "day", "time_from", "time_until", "note"], required: ["day"], order: "day.desc,time_from.asc,id.asc" },
   faq: { table: "campus_bot_faq", fields: ["campus", "category", "question", "question_ko", "question_ja", "question_zh", "question_cn", "question_vi", "question_ru", "question_es", "answer", "answer_ko", "answer_ja", "answer_zh", "answer_cn", "answer_vi", "answer_ru", "answer_es", "keywords", "active", "sort"], required: ["question", "answer"], order: "sort.asc,id.asc" },
@@ -1420,6 +1420,7 @@ function pick(def, body, creating) {
   }
   if (creating) for (const k of def.required) if (!row[k]) throw httpError(400, `${k} is required.`);
   if (row.fee != null && !(Number(row.fee) >= 0)) throw httpError(400, "fee must be 0 or more.");
+  if (row.image_url && !/^(https:\/\/|\/(?!\/))\S+$/.test(row.image_url)) throw httpError(400, "The image link must start with https:// or /.");
   if (def.table === "campus_hk_closed") {
     if (row.day !== undefined && !isDay(row.day)) throw httpError(400, "Choose the date.");
     if (row.dorm && !HK_DORMS.includes(row.dorm)) throw httpError(400, "Choose a valid dorm.");
