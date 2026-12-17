@@ -233,3 +233,6 @@ a.li.noticelink{color:inherit;text-decoration:none;cursor:pointer}
 a.li.noticelink:active{opacity:.6}
 .noticeimg{display:block;margin-top:12px}
 .noticeimg img{display:block;width:100%;height:auto;border-radius:12px}
+.quick button.closed, .tile.closed { background: #ececec; color: #9a9a9a; border-color: #e0e0e0; cursor: default; filter: grayscale(1); }
+.quick button.closed small { font-size: 10px; font-weight: 500; color: #9a9a9a; }
+.tile.closed small { color: #9a9a9a; }
