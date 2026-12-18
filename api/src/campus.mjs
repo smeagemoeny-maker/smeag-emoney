@@ -360,14 +360,18 @@ function walletRow(r) {
   };
 }
 
-export async function wallet({ person }, { kind, before }) {
+// A view-only QR session shows the whole history at once (no "load more"); a PIN session pages by 40.
+const WALLET_PAGE = 40;
+const WALLET_ALL = 5000;
+
+export async function wallet({ person, viewOnly }, { kind, before }) {
   const uid = normalizeUid(person.uid);
   const filters = [`uid=eq.${enc(uid)}`];
   if (kind === "in") filters.push("transaction_type=eq.increase");
   if (kind === "out") filters.push("transaction_type=eq.decrease");
   if (before && /^\d+$/.test(String(before))) filters.push(`id=lt.${before}`);
   const where = filters.join("&");
-  const LIMIT = 40;
+  const LIMIT = viewOnly ? WALLET_ALL : WALLET_PAGE;
   const [recent, older] = await Promise.all([
     rest(`bank?select=${BANK_COLS}&${where}&order=id.desc&limit=${LIMIT}`),
     rest(`beforebank?select=${BANK_COLS}&${where}&order=id.desc&limit=${LIMIT}`),
@@ -375,7 +379,9 @@ export async function wallet({ person }, { kind, before }) {
   const seen = new Set();
   const rows = [...recent, ...older]
     .filter((r) => !seen.has(r.id) && seen.add(r.id))
-    .sort((a, b) => b.id - a.id)
+    // Paging (PIN session) needs id order; the full QR list reads better by date, because some old
+    // beforebank ids are not in time order.
+    .sort((a, b) => (viewOnly ? Date.parse(b.transaction_date) - Date.parse(a.transaction_date) : 0) || b.id - a.id)
     .slice(0, LIMIT);
 
   // 30-day totals (bank holds about a month).
