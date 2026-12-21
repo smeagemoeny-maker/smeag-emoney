@@ -117,7 +117,7 @@
   // WinForms AutoSize Label at Location (x, y): glyphs start ~5px right and are centred ~10px below.
   function wlbl(k, text, x, y, cls, parent) { return k.lbl(text, x + 4, y + 10, cls, parent); }
 
-  var CAMPUSES = ['All', 'CAPITAL', 'ENCANTO', 'TARLAC', 'BAYDREAM', 'PUSAN MART'];
+  var CAMPUSES = ['All', 'CAPITAL', 'ENCANTO', 'TARLAC', 'BAYDREAM', 'PUSAN MART', 'PUSAN MART ENCANTO'];
 
   window.OfficeTabs = window.OfficeTabs || {};
   window.OfficeTabs['PAYMENT INQUIRY'] = {

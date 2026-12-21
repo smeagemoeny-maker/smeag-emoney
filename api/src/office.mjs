@@ -746,10 +746,11 @@ export async function rechargeCashout({ campus, from, to, rechargeCategory, cash
 
 // ---------- PAYMENT INQUIRY (bank + beforebank + PusanmartPayments) ----------
 
-// PUSAN MART purchases are only in PusanmartPayments (nfcid citext, allpayments, register_days);
-// they never touch bank or the e-money balance. Rows are shaped like bank rows for the same grid.
-// PusanmartPayments has no campus: "PUSAN MART" in the campus box shows only these rows,
-// a real campus (CAPITAL, ...) leaves them out, All includes them.
+// PUSAN MART purchases: up to 2026-11-20 only in PusanmartPayments (old Pusan Pay: nfcid citext, allpayments,
+// register_days; never in bank). Since then every Pusan Mart sale is a bank row with campus "Pusan Mart"
+// (Capital store) or "Pusan Mart Encanto" (Encanto store). Campus box: "PUSAN MART" = bank campus "Pusan Mart"
+// + PusanmartPayments; "PUSAN MART ENCANTO" = bank campus "Pusan Mart Encanto"; a real campus (CAPITAL, ...)
+// leaves PusanmartPayments out, All includes it.
 const NO_RESULT = { rows: [], truncated: false };
 const isPusanCampus = (campus) => /^pusan\s*mart$/i.test(String(campus || "").trim());
 
@@ -816,7 +817,7 @@ export async function paymentInquiry({ uid, name, campus, from, to }) {
   } else {
     filters.push(...contains("name", name));
     pusanFilters.push(...contains("name", name));
-    if (!pusanOnly) filters.push(...campusFilter("campus", campus));
+    filters.push(...campusFilter("campus", campus)); // ilike without wildcards: "PUSAN MART" never matches "Pusan Mart Encanto"
     if (from || to) {
       filters.push(...tsRange("transaction_date", from, to));
       pusanFilters.push(...tsRange("register_days", from, to));
@@ -826,8 +827,8 @@ export async function paymentInquiry({ uid, name, campus, from, to }) {
   const withPusan = byCard || pusanOnly || !campusFilter("campus", campus).length;
   const order = "transaction_date.desc,id.desc";
   const [a, b, p] = await Promise.all([
-    pusanOnly ? NO_RESULT : paged("bank", BANK_COLS, filters, order, MAX_BANK_ROWS),
-    pusanOnly ? NO_RESULT : paged("beforebank", BANK_COLS, filters, order, MAX_BANK_ROWS),
+    paged("bank", BANK_COLS, filters, order, MAX_BANK_ROWS),
+    paged("beforebank", BANK_COLS, filters, order, MAX_BANK_ROWS),
     withPusan
       ? paged("PusanmartPayments", "id,nfcid,name,allpayments,register_days", pusanFilters, "register_days.desc,id.desc", MAX_BANK_ROWS)
       : NO_RESULT,
