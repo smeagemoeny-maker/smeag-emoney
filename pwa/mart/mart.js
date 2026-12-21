@@ -615,6 +615,7 @@
     Payments: 'M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z',
     Login: 'M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z',
     Logout: 'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+    SwapVert: 'M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z',
     ListAlt: 'M19 5v14H5V5h14m1.1-2H3.9c-.5 0-.9.4-.9.9v16.2c0 .4.4.9.9.9h16.2c.4 0 .9-.5.9-.9V3.9c0-.5-.5-.9-.9-.9zM11 7h6v2h-6V7zm0 4h6v2h-6v-2zm0 4h6v2h-6zM7 7h2v2H7zm0 4h2v2H7zm0 4h2v2H7z'
   };
   var TABS = [
@@ -640,7 +641,7 @@
   }
   function payListIsCapital() { return String(S.campus || MART_CAMPUS).toUpperCase() === MART_CAMPUS.toUpperCase(); }
   function routeAllowed(r) {
-    if (REPORT_ONLY && (REPORT_GROUP.indexOf(r) < 0 || r === 'stock')) return false;
+    if (REPORT_ONLY && ['report', 'history', 'stock', 'paylist'].indexOf(r) < 0) return false; // view-only app: no edits
     if (r === 'paylist') return payListCampuses().length > 0;
     return r !== 'pusanpay' || canPusanPay();
   }
@@ -2830,6 +2831,7 @@
   var REPORT_TABS = [
     { route: 'report', label: 'Summary', icon: 'BarChart' },
     { route: 'history', label: 'History', icon: 'ListAlt' },
+    { route: 'stock', label: 'In/Exp/Ret', icon: 'SwapVert' },
     { route: 'paylist', label: 'Pay List', icon: 'Payments' },
     { route: 'logout', label: 'Logout', icon: 'Logout' }
   ];
