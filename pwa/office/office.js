@@ -11,13 +11,15 @@
     'REGISTRATION', 'INFORMATION', 'MODIFY INFO', 'MENU LIST', 'OFFICE MENU',
     'LIST MENU', 'Graduate', 'Default', 'REPORT', 'RECHARGE/CASHOUT',
     'IDCARD', 'PAYMENT INQUIRY', 'PURCHASES', 'TransData', 'SME REFUND', 'OUTING', 'LOG', 'E-MONEY BALANCE',
-    'MANUAL', '911', 'CAMPUS REQUESTS'
+    'MANUAL', '911', 'CAMPUS REQUESTS', 'ELECTRIC METER'
   ];
   // Two tab rows: the everyday tabs on row 1 (in this order), every other tab on row 2 in TAB_NAMES order.
   var ROW1_TABS = ['OFFICE MENU', 'REPORT', 'PAYMENT INQUIRY', 'LIST MENU', 'CAMPUS REQUESTS', 'MANUAL', '911'];
   var TAB_ROW_H = 36;
   var TAB_ORDER = ROW1_TABS.map(function (n) { return TAB_NAMES.indexOf(n); })
-    .concat(TAB_NAMES.map(function (n, i) { return i; }).filter(function (i) { return ROW1_TABS.indexOf(TAB_NAMES[i]) < 0; }));
+    .concat(TAB_NAMES.map(function (n, i) { return i; }).filter(function (i) { return ROW1_TABS.indexOf(TAB_NAMES[i]) < 0; })
+      // ELECTRIC METER (phone use) goes first on row 2 so it is visible without swiping
+      .sort(function (a, b) { return (TAB_NAMES[b] === 'ELECTRIC METER') - (TAB_NAMES[a] === 'ELECTRIC METER'); }));
   // Tabs are 125px like the WinForms strip, narrowed when a row has more of them than fit the 1706px window.
   var TAB_W = Math.min(125, Math.floor((1706 - 6) / Math.max(ROW1_TABS.length, TAB_NAMES.length - ROW1_TABS.length)));
   var tabEls = [];   // tabEls[i] = tab element of TAB_NAMES[i] (DOM order is TAB_ORDER)
@@ -245,7 +247,7 @@
   function warn(msg) { return messageBox(msg, 'SMEAG', 'OK', 'warning'); }
 
   // InputDialog.Show — resolves trimmed text or null on cancel; re-prompts on empty input.
-  function inputDialog(title, prompt) {
+  function inputDialog(title, prompt, value) {
     var html = '<div class="dlg-title">' + escapeHtml(title) + '<button class="dlg-x" tabindex="-1">' + X_SVG + '</button></div>' +
       '<div class="idlg-body">' +
       '<label>' + escapeHtml(prompt) + '</label>' +
@@ -255,6 +257,7 @@
       '</div>';
     return openDialog(html, function (dlg, close) {
       var input = dlg.querySelector('input');
+      if (value != null) { input.value = String(value); input.select(); }
       var busy = false;
       function ok() {
         if (busy) return;

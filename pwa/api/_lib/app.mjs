@@ -45,6 +45,7 @@ import * as smeRefund from "./smeadminRefund.mjs";
 import * as localFee from "./localFee.mjs";
 import { wiseRates } from "./fx.mjs";
 import * as outing from "./outing.mjs";
+import * as meter from "./meter.mjs";
 import * as cardRelay from "./cardRelay.mjs";
 import * as staffBot from "./staffBot.mjs";
 import { manualFor } from "./staffManual.mjs";
@@ -404,6 +405,12 @@ const routes = [
     localFee.cancel(match[1], session.loginId, access)),
   officeRoute("POST", /^\/api\/office\/local-fee-payments\/(\d+)\/void$/, ({ match, body, session, access }) =>
     localFee.voidPayment(match[1], body, session.loginId, access)),
+  // ----- ELECTRIC METER tab: room meter readings from photos (meter.mjs) -----
+  officeRoute("GET", /^\/api\/office\/meter\/dates$/, ({ url, access }) => meter.dates(query(url, "campus"), access)),
+  officeRoute("GET", /^\/api\/office\/meter\/readings$/, ({ url, access }) => meter.list(query(url, "campus", "date"), access)),
+  officeRoute("POST", /^\/api\/office\/meter\/readings$/, ({ body, session, access }) => meter.save(body, session.loginId, access)),
+  officeRoute("DELETE", /^\/api\/office\/meter\/readings\/(\d+)$/, ({ match, access }) => meter.remove(match[1], access)),
+  officeRoute("POST", /^\/api\/office\/meter\/read-photo$/, ({ body }) => meter.readPhoto(body)),
   // ----- OUTING tab: students going out / overnight and coming back (outing.mjs) -----
   officeRoute("GET", /^\/api\/office\/outings$/, ({ url, access }) => outing.list(query(url, "view", "day", "from", "to", "campus"), access)),
   officeRoute("GET", /^\/api\/office\/outings\/by-uid\/([^/]+)$/, ({ match, access }) => outing.byUid(decodeURIComponent(match[1]), access)),
