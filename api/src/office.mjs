@@ -750,7 +750,7 @@ export async function rechargeCashout({ campus, from, to, rechargeCategory, cash
 // register_days; never in bank). Since then every Pusan Mart sale is a bank row with campus "Pusan Mart"
 // (Capital store) or "Pusan Mart Encanto" (Encanto store). Campus box: "PUSAN MART" = bank campus "Pusan Mart"
 // + PusanmartPayments; "PUSAN MART ENCANTO" = bank campus "Pusan Mart Encanto"; a real campus (CAPITAL, ...)
-// leaves PusanmartPayments out, All includes it.
+// adds the Pusan Mart purchases of that campus's students (by person.campus), All includes everything.
 const NO_RESULT = { rows: [], truncated: false };
 const isPusanCampus = (campus) => /^pusan\s*mart$/i.test(String(campus || "").trim());
 
@@ -805,11 +805,31 @@ async function studentIdsFor(uids) {
   return ids;
 }
 
+// Newest person row per card uid -> that student's campus (a real-campus search keeps their Pusan Mart purchases).
+async function personCampusFor(uids) {
+  const list = [...new Set(uids.filter(Boolean).map((u) => String(u)))];
+  const campuses = new Map();
+  for (const part of chunk(list, 150)) {
+    const rows = await rest(`person?select=uid,campus&uid=in.(${part.map((u) => q(u)).join(",")})&order=id.desc`);
+    for (const r of rows) {
+      const key = String(r.uid).toLowerCase();
+      if (!campuses.has(key)) campuses.set(key, r.campus);
+    }
+  }
+  return campuses;
+}
+
 export async function paymentInquiry({ uid, name, campus, from, to }) {
   const filters = [];
   const pusanFilters = ["center=eq.PusanMart"];
   const byCard = Boolean(String(uid || "").trim());
   const pusanOnly = !byCard && isPusanCampus(campus);
+  // ilike without wildcards: "PUSAN MART" never matches "Pusan Mart Encanto"
+  const campusF = byCard ? [] : campusFilter("campus", campus);
+  // A real campus (CAPITAL, ...): Pusan Mart sales are filed under the store (bank.campus "Pusan Mart" /
+  // "Pusan Mart Encanto", PusanmartPayments has no campus), so they are fetched separately and kept when
+  // the buyer's person.campus is that campus.
+  const realCampus = campusF.length > 0 && !/^pusan\s*mart/i.test(String(campus).trim());
   if (byCard) {
     // Card search: the whole history, ignoring the other filters.
     filters.push(...exact("uid", uid));
@@ -817,29 +837,43 @@ export async function paymentInquiry({ uid, name, campus, from, to }) {
   } else {
     filters.push(...contains("name", name));
     pusanFilters.push(...contains("name", name));
-    filters.push(...campusFilter("campus", campus)); // ilike without wildcards: "PUSAN MART" never matches "Pusan Mart Encanto"
     if (from || to) {
       filters.push(...tsRange("transaction_date", from, to));
       pusanFilters.push(...tsRange("register_days", from, to));
     }
   }
-  if (!filters.length && !pusanOnly) throw httpError(400, "Enter a card, name, campus or date range.");
-  const withPusan = byCard || pusanOnly || !campusFilter("campus", campus).length;
+  if (!filters.length && !campusF.length) throw httpError(400, "Enter a card, name, campus or date range.");
+  const withPusan = byCard || pusanOnly || realCampus || !campusF.length;
   const order = "transaction_date.desc,id.desc";
-  const [a, b, p] = await Promise.all([
-    paged("bank", BANK_COLS, filters, order, MAX_BANK_ROWS),
-    paged("beforebank", BANK_COLS, filters, order, MAX_BANK_ROWS),
+  const storeF = [...filters, `campus=ilike.${enc(`${escapeLike("Pusan Mart")}*`)}`];
+  const [a, b, sa, sb, p] = await Promise.all([
+    paged("bank", BANK_COLS, [...filters, ...campusF], order, MAX_BANK_ROWS),
+    paged("beforebank", BANK_COLS, [...filters, ...campusF], order, MAX_BANK_ROWS),
+    realCampus ? paged("bank", BANK_COLS, storeF, order, MAX_BANK_ROWS) : NO_RESULT,
+    realCampus ? paged("beforebank", BANK_COLS, storeF, order, MAX_BANK_ROWS) : NO_RESULT,
     withPusan
       ? paged("PusanmartPayments", "id,nfcid,name,allpayments,register_days", pusanFilters, "register_days.desc,id.desc", MAX_BANK_ROWS)
       : NO_RESULT,
   ]);
-  const studentIds = await studentIdsFor(p.rows.map((r) => r.nfcid));
+  let storeA = sa.rows, storeB = sb.rows, pay = p.rows;
+  if (realCampus) {
+    const campuses = await personCampusFor([...storeA, ...storeB].map((r) => r.uid).concat(pay.map((r) => r.nfcid)));
+    const names = campusNames(campus);
+    const mine = (u) => names.some((n) => sameCampus(n, campuses.get(String(u || "").toLowerCase())));
+    storeA = storeA.filter((r) => mine(r.uid));
+    storeB = storeB.filter((r) => mine(r.uid));
+    pay = pay.filter((r) => mine(r.nfcid));
+  }
+  const studentIds = await studentIdsFor(pay.map((r) => r.nfcid));
   const all = [
     ...a.rows.map((r) => mapBank(r, "BANK")),
+    ...storeA.map((r) => mapBank(r, "BANK")),
     ...b.rows.map((r) => mapBank(r, "BEFOREBANK")),
-    ...p.rows.map((r) => mapPusanmart(r, studentIds)),
+    ...storeB.map((r) => mapBank(r, "BEFOREBANK")),
+    ...pay.map((r) => mapPusanmart(r, studentIds)),
   ].sort(newestFirst);
-  return { rows: all.slice(0, MAX_BANK_ROWS), truncated: a.truncated || b.truncated || p.truncated || all.length > MAX_BANK_ROWS };
+  const truncated = a.truncated || b.truncated || sa.truncated || sb.truncated || p.truncated;
+  return { rows: all.slice(0, MAX_BANK_ROWS), truncated: truncated || all.length > MAX_BANK_ROWS };
 }
 
 // ---------- TransData (bank -> beforebank) ----------
