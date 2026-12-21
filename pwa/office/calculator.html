@@ -53,6 +53,15 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 <label for="weeks">Weeks · 주수</label>
 <div class="wk"><button type="button" id="minus" aria-label="-1 week · 1주 줄이기">−</button><input type="number" id="weeks" min="1" max="52" value="4" inputmode="numeric"><button type="button" id="plus" aria-label="+1 week · 1주 늘리기">+</button></div>
 <div class="chips" id="quick"></div>
+<label class="chk"><input type="checkbox" id="chg"> Course change · 코스 변경 (예: ESL → IELTS)</label>
+<div id="chgBox" hidden>
+<label for="course2">New course · 변경할 코스</label>
+<select id="course2"></select>
+<label for="chgAt">Weeks in current course before change · 기존 코스 수강 주수 (변경 전)</label>
+<input type="number" id="chgAt" min="1" max="51" value="2" inputmode="numeric">
+<label for="chgFee">Change fee (KRW, optional) · 코스 변경 수수료 (원, 선택)</label>
+<input type="number" id="chgFee" min="0" placeholder="0" inputmode="numeric">
+</div>
 <label class="chk"><input type="checkbox" id="comm"> Show agency commission · 에이전시 커미션 보기</label>
 <label for="year">Entry year (deposit) · 입학 연도 (보증금 기준)</label>
 <select id="year"><option value="2026">2026 — Dorm deposit ₱3,000 · 기숙사 보증금 3,000페소</option><option value="2027">2027 — Dorm deposit ₱2,000 · 기숙사 보증금 2,000페소</option></select>
@@ -79,7 +88,7 @@ tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 .fxrow{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:8px}.fxrow .fx{flex:1 1 280px;margin:0}
 .cv{flex:0 1 300px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}.cv h4{margin:0 0 8px;font-size:14px}
 .cv .in{display:flex;gap:6px}.cv input,.cv select{min-height:40px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font:500 16px "Space Grotesk",sans-serif;background:#fff;color:var(--ink)}.cv input{flex:1 1 6em;min-width:0;text-align:right}.cv select{flex:0 1 auto;min-width:0}
-.cv ul{list-style:none;margin:8px 0 0;padding:0}.cv li{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:14px}.cv li b{font-family:"Space Grotesk",sans-serif}
+.cv ul{list-style:none;margin:8px 0 0;padding:0}.cv li{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-size:14px}.cv li b{font-family:"Space Grotesk",sans-serif}.cv li{align-items:center}.cv li label{display:flex;align-items:center;gap:2px;font:700 15px "Space Grotesk",sans-serif}.cv li input{width:8.5em;min-height:32px;font-weight:700;font-size:15px;padding:0 6px}
 .cm.show{display:block}
 .cm h3{margin:0 0 6px;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -109,11 +118,14 @@ tr.off .it input{opacity:1}
 .am.mod .amt{color:var(--blue2);border-color:var(--blue2);background:var(--bg)}
 .rs{width:32px;height:32px;margin-left:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;font-size:15px}
 td:last-child .d{text-align:right}
+.chgr{margin-top:16px;background:#FFF7ED;border:1px solid #FDBA74;border-radius:8px;padding:12px 14px}.chgr h3{margin:0 0 6px;font-size:15px;color:#9A3412}
+.chgr tr.sum td{color:#9A3412}
 </style>
 <section aria-label="계산 결과">
 <div class="total"><small>Estimated total · 예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
 <div class="panel">
 <table><tbody id="lines"></tbody></table>
+<div class="chgr" id="chgRes" hidden><h3>Course change · 코스 변경 비용</h3><table><tbody id="chgLines"></tbody></table></div>
 <div class="cty">
 <h3>Price by country · 나라별 금액 <span class="d" id="ctyBasis"></span></h3>
 <table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th><th>≈ KRW (Wise)</th><th>≈ PHP (Wise)</th><th>Local fees · 현지납부비</th></tr></thead><tbody id="ctyLines"></tbody></table>
@@ -175,32 +187,41 @@ const OFF=new Set(KRW_OFF),OV={},FEE=100000,KEY='smeag-jisangbi-v2';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 $('course').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('course2').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('course2').value='pre';
 $('room').innerHTML=Object.entries(R).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('room').value='r3';
 $('quick').innerHTML=[1,2,3,4,8,12,16,24].map(w=>`<button type="button" data-w="${w}">${w}wk · ${w}주</button>`).join('');
 function visaExts(days){const out=[];let end=30,n=0;while(days>end){n++;const from=end+1;end=n===1?59:n===2?84:end+28;out.push({n,k:n===1?'visa':'visa'+n,from,end,rate:n===1?5130:n===2?6400:4430})}return out}
 const price=(p,w)=>w<=3?p[w-1]:p[3]/4*w;
 const basis=w=>w<=3?`${w}-week rate · ${w}주 표 금액`:`4-week rate × ${w}/4 · 4주 단가 × ${w}/4`;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,off:[...OFF],ov:OV}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';$('chg').checked=!!s.cg;$('course2').value=s.c2||'pre';$('chgAt').value=s.ca||2;$('chgFee').value=s.cf||'';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,cg:$('chg').checked,c2:$('course2').value,ca:$('chgAt').value,cf:$('chgFee').value,off:[...OFF],ov:OV}))}catch(e){}}
 let last='',applyItems=[];
 // Paid local fees of the student tagged in the office (sent by the parent page): matched lines are shown
 // disabled (납부됨) and left out of totals and "적용"; unpaid lines stay active.
 let PAID=null;const PD={};
 const feeKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/icard/g,'card');
 // e-money names stored in the bank table (office grid / PAYMENT INQUIRY)
-const EN={book:'Book',dep:'Dorm deposit',ssp:'SSP',sspi:'SSP I-CARD',visa:'Visa extension',visai:'VISA I-CARD',crtv:'CRTV',pick:'Airport pickup',mf:'Maintenance fee',eb:'E-bill (electric/water)'};
+const EN={book:'Book',book2:'Book (IELTS/TOEFL)',dep:'Dorm deposit',ssp:'SSP',sspi:'SSP I-CARD',visa:'Visa extension',visai:'VISA I-CARD',crtv:'CRTV',pick:'Airport pickup',mf:'Maintenance fee',eb:'E-bill (electric/water)'};
 function calc(){
  let w=parseInt($('weeks').value,10);if(!(w>=1))w=1;if(w>52)w=52;
  const c=T[$('course').value],r=R[$('room').value],hotel=!r.p;
- const tu=price(c.p,w),dm=r.p?price(r.p,w):0;
+ // 코스 변경: 전체 주수 중 n주는 기존 코스, 나머지 (w−n)주는 새 코스 단가(전체 기간 기준 금액을 주수 비율로 나눔)
+ const cg=$('chg').checked&&w>=2,c2=T[$('course2').value];
+ $('chgBox').hidden=!$('chg').checked;
+ let n=parseInt($('chgAt').value,10);if(!(n>=1))n=1;if(n>w-1)n=Math.max(1,w-1);
+ const tu0=price(c.p,w),tu=cg?tu0*n/w+price(c2.p,w)*(w-n)/w:tu0,dm=r.p?price(r.p,w):0;
+ const cf=cg?Math.max(0,Number($('chgFee').value)||0):0;
  const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'Other · 기타';
  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const on=k=>!OFF.has(k)&&!(k in PD);
- const L=[['tu','Tuition · 수업료',`${c.n} · ${basis(w)}`,tu,''],['dm','Dormitory · 기숙사비',r.p?`${r.n} · ${basis(w)}`:'Outside hotel — separate · 외부 호텔 — 별도 계산',dm,''],['fee','Registration · 입학금','',FEE,'']];
+ const L=[['tu','Tuition · 수업료',cg?`${c.n} ${n}wk · ${n}주 → ${c2.n} ${w-n}wk · ${w-n}주 · ${basis(w)}`:`${c.n} · ${basis(w)}`,tu,''],['dm','Dormitory · 기숙사비',r.p?`${r.n} · ${basis(w)}`:'Outside hotel — separate · 외부 호텔 — 별도 계산',dm,''],['fee','Registration · 입학금','',FEE,'']];
+ if(cf)L.push(['cf','Course change fee · 코스 변경 수수료','',cf,'']);
  if(ea)L.push(['ex',en,'',ea,'']);
- const ielts=['pre','adv'].includes($('course').value);
+ const isI=k=>['pre','adv'].includes(k),ielts=isI($('course').value),ielts2=cg&&isI($('course2').value)&&!ielts;
  const P=[['book',ielts?'Book (IELTS/TOEFL) · 교재비':'Book (ESL) · 교재비','once · 1회',ielts?2500:700,''],
+  ...(ielts2?[['book2','Book (new course, IELTS/TOEFL) · 새 코스 교재비','on course change · 코스 변경 시',2500,'']]:[]),
   ['dep','Deposit · 보증금',hotel?'Outside hotel · 외부 호텔':`Dorm · 내부 기숙사 · ${$('year').value}`,hotel?200:($('year').value==='2027'?2000:3000),''],
   ['ssp','SSP','once · 1회',7800,'May be charged again on extension — check validity · 연장 시 추가 납부 가능 — 유효기간 확인 필요'],
   ['sspi','SSP I-CARD','once · 1회',4300,'']];
@@ -225,6 +246,14 @@ function calc(){
  const sum=tot(L),ps=tot(P);
  $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
  $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
+ $('chgRes').hidden=!cg;
+ if(cg){const d=tu-tu0,pk=PX.KRW;const pp=v=>pk?` <span class="d">≈ ₱${fmt(v*pk)} (Wise)</span>`:'';
+  $('chgLines').innerHTML=`<tr><td>Before · 기존 코스만 수강<span class="d">${esc(c.n)} ${w}wk · ${w}주</span></td><td>${fmt(tu0)}</td></tr>`+
+  `<tr><td>After · 코스 변경 후<span class="d">${esc(c.n)} ${n}주 ${fmt(tu0*n/w)} + ${esc(c2.n)} ${w-n}주 ${fmt(price(c2.p,w)*(w-n)/w)}</span></td><td>${fmt(tu)}</td></tr>`+
+  `<tr><td>Weekly difference · 주당 차액<span class="d">${esc(c2.n)} − ${esc(c.n)}</span></td><td>${d>=0?'+':'−'}${fmt(Math.abs(d)/(w-n))}</td></tr>`+
+  (cf?`<tr><td>Change fee · 변경 수수료</td><td>+${fmt(cf)}</td></tr>`:'')+
+  (ielts2?`<tr><td>New book · 새 교재비 (현지납부)</td><td>₱${fmt(2500)}</td></tr>`:'')+
+  `<tr class="sum"><td>${d+cf>=0?'Extra to pay · 추가 납부액':'Refund · 환불 차액'} (${w-n}wk · ${w-n}주)</td><td>${d+cf>=0?'+':'−'}₩${fmt(Math.abs(d+cf))}${pp(Math.abs(d+cf))}</td></tr>`}
  $('tot').textContent='₩'+fmt(sum)+' 원';
  $('totSub').textContent=`${c.n} · ${r.n} · ${w}wk · ${w}주 · per week ≈ ₩${fmt((g('tu')+g('dm'))/w)} 주당`;
  $('phpTot').innerHTML=`<small>+ Local fees · 현지납부비 </small>₱${fmt(ps)}`;
@@ -241,7 +270,7 @@ function calc(){
  const php=(u,v)=>{const x=PX[u];return x?`<td>₱${fmt(v*x)}<span class="d">+ local ₱${fmt(ps)} = ₱${fmt(v*x+ps)}</span></td>`:'<td class="na">—</td>'};
  $('ctyBasis').textContent=`· ${w}wk · ${w}주 · ${basis(w)} · Total = tuition + dorm · 합계 = 수업료+기숙사비 · local fees (₱, same for every country) shown separately · 현지납부비(₱, 나라 공통)는 따로 표시`;
  $('ctyLines').innerHTML=`<tr class="kr"><td>Korea · 한국 (KRW)</td><td>₩${fmt(tu)}</td><td>${r.p?'₩'+fmt(dm):'—'}</td><td>₩${fmt(tu+dm)}</td><td>₩${fmt(tu+dm)}</td>${php('KRW',tu+dm)}<td>₱${fmt(ps)}</td></tr>`+CTY.map(([k,nm,u],i)=>{
-  const a=c.w&&c.w[i],b=r.p?(r.w&&r.w[i]):0,ok=a&&(b||!r.p),t=ok?fp(a)+(b?fp(b):0):0;
+  const a1=c.w&&c.w[i],a2=c2.w&&c2.w[i],a=cg?(a1&&a2?(a1*n+a2*(w-n))/w:0):a1,b=r.p?(r.w&&r.w[i]):0,ok=a&&(b||!r.p),t=ok?fp(a)+(b?fp(b):0):0;
   return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}${k==='cn'?cny(u,t):''}</td>${krw(u,t)}${php(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
@@ -252,7 +281,7 @@ function calc(){
  $('net').hidden=window.parent===window;
  $('net').innerHTML=`e-money: Recharge 충전 <b style="color:#2E7D32">+₱${fmt(rc)}</b> · Deduct 차감 <b style="color:#C62828">−₱${fmt(fees)}</b> · Net 순변동 <b>${rc-fees>=0?'+':'−'}₱${fmt(Math.abs(rc-fees))}</b>`;
  const txt=(A,cur)=>A.filter(x=>on(x[0])).map(([,a,,v,x])=>`${a}: ${cur}${fmt(v)}${cur?'':'원'}${x?` (${x})`:''}`);
- last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
+ last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...(cg?[`Course change · 코스 변경: ${c.n} ${n}주 → ${c2.n} ${w-n}주 (차액 ${tu-tu0>=0?'+':'−'}${fmt(Math.abs(tu-tu0))}원)`]:[]),...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
  save();
 }
 for(const id of ['lines','phpLines']){
@@ -266,9 +295,9 @@ const setW=w=>{$('weeks').value=Math.min(52,Math.max(1,w));calc()};
 $('minus').addEventListener('click',()=>setW((+$('weeks').value||1)-1));
 $('plus').addEventListener('click',()=>setW((+$('weeks').value||0)+1));
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setW(+b.dataset.w)});
-for(const id of ['course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
+for(const id of ['chg','course2','chgAt','chgFee','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied · 복사했어요'}catch(e){$('msg').textContent='Copy blocked — select the table manually · 복사가 막혔어요'}setTimeout(()=>$('msg').textContent='',2500)});
-$('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
+$('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
 // "적용": only inside the office console popup — the parent page charges the student's e-money.
 if(window.parent!==window){
  $('apply').hidden=false;
@@ -293,13 +322,22 @@ async function loadFx(){
 }
 // 환율 계산기: 입력 통화 → 나머지 통화 (원화는 Wise 직접 환율, 그 외는 페소 기준 교차환율)
 const CV=[['KRW','₩','원'],['PHP','₱','페소'],['USD','$','달러'],['JPY','¥','엔'],['CNY','CN¥','위안']];
-function cv(){
- const a=Number($('cvAmt').value)||0,f=$('cvCur').value,toP=c=>c==='PHP'?1:PX[c];
- const conv=(t)=>{if(t==='KRW'&&f!=='PHP'&&FX[f])return a*FX[f];if(f==='KRW'&&t!=='PHP'&&FX[t])return a/FX[t];return toP(f)&&toP(t)?a*toP(f)/toP(t):NaN};
- const dp=t=>t==='KRW'||t==='JPY'?0:2;
- $('cvOut').innerHTML=CV.filter(([c])=>c!==f).map(([c,s,k])=>{const v=conv(c);return `<li><span>${c} · ${k}</span><b>${isNaN(v)?'—':s+v.toLocaleString('ko-KR',{minimumFractionDigits:dp(c),maximumFractionDigits:dp(c)})}</b></li>`}).join('');
+const cvP=c=>c==='PHP'?1:PX[c],cvDp=t=>t==='KRW'||t==='JPY'?0:2;
+function cvX(a,f,t){if(f===t)return a;if(t==='KRW'&&f!=='PHP'&&FX[f])return a*FX[f];if(f==='KRW'&&t!=='PHP'&&FX[t])return a/FX[t];return cvP(f)&&cvP(t)?a*cvP(f)/cvP(t):NaN}
+const cvNum=v=>Number(String(v).replace(/[^0-9.]/g,''))||0,cvFmt=(v,c)=>v.toLocaleString('ko-KR',{minimumFractionDigits:cvDp(c),maximumFractionDigits:cvDp(c)});
+let cvBuilt='';
+// src = 아래 칸 중 직접 입력 중인 칸 (그 칸 기준으로 위 금액과 나머지 칸을 계산)
+function cv(src){
+ const f=$('cvCur').value;
+ if(cvBuilt!==f){cvBuilt=f;$('cvOut').innerHTML=CV.filter(([c])=>c!==f).map(([c,s,k])=>`<li><span>${c} · ${k}</span><label>${s}<input type="text" inputmode="decimal" data-c="${c}" aria-label="${c} ${k}"></label></li>`).join('')}
+ const fc=src?src.dataset.c:f,fa=src?cvNum(src.value):(Number($('cvAmt').value)||0);
+ if(src){const v=cvX(fa,fc,f);if(!isNaN(v))$('cvAmt').value=+v.toFixed(cvDp(f))}
+ for(const el of $('cvOut').querySelectorAll('input')){if(el===src||el===document.activeElement)continue;const v=cvX(fa,fc,el.dataset.c);el.value=isNaN(v)?'':cvFmt(v,el.dataset.c)}
 }
-for(const id of ['cvAmt','cvCur'])$(id).addEventListener('input',cv);
+$('cvOut').addEventListener('input',e=>{if(e.target.dataset.c)cv(e.target)});
+$('cvOut').addEventListener('focusout',e=>{const el=e.target;if(el.dataset&&el.dataset.c&&el.value!=='')el.value=cvFmt(cvNum(el.value),el.dataset.c)});
+$('cvOut').addEventListener('focusin',e=>{const el=e.target;if(el.dataset&&el.dataset.c)el.select()});
+for(const id of ['cvAmt','cvCur'])$(id).addEventListener('input',()=>cv());
 cv();loadFx();setInterval(loadFx,60000);
 }
 </script>
