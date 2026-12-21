@@ -41,6 +41,10 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;color:var(--ink);font-weight:400;min-height:32px;cursor:pointer}
 .chk input{width:20px;height:20px;accent-color:var(--blue)}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.bf{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}.bf.af{border-color:#FDBA74;background:#FFF7ED}
+.bf>b{display:block;font-size:14px}.bf.af>b{color:#9A3412}.bf label{margin:8px 0 4px}
+.bah{font-size:13px;color:var(--mute);margin:6px 0 0}
 .row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 </style>
 <main><div class="wrap">
@@ -55,10 +59,15 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 <div class="chips" id="quick"></div>
 <label class="chk"><input type="checkbox" id="chg"> Course change · 코스 변경 (예: ESL → IELTS)</label>
 <div id="chgBox" hidden>
-<label for="course2">New course · 변경할 코스</label>
-<select id="course2"></select>
-<label for="chgAt">Weeks in current course before change · 기존 코스 수강 주수 (변경 전)</label>
-<input type="number" id="chgAt" min="1" max="51" value="2" inputmode="numeric">
+<div class="ba">
+<div class="bf"><b>Before · 변경 전</b>
+<label for="courseB">Course · 코스</label><select id="courseB"></select>
+<label for="chgAt">Weeks · 주수</label><input type="number" id="chgAt" min="1" max="51" value="2" inputmode="numeric"></div>
+<div class="bf af"><b>After · 변경 후</b>
+<label for="course2">Course · 코스</label><select id="course2"></select>
+<label for="chgAft">Weeks · 주수</label><input type="number" id="chgAft" min="1" max="51" value="2" inputmode="numeric"></div>
+</div>
+<p class="bah" id="chgSum"></p>
 <label for="chgFee">Change fee (KRW, optional) · 코스 변경 수수료 (원, 선택)</label>
 <input type="number" id="chgFee" min="0" placeholder="0" inputmode="numeric">
 </div>
@@ -187,6 +196,7 @@ const OFF=new Set(KRW_OFF),OV={},FEE=100000,KEY='smeag-jisangbi-v2';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 $('course').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('courseB').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('course2').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('course2').value='pre';
 $('room').innerHTML=Object.entries(R).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
@@ -211,6 +221,10 @@ function calc(){
  const cg=$('chg').checked&&w>=2,c2=T[$('course2').value];
  $('chgBox').hidden=!$('chg').checked;
  let n=parseInt($('chgAt').value,10);if(!(n>=1))n=1;if(n>w-1)n=Math.max(1,w-1);
+ // 변경 전 코스 = 위 Course 칸과 같은 값, 변경 후 주수 = 전체 − 변경 전 (전체 주수 칸과 항상 맞춤)
+ $('courseB').value=$('course').value;
+ if($('chg').checked&&w>=2){if(document.activeElement!==$('chgAt'))$('chgAt').value=n;if(document.activeElement!==$('chgAft'))$('chgAft').value=w-n}
+ $('chgSum').textContent=$('chg').checked?(w>=2?`Total · 전체 ${w}wk · ${w}주 = before 변경 전 ${n}주 + after 변경 후 ${w-n}주`:'Need 2+ weeks · 2주 이상이어야 변경 계산이 됩니다'):'';
  const tu0=price(c.p,w),tu=cg?tu0*n/w+price(c2.p,w)*(w-n)/w:tu0,dm=r.p?price(r.p,w):0;
  const cf=cg?Math.max(0,Number($('chgFee').value)||0):0;
  const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'Other · 기타';
@@ -295,7 +309,11 @@ const setW=w=>{$('weeks').value=Math.min(52,Math.max(1,w));calc()};
 $('minus').addEventListener('click',()=>setW((+$('weeks').value||1)-1));
 $('plus').addEventListener('click',()=>setW((+$('weeks').value||0)+1));
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setW(+b.dataset.w)});
-for(const id of ['chg','course2','chgAt','chgFee','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
+$('courseB').addEventListener('input',()=>{$('course').value=$('courseB').value;calc()});
+// 변경 전/후 주수를 바꾸면 전체 주수 = 변경 전 + 변경 후
+const setBA=()=>{const b=Math.max(1,parseInt($('chgAt').value,10)||0),a=Math.max(1,parseInt($('chgAft').value,10)||0);if($('chgAt').value===''||$('chgAft').value==='')return;$('weeks').value=Math.min(52,b+a);calc()};
+$('chgAt').addEventListener('input',setBA);$('chgAft').addEventListener('input',setBA);
+for(const id of ['chg','course2','chgFee','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied · 복사했어요'}catch(e){$('msg').textContent='Copy blocked — select the table manually · 복사가 막혔어요'}setTimeout(()=>$('msg').textContent='',2500)});
 $('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
 // "적용": only inside the office console popup — the parent page charges the student's e-money.
