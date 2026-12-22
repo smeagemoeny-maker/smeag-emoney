@@ -15,7 +15,7 @@ const PUSAN_MART_ALL_ACCOUNTS = new Set(["busan"]);
 // What a manager account may do in the POS.
 //   Admin/Manager in PUSAN_MART_ALL_ACCOUNTS -> both Pusan Marts (Capital + Encanto) and PusanMart pay
 //   Admin/Manager @ Pusan Mart       -> Pusan Mart sales, buyer lookup, PusanMart pay (no cafe, no charge)
-//   Admin/Manager @ Pusan Mart Encanto -> ONLY the Encanto Pusan Mart (own products / stock / sales), no Pusan Pay
+//   Admin/Manager @ Pusan Mart Encanto -> the Encanto Pusan Mart AND the Capital one (products / stock / sales), no Pusan Pay
 //                                        (Pusan Pay is the Capital Pusan Mart's PusanmartPayments); Pay List of the
 //                                        Encanto store itself (daily closing / X Reading, payListCampuses)
 //   Admin/Manager @ Capital/Encanto/Talrac -> ONLY the own campus: cafe AND mart sales, buyer lookup, office program
@@ -33,7 +33,8 @@ export function accessFor(manager) {
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === PUSAN_MART_ENCANTO.toUpperCase()) {
-    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: false, office: false };
+    // 2026-12-22: also the Capital Pusan Mart (products / stock / barcode sales), still no Pusan Pay.
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO, PUSAN_MART], canCharge: false, canPusanPay: false, office: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === "PUSAN MART") {
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART], canCharge: false, canPusanPay: true, office: false };
