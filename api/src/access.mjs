@@ -11,6 +11,10 @@ const PUSAN_PAY_MANAGERS = new Set(["key"]);
 // Accounts that run BOTH Pusan Marts (Capital + Encanto): products / stock / sales / reports of each,
 // plus Pusan Pay / Pay List. No cafe, no office program (login_id, case-insensitive).
 const PUSAN_MART_ALL_ACCOUNTS = new Set(["busan"]);
+// The only Pusan Mart staff accounts that may EDIT (Save Changes) or DELETE a Pusan Mart product (login_id,
+// case-insensitive). Every other Pusan Mart account (busan, ps-encanto) may still add stock, remove expired,
+// return and register new products. Head Office Admins (the all-campus branch) keep full rights. 2026-12-22.
+const PUSAN_PRODUCT_EDITORS = new Set(["psmart"]);
 
 // What a manager account may do in the POS.
 //   Admin/Manager in PUSAN_MART_ALL_ACCOUNTS -> both Pusan Marts (Capital + Encanto) and PusanMart pay
@@ -30,21 +34,21 @@ export function accessFor(manager) {
   const loginId = String(manager?.login_id ?? manager?.loginId ?? "").toLowerCase();
 
   if ((position === "Admin" || position === "Manager") && PUSAN_MART_ALL_ACCOUNTS.has(loginId)) {
-    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false };
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === PUSAN_MART_ENCANTO.toUpperCase()) {
     // 2026-12-22: also the Capital Pusan Mart (products / stock / barcode sales), still no Pusan Pay.
-    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO, PUSAN_MART], canCharge: false, canPusanPay: false, office: false };
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO, PUSAN_MART], canCharge: false, canPusanPay: false, office: false, pusanProductEdit: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === "PUSAN MART") {
-    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART], canCharge: false, canPusanPay: true, office: false };
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: PUSAN_PRODUCT_EDITORS.has(loginId) };
   }
   if ((position === "Admin" || position === "Manager") && CAFE_CAMPUS_BY_ACCOUNT[campus]) {
     const own = CAFE_CAMPUS_BY_ACCOUNT[campus];
-    return { stores: ["cafe", "mart"], cafeCampuses: [own], martCampuses: [own], canCharge: false, canPusanPay: position === "Admin" || PUSAN_PAY_MANAGERS.has(loginId), office: true };
+    return { stores: ["cafe", "mart"], cafeCampuses: [own], martCampuses: [own], canCharge: false, canPusanPay: position === "Admin" || PUSAN_PAY_MANAGERS.has(loginId), office: true, pusanProductEdit: false };
   }
   if (position === "Admin") {
-    return { stores: ["cafe", "mart"], cafeCampuses: ALL_CAFE_CAMPUSES, martCampuses: [...ALL_CAFE_CAMPUSES, PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: true };
+    return { stores: ["cafe", "mart"], cafeCampuses: ALL_CAFE_CAMPUSES, martCampuses: [...ALL_CAFE_CAMPUSES, PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: true, pusanProductEdit: true };
   }
   return null;
 }
@@ -157,6 +161,14 @@ export function storeForCampus(campus) {
 
 export function assertCanManageStore(access, campus) {
   assertCanSell(access, storeForCampus(campus), campus);
+}
+
+// Save Changes / Delete on a Pusan Mart product: psmart and Head Office Admins only (PUSAN_PRODUCT_EDITORS).
+export function assertCanEditProduct(access, campus) {
+  assertCanManageStore(access, campus);
+  if (isPusanMart(campus) && !access.pusanProductEdit) {
+    throw httpError(403, "This account can only add stock, remove expired stock, return and register products. Only psmart can edit or delete a Pusan Mart product.");
+  }
 }
 
 // Editing buyer profiles: office staff (Admin / campus Managers).

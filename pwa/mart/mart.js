@@ -639,6 +639,14 @@
   // Pusan Pay needs access.canPusanPay. Pay List is per Pusan Mart: the Capital one (Pusan Pay payments) needs
   // canPusanPay, the Encanto one (barcode sales only) every account running that mart (api payListCampuses).
   function canPusanPay() { return !!(session.access && session.access.canPusanPay); }
+  // Save Changes / Delete on a Pusan Mart product: psmart and Head Office Admins only (api access.mjs
+  // PUSAN_PRODUCT_EDITORS). Others (busan, ps-encanto) only add stock / remove expired / return / register.
+  // A session saved before this flag existed (undefined) keeps the buttons; the API still refuses.
+  function canEditProduct(campus) {
+    if (!isPusan(campus)) return true;
+    var f = session.access && session.access.pusanProductEdit;
+    return f === undefined ? true : !!f;
+  }
   function payListCampuses() {
     return allowedCampuses().filter(function (c) {
       return c.toUpperCase() === MART_CAMPUS.toUpperCase() ? canPusanPay() : c.toUpperCase() === 'PUSAN MART ENCANTO';
@@ -1360,8 +1368,14 @@
         }) + '">' + thumb(p, 40) + '<div class="info"><div style="font-size:12.5px;font-weight:700">' + esc(p.sMenu || '-') + '</div>' +
         '<div style="font-size:10.5px;color:var(--ink2)">₱' + money(p.payment) + (p.cost != null ? ' (cost ₱' + money(p.cost) + ')' : '') + ' · Stock ' + p.stock + ' · Threshold ' + p.minStock + (p.barcode ? ' · ' + esc(p.barcode) : '') + '</div></div>' + stockBadge(st) + '</div>';
       if (isSel) {
-        h += '<div class="divider" style="background:' + bc + '"></div><div style="padding:10px">' +
-          labeledField('m_name', 'Product Name', S.editName, function (v) { S.editName = v; }, 'Product name') +
+        var editable = canEditProduct(S.campus);
+        h += '<div class="divider" style="background:' + bc + '"></div><div style="padding:10px">';
+        if (!editable) {
+          h += txt('🔒 이 계정은 입고 · 폐기 · 반품만 가능합니다 (상품 수정 · 삭제는 psmart만).', 'font-size:11.5px;color:var(--ink2)') +
+            txt('This account can add stock, remove expired and return only. Only psmart can edit or delete products.', 'font-size:11px;color:var(--ink3);padding-bottom:8px') +
+            stockMoveBoxes(p) + (S.message ? txt(S.message, 'color:var(--brand);font-size:12px;padding-bottom:8px') : '') + '</div>';
+        } else {
+          h += labeledField('m_name', 'Product Name', S.editName, function (v) { S.editName = v; }, 'Product name') +
           half(
             labeledField('m_stock', 'Stock Quantity', S.stock, function (v) { S.stock = v; }, '', 'numeric'),
             labeledField('m_min', 'Minimum Stock Threshold', S.minStock, function (v) { S.minStock = v; }, '', 'numeric')
@@ -1375,6 +1389,7 @@
         if (S.message) h += txt(S.message, 'color:var(--brand);font-size:12px;padding-bottom:8px');
         h += primaryBtn(S.saving ? 'Saving...' : 'Save Changes', function () { saveModify(p); }, S.saving) + spacer(8) +
           '<button class="btn-text" style="color:var(--out)" data-act="' + act(function () { S.pendingDelete = p; }) + '">Delete Product</button></div>';
+        }
       }
       h += '</div>';
     });
