@@ -14,7 +14,7 @@
 import crypto from "node:crypto";
 import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
-import { q, rest } from "./supabaseRepository.mjs";
+import { holderRowsFilter, q, rest } from "./supabaseRepository.mjs";
 
 const PAGE = 1000;
 const MAX_ROWS = 20000;
@@ -281,7 +281,8 @@ export async function personPurchases(person, from, to) {
   // A student registered without a card yet (uid null) has no store purchases: only the balance.
   const { receipts, truncated } = person.uid
     ? await load({
-        filters: [`uid=eq.${enc(person.uid)}`, ...since("transaction_date", start), ...range("transaction_date", from, to)],
+        // since(start) already cuts most earlier holders' rows; the student ID filter catches the rest.
+        filters: [`uid=eq.${enc(person.uid)}`, ...[holderRowsFilter(person.studentid)].filter(Boolean), ...since("transaction_date", start), ...range("transaction_date", from, to)],
         pusanFilters: [`nfcid=eq.${enc(person.uid)}`, ...since("register_days", start), ...range("register_days", from, to)],
       })
     : { receipts: [], truncated: false };

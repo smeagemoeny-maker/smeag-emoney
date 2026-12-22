@@ -21,8 +21,9 @@ const tables = {
   campus_accounts: [],
   campus_requests: [],
   bank: [
-    { id: 5, uid: "04AABBCCDD", category: "Capital Cafe", subcategory: "Latte", transaction_type: "decrease", payment: 120, totalmoney: 638, transaction_date: new Date().toISOString() },
-    { id: 4, uid: "04AABBCCDD", category: "Office", subcategory: "Top-up", transaction_type: "increase", payment: 500, totalmoney: 758, transaction_date: new Date().toISOString() },
+    { id: 5, uid: "04AABBCCDD", studentid: "S20", category: "Capital Cafe", subcategory: "Latte", transaction_type: "decrease", payment: 120, totalmoney: 638, transaction_date: new Date().toISOString() },
+    { id: 3, uid: "04AABBCCDD", studentid: "S19", category: "Capital Cafe", subcategory: "Earlier holder", transaction_type: "decrease", payment: 999, totalmoney: 0, transaction_date: new Date().toISOString() },
+    { id: 4, uid: "04AABBCCDD", studentid: "S20", category: "Office", subcategory: "Top-up", transaction_type: "increase", payment: 500, totalmoney: 758, transaction_date: new Date().toISOString() },
   ],
   beforebank: [],
 };
@@ -33,7 +34,7 @@ function filterOf(params) {
     if (["select", "order", "limit", "on_conflict"].includes(k)) continue;
     const m = /^(eq|in|gte|gt|lt|is)\.(.*)$/.exec(v);
     if (!m) throw new Error(`fake rest: filter ${k}=${v}`);
-    f.push([k, m[1], m[1] === "in" ? m[2].replace(/^\(|\)$/g, "").split(",") : m[2]]);
+    f.push([k, m[1], m[1] === "in" ? m[2].replace(/^\(|\)$/g, "").split(",").map((x) => x.replace(/^"|"$/g, "")) : m[2]]);
   }
   return (row) => f.every(([k, op, val]) => {
     const c = row[k];

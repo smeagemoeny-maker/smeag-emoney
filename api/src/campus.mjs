@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import "./env.mjs";
 import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
-import { q, rest } from "./supabaseRepository.mjs";
+import { holderRowsFilter, q, rest } from "./supabaseRepository.mjs";
 import { APP_LANGS, withExtraLanguages } from "./campusI18n.mjs";
 import { personIdFromQrToken } from "./purchases.mjs";
 
@@ -366,7 +366,9 @@ const WALLET_ALL = 5000;
 
 export async function wallet({ person }, { kind, before }) {
   const uid = normalizeUid(person.uid);
-  const filters = [`uid=eq.${enc(uid)}`];
+  // Only this student's rows: the card may have been used by earlier students.
+  const holder = holderRowsFilter(person.studentid);
+  const filters = [`uid=eq.${enc(uid)}`, ...(holder ? [holder] : [])];
   if (kind === "in") filters.push("transaction_type=eq.increase");
   if (kind === "out") filters.push("transaction_type=eq.decrease");
   if (before && /^\d+$/.test(String(before))) filters.push(`id=lt.${before}`);
@@ -387,7 +389,7 @@ export async function wallet({ person }, { kind, before }) {
   let summary = null;
   if (!before) {
     const from = new Date(Date.parse(`${addDays(phToday(), -29)}T00:00:00+08:00`)).toISOString();
-    const month = await rest(`bank?select=transaction_type,payment&uid=eq.${enc(uid)}&transaction_date=gte.${enc(from)}&limit=5000`);
+    const month = await rest(`bank?select=transaction_type,payment&uid=eq.${enc(uid)}${holder ? `&${holder}` : ""}&transaction_date=gte.${enc(from)}&limit=5000`);
     summary = month.reduce((s, r) => {
       if (String(r.transaction_type).toLowerCase() === "increase") s.topUps = round2(s.topUps + Number(r.payment || 0));
       else s.spent = round2(s.spent + Number(r.payment || 0));

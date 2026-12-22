@@ -6,7 +6,7 @@
 // Philippine time (UTC+8, no DST). PostgREST returns at most 1000 rows per request.
 import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
-import { cleanBarcode, escapeLike, q, rest, withProductColumns } from "./supabaseRepository.mjs";
+import { cleanBarcode, escapeLike, holderRowsFilter, q, rest, withProductColumns } from "./supabaseRepository.mjs";
 import { validateOfficeLines } from "./backoffice.mjs";
 import { PUSAN_MART, PUSAN_MARTS, PUSAN_MART_ENCANTO } from "./stores.mjs";
 
@@ -979,8 +979,8 @@ export async function localFeesPaid(uid) {
   // Cards are re-issued to new students, so the uid alone also matches earlier holders' rows.
   // Keep only the current holder's rows (bank.studentid = person.studentid).
   const [holder] = await rest(`person?select=studentid&uid=eq.${encodeURIComponent(normalized)}&order=id.desc&limit=1`);
-  const sid = String(holder?.studentid || "").trim();
-  const bySid = sid ? `&studentid=eq.${encodeURIComponent(sid)}` : "";
+  const holderF = holderRowsFilter(holder?.studentid);
+  const bySid = holderF ? `&${holderF}` : "";
   const f = `uid=eq.${encodeURIComponent(normalized)}${bySid}&category=in.(${encodeURIComponent(OFFICE_HISTORY_CATEGORIES.map((c) => `"${c}"`).join(","))})&order=id.asc&limit=500`;
   const [a, b] = await Promise.all([
     rest(`bank?select=${cols}&${f}`),
