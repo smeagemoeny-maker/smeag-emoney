@@ -130,7 +130,7 @@
   function martMenuFor(campus) { return MART_MENU[String(campus).toUpperCase()] || campus; }
 
   var repo = {
-    login: function (loginId) { return apiCall('POST', '/api/auth/login', { loginId: loginId }); },
+    login: function (loginId, password) { return apiCall('POST', '/api/auth/login', { loginId: loginId, password: password || undefined }); },
     fetchProducts: function (campus) {
       return apiCall('GET', '/api/products' + q({ campus: campus, store: 'mart' })).then(function (rows) { return (rows || []).map(normProduct); });
     },
@@ -3051,7 +3051,7 @@
   function loginScreen() {
     if (!S.login) {
       var savedId = lsGet('pusanMartLoginId');
-      S.login = { id: savedId || '', remember: !!savedId, error: ui.loginNotice, loading: false };
+      S.login = { id: savedId || '', pw: '', remember: !!savedId, error: ui.loginNotice, loading: false };
       ui.loginNotice = null;
     }
     var L = S.login;
@@ -3062,6 +3062,8 @@
       '<div style="font-size:12.5px;color:var(--ink2);padding-top:2px">' + (REPORT_ONLY ? 'View-only sales reports · Manager login' : 'Admin (Manager) Login Only') + '</div>' + spacer(22) +
       // ID only: the campus comes from the account (only that campus is shown after login).
       labeledField('l_id', 'ID', L.id, function (v) { L.id = v; }, 'Manager account (staff ID / email)') +
+      // Password: only accounts that have one (psmart, api access.mjs PASSWORD_LOGIN_ACCOUNTS); others leave it empty.
+      labeledField('l_pw', 'Password', L.pw, function (v) { L.pw = v; }, 'Only if your account has one', 'password') +
       '<div style="display:flex;align-items:center;width:100%;padding-bottom:4px">' +
       '<div class="cbx' + (L.remember ? ' on' : '') + '" data-act="' + act(function () { L.remember = !L.remember; }) + '"><div class="box">' +
       (L.remember ? '<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>' : '') + '</div></div>' +
@@ -3077,7 +3079,8 @@
     L.error = null;
     if (!id) { L.error = 'Please enter your ID.'; return; }
     L.loading = true;
-    repo.login(id).then(function (r) {
+    repo.login(id, L.pw).then(function (r) {
+      L.pw = '';
       if (!r || !r.manager) { L.error = 'Unknown ID.'; return; }
       if (!r.access || (r.access.stores || []).indexOf('mart') < 0) {
         L.error = 'This account cannot use the mart. (' + (r.manager.position || '') + ' @ ' + (r.manager.campus || '') + ')';
@@ -3095,7 +3098,7 @@
       setDefaultDiscount();
       navigate(HOME, true);
     }, function (e) {
-      L.error = e.status === 0 ? e.message : e.status === 403 ? e.message : 'Login failed: ' + e.message;
+      L.error = e.status === 0 || e.status === 401 || e.status === 403 ? e.message : 'Login failed: ' + e.message;
     }).then(function () { L.loading = false; render(); });
   }
 

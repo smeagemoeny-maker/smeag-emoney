@@ -5,6 +5,7 @@ import "./env.mjs";
 import { normalizeUid, requiredEnv } from "./db.mjs";
 import { hasUnitPrice, httpError, itemDiscount, lineUnitPrice, validateChargeInput, validateCheckoutInput } from "./repository.mjs";
 import { checkoutCategory, filterProductsForStore } from "./stores.mjs";
+import { assertPassword, passwordRequired } from "./access.mjs";
 
 const PAGE_SIZE = 1000;
 
@@ -42,14 +43,32 @@ export function q(value) {
   return `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-// Login is by ID only (no password); the account's position/campus decides what it may use (access.mjs).
-export async function login({ loginId }) {
+// Cards are re-issued to new students, so a uid alone also matches earlier holders' bank rows.
+// This PostgREST filter keeps the given holder's rows: their student ID, also with the "G"/"GG" a release
+// adds in front (older releases: at the end) - same person, card handed back and issued again.
+// Empty when the ID is unknown.
+export function holderRowsFilter(studentId) {
+  const sid = String(studentId || "").trim();
+  if (!sid) return "";
+  return `studentid=in.(${encodeURIComponent([sid, `G${sid}`, `GG${sid}`, `${sid}G`, `${sid}GG`].map(q).join(","))})`;
+}
+
+// Login is by ID only, except accounts in access.mjs PASSWORD_LOGIN_ACCOUNTS (psmart), which must also give the
+// password (checked against mgperson.password, SHA-256 hex). The account's position/campus decides what it may use.
+export async function login({ loginId, password }) {
   const id = String(loginId || "").trim();
   if (!id) return null;
+  const needsPassword = passwordRequired(id);
   const rows = await rest(
-    `mgperson?select=id,login_id,name,position,campus&login_id=eq.${encodeURIComponent(id)}&order=id.asc&limit=1`,
+    `mgperson?select=id,login_id,name,position,campus${needsPassword ? ",password" : ""}&login_id=eq.${encodeURIComponent(id)}&order=id.asc&limit=1`,
   );
-  return rows[0] || null;
+  const row = rows[0];
+  if (!row) return null;
+  if (needsPassword) {
+    assertPassword(row.password, password);
+    delete row.password;
+  }
+  return row;
 }
 
 // store_menus barcode / item_code / cost / unit / sub_category come from

@@ -15,11 +15,31 @@ const PUSAN_MART_ALL_ACCOUNTS = new Set(["busan"]);
 // case-insensitive). Every other Pusan Mart account (busan, ps-encanto) may still add stock, remove expired,
 // return and register new products. Head Office Admins (the all-campus branch) keep full rights. 2026-12-22.
 const PUSAN_PRODUCT_EDITORS = new Set(["psmart"]);
+// Pusan Mart admin accounts: BOTH Pusan Marts (Capital + Encanto), Pusan Pay, Pay List of each, and product
+// edit / delete (login_id, case-insensitive). 2026-12-22: psmart (password login, PASSWORD_LOGIN_ACCOUNTS).
+const PUSAN_MART_ADMIN_ACCOUNTS = new Set(["psmart"]);
+// Accounts that must also give a password at login (mgperson.password = SHA-256 hex of it). Other accounts
+// still log in by ID only. 2026-12-22.
+const PASSWORD_LOGIN_ACCOUNTS = new Set(["psmart"]);
+
+export function passwordRequired(loginId) {
+  return PASSWORD_LOGIN_ACCOUNTS.has(String(loginId || "").trim().toLowerCase());
+}
+// storedHash: mgperson.password (64-char SHA-256 hex). Throws 401 on a missing / wrong password.
+export function assertPassword(storedHash, password) {
+  const given = crypto.createHash("sha256").update(String(password || "")).digest("hex");
+  const stored = String(storedHash || "").trim().toLowerCase();
+  if (!password || stored.length !== given.length ||
+      !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(stored))) {
+    throw httpError(401, password ? "Wrong password." : "This account needs a password.");
+  }
+}
 
 // What a manager account may do in the POS.
+//   Admin/Manager in PUSAN_MART_ADMIN_ACCOUNTS (psmart) -> both Pusan Marts, PusanMart pay, product edit / delete
 //   Admin/Manager in PUSAN_MART_ALL_ACCOUNTS -> both Pusan Marts (Capital + Encanto) and PusanMart pay
 //   Admin/Manager @ Pusan Mart       -> Pusan Mart sales, buyer lookup, PusanMart pay (no cafe, no charge)
-//   Admin/Manager @ Pusan Mart Encanto -> the Encanto Pusan Mart AND the Capital one (products / stock / sales), no Pusan Pay
+//   Admin/Manager @ Pusan Mart Encanto -> ONLY the Encanto Pusan Mart (sales / stock in / register), no Pusan Pay
 //                                        (Pusan Pay is the Capital Pusan Mart's PusanmartPayments); Pay List of the
 //                                        Encanto store itself (daily closing / X Reading, payListCampuses)
 //   Admin/Manager @ Capital/Encanto/Talrac -> ONLY the own campus: cafe AND mart sales, buyer lookup, office program
@@ -33,14 +53,18 @@ export function accessFor(manager) {
   const campus = String(manager?.campus || "").toUpperCase();
   const loginId = String(manager?.login_id ?? manager?.loginId ?? "").toLowerCase();
 
+  if ((position === "Admin" || position === "Manager") && PUSAN_MART_ADMIN_ACCOUNTS.has(loginId)) {
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: true };
+  }
   if ((position === "Admin" || position === "Manager") && PUSAN_MART_ALL_ACCOUNTS.has(loginId)) {
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === PUSAN_MART_ENCANTO.toUpperCase()) {
-    // 2026-12-22: also the Capital Pusan Mart (products / stock / barcode sales), still no Pusan Pay.
-    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO, PUSAN_MART], canCharge: false, canPusanPay: false, office: false, pusanProductEdit: false };
+    // Store staff (psencanto, ps-encanto): own store only. 2026-12-22.
+    return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: false, office: false, pusanProductEdit: false };
   }
   if ((position === "Admin" || position === "Manager") && campus === "PUSAN MART") {
+    // Store staff (pscapital): Capital Pusan Mart only, input only (no product edit / delete). 2026-12-22.
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: PUSAN_PRODUCT_EDITORS.has(loginId) };
   }
   if ((position === "Admin" || position === "Manager") && CAFE_CAMPUS_BY_ACCOUNT[campus]) {
