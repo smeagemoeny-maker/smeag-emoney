@@ -70,6 +70,8 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 <p class="bah" id="chgSum"></p>
 <label for="chgFee">Change fee (KRW, optional) · 코스 변경 수수료 (원, 선택)</label>
 <input type="number" id="chgFee" min="0" placeholder="0" inputmode="numeric">
+<label for="chgPaid">Already paid tuition (KRW, optional) · 기존 납부 수업료 (원, 선택 — 비우면 기존 코스 전체 금액)</label>
+<input type="number" id="chgPaid" min="0" inputmode="numeric">
 </div>
 <label class="chk"><input type="checkbox" id="comm"> Show agency commission · 에이전시 커미션 보기</label>
 <label for="year">Entry year (deposit) · 입학 연도 (보증금 기준)</label>
@@ -205,8 +207,8 @@ $('quick').innerHTML=[1,2,3,4,8,12,16,24].map(w=>`<button type="button" data-w="
 function visaExts(days){const out=[];let end=30,n=0;while(days>end){n++;const from=end+1;end=n===1?59:n===2?84:end+28;out.push({n,k:n===1?'visa':'visa'+n,from,end,rate:n===1?5130:n===2?6400:4430})}return out}
 const price=(p,w)=>w<=3?p[w-1]:p[3]/4*w;
 const basis=w=>w<=3?`${w}-week rate · ${w}주 표 금액`:`4-week rate × ${w}/4 · 4주 단가 × ${w}/4`;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';$('chg').checked=!!s.cg;$('course2').value=s.c2||'pre';$('chgAt').value=s.ca||2;$('chgFee').value=s.cf||'';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,cg:$('chg').checked,c2:$('course2').value,ca:$('chgAt').value,cf:$('chgFee').value,off:[...OFF],ov:OV}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';$('chg').checked=!!s.cg;$('course2').value=s.c2||'pre';$('chgAt').value=s.ca||2;$('chgFee').value=s.cf||'';$('chgPaid').value=s.cp||'';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,cg:$('chg').checked,c2:$('course2').value,ca:$('chgAt').value,cf:$('chgFee').value,cp:$('chgPaid').value,off:[...OFF],ov:OV}))}catch(e){}}
 let last='',applyItems=[];
 // Paid local fees of the student tagged in the office (sent by the parent page): matched lines are shown
 // disabled (납부됨) and left out of totals and "적용"; unpaid lines stay active.
@@ -261,13 +263,20 @@ function calc(){
  $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
  $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
  $('chgRes').hidden=!cg;
- if(cg){const d=tu-tu0,pk=PX.KRW;const pp=v=>pk?` <span class="d">≈ ₱${fmt(v*pk)} (Wise)</span>`:'';
-  $('chgLines').innerHTML=`<tr><td>Before · 기존 코스만 수강<span class="d">${esc(c.n)} ${w}wk · ${w}주</span></td><td>${fmt(tu0)}</td></tr>`+
-  `<tr><td>After · 코스 변경 후<span class="d">${esc(c.n)} ${n}주 ${fmt(tu0*n/w)} + ${esc(c2.n)} ${w-n}주 ${fmt(price(c2.p,w)*(w-n)/w)}</span></td><td>${fmt(tu)}</td></tr>`+
-  `<tr><td>Weekly difference · 주당 차액<span class="d">${esc(c2.n)} − ${esc(c.n)}</span></td><td>${d>=0?'+':'−'}${fmt(Math.abs(d)/(w-n))}</td></tr>`+
-  (cf?`<tr><td>Change fee · 변경 수수료</td><td>+${fmt(cf)}</td></tr>`:'')+
-  (ielts2?`<tr><td>New book · 새 교재비 (현지납부)</td><td>₱${fmt(2500)}</td></tr>`:'')+
-  `<tr class="sum"><td>${d+cf>=0?'Extra to pay · 추가 납부액':'Refund · 환불 차액'} (${w-n}wk · ${w-n}주)</td><td>${d+cf>=0?'+':'−'}₩${fmt(Math.abs(d+cf))}${pp(Math.abs(d+cf))}</td></tr>`}
+ if(cg){const pk=PX.KRW,pp=v=>pk?` <span class="d">≈ ₱${fmt(v*pk)} (Wise)</span>`:'';
+  // 기존 납부 = 원래 코스 전체 기간 수업료(또는 직접 입력한 실제 납부액), 변경 전/후 = 주수 비율로 나눈 금액
+  const pr=$('chgPaid').value.trim(),paid=pr===''?tu0:Math.max(0,Number(pr)||0),bP=tu0*n/w,aP=price(c2.p,w)*(w-n)/w,d=tu-paid;
+  $('chgPaid').placeholder=fmt(tu0);
+  const tr=(a,sub,v,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${a}${sub?`<span class="d">${sub}</span>`:''}</td><td>${v}</td></tr>`;
+  $('chgLines').innerHTML=
+   tr('Already paid · 기존 납부 비용',`${esc(c.n)} ${w}wk · ${w}주${pr===''?' (full original course · 기존 코스 전체)':' (entered · 직접 입력)'}`,fmt(paid))+
+   tr('Before change · 변경 전 비용',`${esc(c.n)} ${n}wk · ${n}주 × ${fmt(tu0/w)}/주`,fmt(bP))+
+   tr('After change · 변경 후 비용',`${esc(c2.n)} ${w-n}wk · ${w-n}주 × ${fmt(price(c2.p,w)/w)}/주`,fmt(aP))+
+   tr('New tuition total · 변경 후 총 수업료','변경 전 + 변경 후',fmt(tu),'sum')+
+   tr('Difference · 차액','변경 후 총 수업료 − 기존 납부',`${d>=0?'+':'−'}${fmt(Math.abs(d))}`)+
+   (cf?tr('Change fee · 변경 수수료','',`+${fmt(cf)}`):'')+
+   (ielts2?tr('New book · 새 교재비 (현지납부)','',`₱${fmt(2500)}`):'')+
+   tr(d+cf>=0?'Extra to pay · 추가 납부액':'Refund · 환불 차액','',`${d+cf>=0?'+':'−'}₩${fmt(Math.abs(d+cf))}${pp(Math.abs(d+cf))}`,'sum')}
  $('tot').textContent='₩'+fmt(sum)+' 원';
  $('totSub').textContent=`${c.n} · ${r.n} · ${w}wk · ${w}주 · per week ≈ ₩${fmt((g('tu')+g('dm'))/w)} 주당`;
  $('phpTot').innerHTML=`<small>+ Local fees · 현지납부비 </small>₱${fmt(ps)}`;
@@ -295,7 +304,7 @@ function calc(){
  $('net').hidden=window.parent===window;
  $('net').innerHTML=`e-money: Recharge 충전 <b style="color:#2E7D32">+₱${fmt(rc)}</b> · Deduct 차감 <b style="color:#C62828">−₱${fmt(fees)}</b> · Net 순변동 <b>${rc-fees>=0?'+':'−'}₱${fmt(Math.abs(rc-fees))}</b>`;
  const txt=(A,cur)=>A.filter(x=>on(x[0])).map(([,a,,v,x])=>`${a}: ${cur}${fmt(v)}${cur?'':'원'}${x?` (${x})`:''}`);
- last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...(cg?[`Course change · 코스 변경: ${c.n} ${n}주 → ${c2.n} ${w-n}주 (차액 ${tu-tu0>=0?'+':'−'}${fmt(Math.abs(tu-tu0))}원)`]:[]),...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
+ last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...(cg?[`Course change · 코스 변경: ${c.n} ${n}주 → ${c2.n} ${w-n}주 기존 납부 ${fmt($('chgPaid').value.trim()===''?tu0:Number($('chgPaid').value)||0)}원 · 변경 전 ${fmt(tu0*n/w)}원 + 변경 후 ${fmt(price(c2.p,w)*(w-n)/w)}원 = ${fmt(tu)}원`]:[]),...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
  save();
 }
 for(const id of ['lines','phpLines']){
@@ -313,9 +322,9 @@ $('courseB').addEventListener('input',()=>{$('course').value=$('courseB').value;
 // 변경 전/후 주수를 바꾸면 전체 주수 = 변경 전 + 변경 후
 const setBA=()=>{const b=Math.max(1,parseInt($('chgAt').value,10)||0),a=Math.max(1,parseInt($('chgAft').value,10)||0);if($('chgAt').value===''||$('chgAft').value==='')return;$('weeks').value=Math.min(52,b+a);calc()};
 $('chgAt').addEventListener('input',setBA);$('chgAft').addEventListener('input',setBA);
-for(const id of ['chg','course2','chgFee','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
+for(const id of ['chg','course2','chgFee','chgPaid','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied · 복사했어요'}catch(e){$('msg').textContent='Copy blocked — select the table manually · 복사가 막혔어요'}setTimeout(()=>$('msg').textContent='',2500)});
-$('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
+$('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';$('chgPaid').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
 // "적용": only inside the office console popup — the parent page charges the student's e-money.
 if(window.parent!==window){
  $('apply').hidden=false;
