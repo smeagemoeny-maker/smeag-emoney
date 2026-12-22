@@ -792,6 +792,11 @@ function mapPusanmart(r, studentIds) {
   };
 }
 
+// "ZHANG CAIMEI(family)" and "Zhang Caimei" are the same holder.
+function holderKey(name) {
+  return String(name || "").toLowerCase().replace(/\(family\)/g, "").replace(/[^a-z0-9\u3131-\uD79D]/g, "");
+}
+
 async function studentIdsFor(uids) {
   const list = [...new Set(uids.filter(Boolean).map((u) => String(u)))];
   const ids = new Map();
@@ -830,10 +835,16 @@ export async function paymentInquiry({ uid, name, campus, from, to }) {
   // "Pusan Mart Encanto", PusanmartPayments has no campus), so they are fetched separately and kept when
   // the buyer's person.campus is that campus.
   const realCampus = campusF.length > 0 && !/^pusan\s*mart/i.test(String(campus).trim());
+  // Cards are re-issued: a card search shows only the current holder (newest person row of the card) —
+  // bank/beforebank by that studentid, Pusan Mart payments (no studentid there) by that name.
+  let holder = null;
   if (byCard) {
-    // Card search: the whole history, ignoring the other filters.
+    // Card search: the holder's whole history, ignoring the other filters.
     filters.push(...exact("uid", uid));
     pusanFilters.push(...exact("nfcid", uid));
+    [holder] = await rest(`person?select=studentid,name&uid=ilike.${enc(escapeLike(String(uid).trim()))}&order=id.desc&limit=1`);
+    const sid = String(holder?.studentid || "").trim();
+    if (sid) filters.push(`studentid=eq.${enc(sid)}`);
   } else {
     filters.push(...contains("name", name));
     pusanFilters.push(...contains("name", name));
@@ -864,6 +875,8 @@ export async function paymentInquiry({ uid, name, campus, from, to }) {
     storeB = storeB.filter((r) => mine(r.uid));
     pay = pay.filter((r) => mine(r.nfcid));
   }
+  const holderName = holderKey(holder?.name);
+  if (holderName) pay = pay.filter((r) => holderKey(r.name) === holderName);
   const studentIds = await studentIdsFor(pay.map((r) => r.nfcid));
   const all = [
     ...a.rows.map((r) => mapBank(r, "BANK")),
