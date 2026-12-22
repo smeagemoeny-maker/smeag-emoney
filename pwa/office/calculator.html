@@ -212,7 +212,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value
 let last='',applyItems=[];
 // Paid local fees of the student tagged in the office (sent by the parent page): matched lines are shown
 // disabled (납부됨) and left out of totals and "적용"; unpaid lines stay active.
-let PAID=null;const PD={};
+let PAID=null;const PD={},PP={};
 const feeKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/icard/g,'card');
 // e-money names stored in the bank table (office grid / PAYMENT INQUIRY)
 const EN={book:'Book',book2:'Book (IELTS/TOEFL)',dep:'Dorm deposit',ssp:'SSP',sspi:'SSP I-CARD',visa:'Visa extension',visai:'VISA I-CARD',crtv:'CRTV',pick:'Airport pickup',mf:'Maintenance fee',eb:'E-bill (electric/water)'};
@@ -252,13 +252,23 @@ function calc(){
  const val=x=>{x[5]=x[3];if(x[0] in OV)x[3]=OV[x[0]];};L.forEach(val);P.forEach(val);
  const nm=k=>(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:'');
  for(const k in PD)delete PD[k];
- if(PAID){const used=new Set();P.forEach(x=>{const key=feeKey(nm(x[0]));for(let i=PAID.rows.length-1;i>=0;i--){if(!used.has(i)&&feeKey(PAID.rows[i].sMenu)===key){used.add(i);PD[x[0]]=PAID.rows[i];break}}})}
+ for(const k in PP)delete PP[k];
+ // Names as staff saved them by hand (Admin/EBILL/Visa/Academic menus) or as "적용" saved them (LOCAL FEE).
+ // mf/eb add up every payment: all paid = disabled, part paid = only the rest is counted.
+ if(PAID){const used=new Set(),rows=PAID.rows,fk=r=>feeKey(r.sMenu);
+  const M={book:r=>/^(book|textbook)/.test(fk(r)),dep:r=>/^dormdeposit/.test(fk(r)),ssp:r=>fk(r)==='ssp',sspi:r=>fk(r)==='sspcard',
+   visai:r=>fk(r)==='visacard',crtv:r=>fk(r)==='crtv',pick:r=>/^airportpick/.test(fk(r)),mf:r=>/^maintenance/.test(fk(r)),
+   eb:r=>r.mMenu==='EBILL'||/^ebill/.test(fk(r)),ext:r=>/^(visa)?exten[ts]ion\d*$/.test(fk(r))};
+  P.forEach(x=>{const k=x[0],m=M[/^visa\d*$/.test(k)?'ext':k]||(r=>fk(r)===feeKey(nm(k)));
+   if(k==='mf'||k==='eb'){let s=0,last=null;rows.forEach((r,i)=>{if(!used.has(i)&&m(r)){used.add(i);s+=Number(r.payment)||0;last=r}});
+    if(!last)return;if(s>=x[3]-0.005)PD[k]={payment:s,date:last.date};else{PP[k]={paid:s,date:last.date};x[3]-=s}return}
+   for(let i=0;i<rows.length;i++){if(!used.has(i)&&m(rows[i])){used.add(i);PD[k]=rows[i];break}}})}
  const pc=Object.keys(PD).length;
  $('who').hidden=!PAID;
  if(PAID)$('who').innerHTML=`Student · 학생: <b>${esc(PAID.name||PAID.uid)}</b> — paid ${pc} · 납부 ${pc}건 (grey, not counted · 회색 = 계산 제외), unpaid ${P.length-pc} · 미납 ${P.length-pc}건`;
  const g=k=>{const x=L.find(y=>y[0]===k);return x?x[3]:0};
  const tot=A=>A.reduce((a,x)=>a+(on(x[0])?x[3]:0),0);
- const row=cur=>([k,a,d,v,x,x5])=>{const pd=PD[k];return `<tr class="${pd?'paid':on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${pd?' disabled':on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}${pd?`<span class="pd">✓ Paid · 납부됨 ₱${fmt(pd.payment)} · ${esc(String(pd.date||'').slice(0,10))}</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}"${pd?' disabled':''} aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`};
+ const row=cur=>([k,a,d,v,x,x5])=>{const pd=PD[k];return `<tr class="${pd?'paid':on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${pd?' disabled':on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}${pd?`<span class="pd">✓ Paid · 납부됨 ₱${fmt(pd.payment)} · ${esc(String(pd.date||'').slice(0,10))}</span>`:''}${PP[k]?`<span class="pd" style="color:#c2410c">Part paid · 일부 납부 ₱${fmt(PP[k].paid)} — rest only · 남은 금액만 계산</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}"${pd?' disabled':''} aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`};
  const sum=tot(L),ps=tot(P);
  $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
  $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
