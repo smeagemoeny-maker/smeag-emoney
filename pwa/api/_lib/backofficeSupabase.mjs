@@ -893,7 +893,12 @@ export async function localFeesPaid(uid) {
   const normalized = normalizeUid(uid);
   if (!normalized) throw httpError(400, "UID is required.");
   const cols = "id,category,subcategory,transaction_type,payment,quantity,beforeamount,totalmoney,transaction_date,order";
-  const f = `uid=eq.${encodeURIComponent(normalized)}&category=in.(${encodeURIComponent(OFFICE_HISTORY_CATEGORIES.map((c) => `"${c}"`).join(","))})&order=id.asc&limit=500`;
+  // Cards are re-issued to new students, so the uid alone also matches earlier holders' rows.
+  // Keep only the current holder's rows (bank.studentid = person.studentid).
+  const [holder] = await rest(`person?select=studentid&uid=eq.${encodeURIComponent(normalized)}&order=id.desc&limit=1`);
+  const sid = String(holder?.studentid || "").trim();
+  const bySid = sid ? `&studentid=eq.${encodeURIComponent(sid)}` : "";
+  const f = `uid=eq.${encodeURIComponent(normalized)}${bySid}&category=in.(${encodeURIComponent(OFFICE_HISTORY_CATEGORIES.map((c) => `"${c}"`).join(","))})&order=id.asc&limit=500`;
   const [a, b] = await Promise.all([
     rest(`bank?select=${cols}&${f}`),
     rest(`beforebank?select=${cols}&${f}`).catch(() => []),
