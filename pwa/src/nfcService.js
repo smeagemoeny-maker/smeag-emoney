@@ -499,13 +499,37 @@
     document.body.appendChild(box);
   }
 
+  // The install notice pops up by itself only when a card reader is actually plugged in. Without the bridge
+  // the page can only see a USB reader the browser was already allowed to use (WebUSB, ACS vendor 0x072f);
+  // otherwise it stays quiet and staff open it from the "Install card reader program" button instead.
+  const READER_VENDORS = [0x072f];
+  function readerPluggedIn() {
+    if (!navigator.usb?.getDevices) return Promise.resolve(false);
+    return navigator.usb
+      .getDevices()
+      .then((list) => list.some((d) => READER_VENDORS.includes(d.vendorId)))
+      .catch(() => false);
+  }
+  function maybeShowBridgeHint(isUp) {
+    readerPluggedIn().then((yes) => {
+      if (yes && !isUp()) showBridgeHint();
+    });
+  }
+
   function connectPcReader(onStatus) {
     if (pcBridge || typeof EventSource === "undefined") return;
     pcBridge = new EventSource(PC_BRIDGE_URL);
     let bridgeUp = false;
+    const isUp = () => bridgeUp;
+    navigator.usb?.addEventListener?.("connect", (e) => {
+      if (READER_VENDORS.includes(e.device?.vendorId) && !bridgeUp) showBridgeHint();
+    });
+    navigator.usb?.addEventListener?.("disconnect", (e) => {
+      if (READER_VENDORS.includes(e.device?.vendorId)) hideBridgeHint();
+    });
     bridgeHintTimer = setTimeout(() => {
       bridgeHintTimer = null;
-      if (!bridgeUp) showBridgeHint();
+      if (!bridgeUp) maybeShowBridgeHint(isUp);
     }, 6000);
     pcBridge.addEventListener("open", () => {
       bridgeUp = true;
@@ -517,7 +541,7 @@
       if (!bridgeHintTimer && !bridgeHint) {
         bridgeHintTimer = setTimeout(() => {
           bridgeHintTimer = null;
-          if (!bridgeUp) showBridgeHint();
+          if (!bridgeUp) maybeShowBridgeHint(isUp);
         }, 6000);
       }
       onStatus?.(false);
@@ -536,6 +560,7 @@
   window.PusanNfc = {
     READER_FORMATS,
     connectPcReader,
+    showReaderInstall: showBridgeHint,
     dispatchManualUid,
     dispatchNfcTag,
     enableKeyboardReader,

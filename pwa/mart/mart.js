@@ -533,7 +533,8 @@
         ' <button class="pill" data-act="' + act(relayStopHost) + '">Stop</button></div>';
     }
     if (IS_PHONE) return '<div class="relayline"><button class="pill" data-act="' + act(relayJoin) + '">🖥 Use this phone as a PC’s card reader</button></div>';
-    return '<div class="relayline">No card reader on this PC? <button class="pill" data-act="' + act(relayStartHost) + '">📱 Use a phone as the card reader</button></div>';
+    return '<div class="relayline">No card reader on this PC? <button class="pill" data-act="' + act(relayStartHost) + '">📱 Use a phone as the card reader</button>' +
+      (window.PusanNfc && window.PusanNfc.showReaderInstall ? ' <button class="pill" data-act="' + act(function () { window.PusanNfc.showReaderInstall(); }) + '">🔌 Install card reader program</button>' : '') + '</div>';
   }
   // Phone in reader mode: the whole screen (no tabs), so it is clear the taps go to the PC.
   function relayReaderScreen() {
