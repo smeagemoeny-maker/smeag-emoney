@@ -795,14 +795,14 @@
         S = { campus: campus, start: ymd(today), end: ymd(today), report: null };
         runReport(); break;
       case 'stock':
-        S = { campus: campus, start: ymd(today), end: ymd(today), moves: null, expiring: [], expDays: 7, retFilter: 'All' };
+        S = { campus: campus, start: ymd(today), end: ymd(today), moves: null, retFilter: 'All' };
         loadProducts(S.campus); runStock(); break;
       case 'inventory':
         S = { campus: campus, category: 'All', status: 'All', q: '', view: 'Current stock', start: ymd(addDays(today, -6)), end: ymd(today), io: null };
         loadProducts(S.campus); break;
       case 'restock':
-        S = { campus: isPusan(campus) ? campus : (restockCampuses()[0] || MART_CAMPUS), date: ymd(today), data: null };
-        runRestock(); break;
+        S = { campus: isPusan(campus) ? campus : (restockCampuses()[0] || MART_CAMPUS), date: ymd(today), data: null, expiring: [], expDays: 7 };
+        loadProducts(S.campus); runRestock(); break;
       case 'buyer':
         S = {}; break;
       case 'pusanpay':
@@ -1724,10 +1724,8 @@
   function runStock() {
     var s = S;
     s.error = null;
-    var until = ymd(addDays(new Date(), s.expDays));
-    var both = Promise.all([repo.fetchStockMoves(s.campus, s.start, s.end), repo.fetchExpiring(s.campus, until, ymd(addDays(new Date(), -7)))]);
-    screenLoad(both, function (r) { s.moves = r[0]; s.expiring = r[1]; },
-      function (e) { s.moves = []; s.expiring = []; s.error = 'Failed to load stock report: ' + e.message; });
+    screenLoad(repo.fetchStockMoves(s.campus, s.start, s.end), function (r) { s.moves = r; },
+      function (e) { s.moves = []; s.error = 'Failed to load stock report: ' + e.message; });
   }
   // Totals by product for one kind ('in' / 'expired').
   function stockGroups(moves, kind) {
@@ -1751,8 +1749,6 @@
     var val = function (l) { return l.reduce(function (a, m) { return a + (m.unitCost || 0) * m.quantity; }, 0); };
     var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock In / Expired / Return') + reportTabs() +
       '<div class="filterbar">' + pillDropdown('st_campus', S.campus, allowedCampuses(), function (v) { S.campus = v; loadProducts(v); runStock(); }, '📍') +
-      pillDropdown('st_exp', 'Expiring ≤ ' + S.expDays + 'd', ['3', '7', '14', '30'].map(function (d) { return 'Expiring ≤ ' + d + 'd'; }),
-        function (v) { S.expDays = parseInt(v.replace(/\D/g, ''), 10) || 7; runStock(); }, '⏰') +
       pillDropdown('st_ret', S.retFilter || 'All', ['All'].concat(RETURN_TO), function (v) { S.retFilter = v; }, '↩ Return to') + '</div>' +
       rangeBar(runStock) + errorLine();
     if (S.moves == null) return h + loadingOr('', 'font-size:12px;color:var(--ink3)') + '</div></div>';
@@ -1778,13 +1774,6 @@
     };
     h += section('Stock In', 'in') + section('Expired', 'expired') +
       section('Return' + (S.retFilter && S.retFilter !== 'All' ? ' → ' + S.retFilter : ''), 'return');
-    h += eyebrow('Expiring within ' + S.expDays + ' days (stock-in records)') + spacer(6);
-    if (!S.expiring.length) h += txt('Nothing expiring soon.', 'font-size:12px;color:var(--ink3)');
-    S.expiring.forEach(function (m) {
-      var prod = vm.products.filter(function (x) { return x.id === m.productId; })[0];
-      h += '<div class="card histrow"><div class="sb"><b>' + esc(m.productName || '-') + '</b><span>' + expiryTag(m.expiryDate) + '</span></div>' +
-        '<div class="sb sub"><span>In ' + esc(m.date.slice(0, 10)) + ' · +' + m.quantity + '</span><span>' + (prod ? 'Now in stock: ' + prod.stock : '') + '</span></div></div>';
-    });
     return h + spacer(24) + '</div></div>';
   }
   function stockReportHtml(from, to) {
@@ -1809,13 +1798,6 @@
       '<div class="rhead"><div><div class="rbrand">부산마트</div><div class="rsub">PUSAN MART · SMEAG</div></div>' +
       '<div style="text-align:right"><div class="rtitle">Stock In / Expired / Return Report</div><div class="rsub">' + esc(campusLabel(S.campus)) + ' · ' + esc(rangeText(from, to)) + '</div></div></div>' +
       table('in') + table('expired') + table('return');
-    if (S.expiring.length) {
-      h += '<div class="rsec">=== EXPIRING WITHIN ' + S.expDays + ' DAYS ===</div><table class="rtbl"><thead><tr><th>Product</th><th>Stock-in date</th><th class="n">Qty in</th><th>Expiry</th></tr></thead><tbody>';
-      S.expiring.forEach(function (m) {
-        h += '<tr><td>' + esc(m.productName || '-') + '</td><td>' + esc(m.date.slice(0, 10)) + '</td><td class="n">' + m.quantity + '</td><td>' + esc(m.expiryDate) + '</td></tr>';
-      });
-      h += '</tbody></table>';
-    }
     return h + '<div class="rfoot">Printed By: ' + esc(by.trim() || '-') + ' | ' + esc(ymd(now) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes())) + '</div>' +
       '<div class="rsign"><div><span></span>Staff</div><div><span></span>Check By</div></div></div>';
   }
@@ -2096,8 +2078,32 @@
   var RESTOCK_GRADE = { A: 'A · 하루 1개 이상', B: 'B · 주 3개 이상', C: 'C · 주 1~2개', D: 'D · 판매 없음 (진열용/최소재고)' };
   function restockCampuses() { return allowedCampuses().filter(isPusan); }
   function runRestock() {
-    screenLoad(repo.fetchRestock(S.campus, S.date), function (v) { S.data = v; },
-      function (e) { S.data = null; S.error = 'Failed to load restock list: ' + e.message; });
+    var s = S;
+    // Expiring stock-in lots (expiry within expDays from today; expired up to 7 days ago still listed).
+    var tok = s.expTok = {};
+    s.expiring = [];
+    repo.fetchExpiring(s.campus, ymd(addDays(new Date(), s.expDays)), ymd(addDays(new Date(), -7)))
+      .then(function (l) { if (s.expTok === tok) s.expiring = l; }, function () {}).then(function () { if (S === s && s.expTok === tok) render(); });
+    screenLoad(repo.fetchRestock(s.campus, s.date), function (v) { s.data = v; },
+      function (e) { s.data = null; s.error = 'Failed to load restock list: ' + e.message; });
+  }
+  function expiringSection() {
+    var h = eyebrow('Expiring within ' + S.expDays + ' days (stock-in records)') + spacer(6);
+    if (!S.expiring.length) return h + txt('Nothing expiring soon.', 'font-size:12px;color:var(--ink3)') + spacer(12);
+    S.expiring.forEach(function (m) {
+      var prod = vm.products.filter(function (x) { return x.id === m.productId; })[0];
+      h += '<div class="card histrow"><div class="sb"><b>' + esc(m.productName || '-') + '</b><span>' + expiryTag(m.expiryDate) + '</span></div>' +
+        '<div class="sb sub"><span>In ' + esc(m.date.slice(0, 10)) + ' · +' + m.quantity + '</span><span>' + (prod ? 'Now in stock: ' + prod.stock : '') + '</span></div></div>';
+    });
+    return h + spacer(12);
+  }
+  function expiringReportHtml() {
+    if (!S.expiring.length) return '';
+    var h = '<div class="rsec">=== EXPIRING WITHIN ' + S.expDays + ' DAYS ===</div><table class="rtbl"><thead><tr><th>Product</th><th>Stock-in date</th><th class="n">Qty in</th><th>Expiry</th></tr></thead><tbody>';
+    S.expiring.forEach(function (m) {
+      h += '<tr><td>' + esc(m.productName || '-') + '</td><td>' + esc(m.date.slice(0, 10)) + '</td><td class="n">' + m.quantity + '</td><td>' + esc(m.expiryDate) + '</td></tr>';
+    });
+    return h + '</tbody></table>';
   }
   function restockBasis(r) {
     var p = r.params;
@@ -2109,9 +2115,11 @@
   function restockScreen() {
     var r = S.data;
     var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Restock (적정재고)') + reportTabs() +
-      '<div class="filterbar">' + pillDropdown('rs_campus', S.campus, restockCampuses(), function (v) { S.campus = v; runRestock(); }, '📍') +
-      datePill('Date', S.date, function (v) { S.date = v; runRestock(); }) + '</div>' + errorLine();
-    if (!r) return h + loadingOr('No data.', 'font-size:12px;color:var(--ink3)') + '</div></div>';
+      '<div class="filterbar">' + pillDropdown('rs_campus', S.campus, restockCampuses(), function (v) { S.campus = v; loadProducts(v); runRestock(); }, '📍') +
+      datePill('Date', S.date, function (v) { S.date = v; runRestock(); }) +
+      pillDropdown('rs_exp', 'Expiring ≤ ' + S.expDays + 'd', ['3', '7', '14', '30'].map(function (d) { return 'Expiring ≤ ' + d + 'd'; }),
+        function (v) { S.expDays = parseInt(v.replace(/\D/g, ''), 10) || 7; runRestock(); }, '⏰') + '</div>' + errorLine();
+    if (!r) return h + loadingOr('No data.', 'font-size:12px;color:var(--ink3)') + spacer(12) + expiringSection() + '</div></div>';
     h += '<div class="row" style="gap:8px">' +
       primaryBtn('⬇ Download Excel', function () { downloadRestockCsv(r); }, !r.rows.length, ' style="height:38px"') +
       secondaryBtn('🖨 Print', function () { printHtml(restockReportHtml(r)); }, !r.rows.length, ' style="height:38px"') + '</div>' + spacer(10) +
@@ -2120,6 +2128,7 @@
       '<div class="stat"><div class="lab">Order Qty</div><div class="val" style="color:var(--brand)">' + comma(r.totals.qty) + '</div><div class="lab">pcs</div></div>' +
       '<div class="stat"><div class="lab">Cost</div><div class="val">₱' + comma(r.totals.amount) + '</div><div class="lab">A–C ₱' + comma(r.byGrade.A.amount + r.byGrade.B.amount + r.byGrade.C.amount) + '</div></div>' +
       '</div>' + txt(restockBasis(r), 'font-size:11px;color:var(--ink3);padding-top:6px') + spacer(12);
+    h += expiringSection();
     if (!r.rows.length) return h + txt('Nothing to order — every product is at or above its target stock.', 'font-size:12px;color:var(--ink3)') + '</div></div>';
     ['A', 'B', 'C', 'D'].forEach(function (g) {
       var list = r.rows.filter(function (x) { return x.grade === g; });
@@ -2156,7 +2165,7 @@
       h += '</tbody><tfoot><tr><td></td><td>Subtotal</td><td></td><td></td><td></td>' + (ref ? '<td></td>' : '') + '<td></td><td></td><td></td><td class="n">' + comma(r.byGrade[g].qty) +
         '</td><td></td><td class="n">' + peso(r.byGrade[g].amount) + '</td></tr></tfoot></table>';
     });
-    h += '<div class="rsm">Total ' + r.totals.items + ' items · ' + comma(r.totals.qty) + ' pcs · ₱' + peso(r.totals.amount) + ' (cost)</div>';
+    h += '<div class="rsm">Total ' + r.totals.items + ' items · ' + comma(r.totals.qty) + ' pcs · ₱' + peso(r.totals.amount) + ' (cost)</div>' + expiringReportHtml();
     return h + '<div class="rfoot">Printed By: ' + esc(by.trim() || '-') + ' | ' + esc(ymd(now) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes())) + '</div>' +
       '<div class="rsign"><div><span></span>Staff</div><div><span></span>Check By</div></div></div>';
   }
