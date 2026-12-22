@@ -14,7 +14,7 @@
 import crypto from "node:crypto";
 import { normalizeUid } from "./db.mjs";
 import { httpError } from "./repository.mjs";
-import { holderRowsFilter, q, rest } from "./supabaseRepository.mjs";
+import { holderNameKey, holderRowsFilter, q, rest } from "./supabaseRepository.mjs";
 
 const PAGE = 1000;
 const MAX_ROWS = 20000;
@@ -180,7 +180,8 @@ function newestFirst(a, b) {
 }
 
 // filters: PostgREST filters applied to bank AND beforebank; pusanFilters to PusanmartPayments (null = skip).
-async function load({ filters, pusanFilters }) {
+// pusanName: keep only PusanmartPayments rows paid under this card holder's name (re-issued cards).
+async function load({ filters, pusanFilters, pusanName }) {
   const base = [`transaction_source=in.(${SOURCES.map(q).join(",")})`, "transaction_type=eq.decrease", ...filters];
   const order = "transaction_date.desc,id.desc";
   const [a, b, p] = await Promise.all([
@@ -188,6 +189,8 @@ async function load({ filters, pusanFilters }) {
     paged("beforebank", COLS, base, order),
     pusanFilters ? pusanRows(pusanFilters) : { rows: [], truncated: false },
   ]);
+  const nameKey = holderNameKey(pusanName);
+  if (nameKey) p.rows = p.rows.filter((r) => holderNameKey(r.name) === nameKey);
   const rows = [...a.rows.map((r) => ({ ...r, table: "BANK" })), ...b.rows.map((r) => ({ ...r, table: "BEFOREBANK" }))];
   const people = await studentIds(p.rows.map((r) => r.nfcid));
   const receipts = [...toReceipts(rows), ...p.rows.map((r) => pusanReceipt(r, people.get(String(r.nfcid || "").toLowerCase())))];
@@ -283,7 +286,9 @@ export async function personPurchases(person, from, to) {
     ? await load({
         // since(start) already cuts most earlier holders' rows; the student ID filter catches the rest.
         filters: [`uid=eq.${enc(person.uid)}`, ...[holderRowsFilter(person.studentid)].filter(Boolean), ...since("transaction_date", start), ...range("transaction_date", from, to)],
+        // No student ID on Pusan Mart payments: the name the card had when paid tells the holder.
         pusanFilters: [`nfcid=eq.${enc(person.uid)}`, ...since("register_days", start), ...range("register_days", from, to)],
+        pusanName: person.name,
       })
     : { receipts: [], truncated: false };
   return {

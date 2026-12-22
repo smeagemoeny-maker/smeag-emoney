@@ -53,6 +53,12 @@ export function holderRowsFilter(studentId) {
   return `studentid=in.(${encodeURIComponent([sid, `G${sid}`, `GG${sid}`, `${sid}G`, `${sid}GG`].map(q).join(","))})`;
 }
 
+// Pusan Mart payments (PusanmartPayments) have no student ID, only the name the card had when paid:
+// compare names this way. "ZHANG CAIMEI(family)" and "Zhang Caimei" are the same holder.
+export function holderNameKey(name) {
+  return String(name || "").toLowerCase().replace(/\(family\)/g, "").replace(/[^a-z0-9\u3131-\uD79D]/g, "");
+}
+
 // Login is by ID only, except accounts in access.mjs PASSWORD_LOGIN_ACCOUNTS (psmart), which must also give the
 // password (checked against mgperson.password, SHA-256 hex). The account's position/campus decides what it may use.
 export async function login({ loginId, password }) {

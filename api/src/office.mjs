@@ -8,7 +8,7 @@
 // - PostgREST returns at most 1000 rows per request, so list endpoints page and stop at a cap.
 import { requiredEnv } from "./db.mjs";
 import { httpError } from "./repository.mjs";
-import { escapeLike, q, rest } from "./supabaseRepository.mjs";
+import { escapeLike, holderNameKey as holderKey, q, rest } from "./supabaseRepository.mjs";
 import { PUSANMART_SETTLE_SHARE, pusanmartSaleUnitCosts, pusanmartUnitCosts, pusanmartNameKey as nameKey } from "./backofficeSupabase.mjs";
 
 const PAGE = 1000;
@@ -790,11 +790,6 @@ function mapPusanmart(r, studentIds) {
     order: null,
     date: phDateTime(r.register_days),
   };
-}
-
-// "ZHANG CAIMEI(family)" and "Zhang Caimei" are the same holder.
-function holderKey(name) {
-  return String(name || "").toLowerCase().replace(/\(family\)/g, "").replace(/[^a-z0-9\u3131-\uD79D]/g, "");
 }
 
 async function studentIdsFor(uids) {
