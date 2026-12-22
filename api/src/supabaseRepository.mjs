@@ -5,7 +5,7 @@ import "./env.mjs";
 import { normalizeUid, requiredEnv } from "./db.mjs";
 import { hasUnitPrice, httpError, itemDiscount, lineUnitPrice, validateChargeInput, validateCheckoutInput } from "./repository.mjs";
 import { checkoutCategory, filterProductsForStore } from "./stores.mjs";
-import { assertPassword, passwordRequired } from "./access.mjs";
+import { accountDisabled, assertPassword, passwordRequired } from "./access.mjs";
 
 const PAGE_SIZE = 1000;
 
@@ -64,6 +64,7 @@ export async function login({ loginId, password }) {
   );
   const row = rows[0];
   if (!row) return null;
+  if (accountDisabled(row.login_id)) throw httpError(403, "This account has been disabled.");
   if (needsPassword) {
     assertPassword(row.password, password);
     delete row.password;

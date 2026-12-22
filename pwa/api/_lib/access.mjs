@@ -22,6 +22,14 @@ const PUSAN_MART_ADMIN_ACCOUNTS = new Set(["psmart"]);
 // still log in by ID only. 2026-12-22.
 const PASSWORD_LOGIN_ACCOUNTS = new Set(["psmart"]);
 
+// Accounts that may no longer log in (login_id, case-insensitive): refused at login, and accessFor() returns
+// null so an already-open session is refused on its next request. The mgperson row and its sales stay.
+// 2026-12-22: busan and ps-encanto, replaced by psmart (admin) / pscapital / psencanto (store staff).
+const DISABLED_ACCOUNTS = new Set(["busan", "ps-encanto"]);
+export function accountDisabled(loginId) {
+  return DISABLED_ACCOUNTS.has(String(loginId || "").trim().toLowerCase());
+}
+
 export function passwordRequired(loginId) {
   return PASSWORD_LOGIN_ACCOUNTS.has(String(loginId || "").trim().toLowerCase());
 }
@@ -52,6 +60,7 @@ export function accessFor(manager) {
   const position = String(manager?.position || "");
   const campus = String(manager?.campus || "").toUpperCase();
   const loginId = String(manager?.login_id ?? manager?.loginId ?? "").toLowerCase();
+  if (accountDisabled(loginId)) return null;
 
   if ((position === "Admin" || position === "Manager") && PUSAN_MART_ADMIN_ACCOUNTS.has(loginId)) {
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: true };
