@@ -790,7 +790,7 @@
         S = { campus: campus, start: ymd(today), end: ymd(today), moves: null, expiring: [], expDays: 7, retFilter: 'All' };
         loadProducts(S.campus); runStock(); break;
       case 'inventory':
-        S = { campus: campus, category: 'All', status: 'All', q: '' };
+        S = { campus: campus, category: 'All', status: 'All', q: '', view: 'Current stock', start: ymd(addDays(today, -6)), end: ymd(today), io: null };
         loadProducts(S.campus); break;
       case 'restock':
         S = { campus: isPusan(campus) ? campus : (restockCampuses()[0] || MART_CAMPUS), date: ymd(today), data: null };
@@ -1838,11 +1838,12 @@
     return (S.category === 'All' ? 'All categories' : S.category) + (S.status === 'All' ? '' : ' · ' + S.status + ' only') + (S.q ? ' · "' + S.q + '"' : '');
   }
   function inventoryScreen() {
+    if (S.view === IO_VIEW) return ioScreen();
     var catOpts = ['All'].concat(uniqSorted(vm.products.map(function (p) { return p.mMenu; })));
     if (catOpts.indexOf(S.category) < 0) S.category = 'All';
     var rows = invRows(), groups = invGroups(rows), t = invTotals(groups);
     actions.in_inv_q = function (v) { S.q = v; };
-    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock Status') + reportTabs() +
+    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock Status') + reportTabs() + invViewBar() +
       '<div class="filterbar">' + pillDropdown('inv_campus', S.campus, allowedCampuses(), function (v) { S.campus = v; S.category = 'All'; loadProducts(v); }, '📍') +
       pillDropdown('inv_cat', S.category, catOpts, function (v) { S.category = v; }, 'Cat') +
       pillDropdown('inv_st', S.status, INV_STATUS, function (v) { S.status = v; }, 'Status') + '</div>' +
@@ -1913,6 +1914,164 @@
     var t = invTotals(groups);
     out.push(['TOTAL', t.items + ' items', '', '', '', '', t.qty, '', '', money(t.costValue), money(t.retailValue)]);
     var name = 'stock_status_' + String(S.campus || '').replace(/\s+/g, '_') + (S.category === 'All' ? '' : '_' + S.category.replace(/[^\w-]+/g, '_')) + '_' + ymd(new Date()) + '.csv';
+    downloadFile(name, 'text/csv;charset=utf-8', '\ufeff' + out.map(function (x) { return x.map(cell).join(','); }).join('\r\n'));
+    toast('Saved to Downloads: ' + name, 3500);
+  }
+
+  // ----- Stock Status › In/Out by date (입출고 현황): per day × category, from the stock moves (in / expired / return ...)
+  // and the barcode sales (bank decrease rows, matched to this store's products by name -> category).
+  // Sales rows that match no product (Pusan Pay amounts, deleted items) have no quantity/category: shown apart.
+  var IO_VIEW = 'In/Out by date', INV_VIEWS = ['Current stock', IO_VIEW];
+  function invViewBar() {
+    return '<div class="filterbar">' + pillDropdown('inv_view', S.view || INV_VIEWS[0], INV_VIEWS, function (v) {
+      S.view = v; if (v === IO_VIEW && !S.io) runIo();
+    }, 'View') + '</div>';
+  }
+  function ioKey(name) { return String(name || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+  function runIo() {
+    var s = S;
+    if (s.start > s.end) { s.error = 'Start date must be on or before the end date.'; return; }
+    var sales = repo.fetchHistory(s.campus, s.start, s.end).then(function (rows) {
+      return rows.filter(function (t) { return !t.type || String(t.type).toLowerCase() === 'decrease'; });
+    });
+    screenLoad(Promise.all([repo.fetchStockMoves(s.campus, s.start, s.end), sales]), function (r) { s.io = { moves: r[0], sales: r[1] }; },
+      function (e) { s.io = { moves: [], sales: [] }; s.error = 'Failed to load in/out: ' + e.message; });
+  }
+  var IO_COLS = [['in', 'In'], ['sold', 'Sold'], ['expired', 'Expired'], ['return', 'Return'], ['other', 'Other out']];
+  function ioBlank() { return { in: 0, sold: 0, expired: 0, return: 0, other: 0, inCost: 0, sales: 0, lines: 0 }; }
+  function ioNet(a) { return a.in - a.sold - a.expired - a.return - a.other; }
+  function ioAdd(a, b) { IO_COLS.forEach(function (c) { a[c[0]] += b[c[0]]; }); a.inCost += b.inCost; a.sales += b.sales; a.lines += b.lines; return a; }
+  // { days: [{ date, cats: [{ category, ...counts }], tot }], cats: [{ category, ...counts }], products: [...], tot, unmatched: { count, amount } }
+  function ioBuild() {
+    var io = S.io || { moves: [], sales: [] };
+    var byName = {};
+    vm.products.forEach(function (p) { byName[ioKey(p.sMenu)] = p; });
+    var cell = {}, catTot = {}, prod = {}, unmatched = { count: 0, amount: 0 };
+    var put = function (date, category, name, f) {
+      if (S.category !== 'All' && category !== S.category) return;
+      var k = date + '\u0001' + category, pk = category + '\u0001' + name;
+      f(cell[k] || (cell[k] = Object.assign(ioBlank(), { date: date, category: category })));
+      f(catTot[category] || (catTot[category] = Object.assign(ioBlank(), { category: category })));
+      f(prod[pk] || (prod[pk] = Object.assign(ioBlank(), { category: category, name: name })));
+    };
+    io.moves.forEach(function (m) {
+      // pullout / transfer: the stock change decides the side (a transfer can bring stock in).
+      var kind = m.kind === 'in' || m.kind === 'expired' || m.kind === 'return' ? m.kind
+        : (m.stockAfter - m.stockBefore > 0 ? 'in' : 'other');
+      put(String(m.date || '').slice(0, 10), m.category || '-', m.productName || '-', function (a) {
+        a[kind] += m.quantity; a.lines++;
+        if (kind === 'in' && m.unitCost != null) a.inCost += m.unitCost * m.quantity;
+      });
+    });
+    io.sales.forEach(function (t) {
+      var p = byName[ioKey(t.subcategory)];
+      if (!p) { unmatched.count++; unmatched.amount += num(t.payment); return; }
+      put(String(t.date || '').slice(0, 10), p.mMenu || '-', p.sMenu || '-', function (a) {
+        a.sold += num(t.quantity) || 1; a.sales += num(t.payment); a.lines++;
+      });
+    });
+    var byCat = function (a, b) { return a.category.localeCompare(b.category); };
+    var days = {}, dayList = [];
+    Object.keys(cell).forEach(function (k) {
+      var c = cell[k];
+      if (!days[c.date]) { days[c.date] = { date: c.date, cats: [], tot: ioBlank() }; dayList.push(days[c.date]); }
+      days[c.date].cats.push(c); ioAdd(days[c.date].tot, c);
+    });
+    dayList.sort(function (a, b) { return b.date.localeCompare(a.date); });
+    dayList.forEach(function (d) { d.cats.sort(byCat); });
+    var cats = Object.keys(catTot).map(function (k) { return catTot[k]; }).sort(byCat);
+    var products = Object.keys(prod).map(function (k) { return prod[k]; })
+      .sort(function (a, b) { return byCat(a, b) || a.name.localeCompare(b.name); });
+    return { days: dayList, cats: cats, products: products, tot: cats.reduce(ioAdd, ioBlank()), unmatched: unmatched };
+  }
+  function ioSigned(n, sign) { return n ? sign + comma(n) : '0'; }
+  function ioNetText(n) { return n > 0 ? '+' + comma(n) : n < 0 ? '−' + comma(-n) : '0'; }
+  function ioLine(a) {
+    return 'In ' + ioSigned(a.in, '+') + ' · Sold ' + ioSigned(a.sold, '−') + ' · Exp ' + ioSigned(a.expired, '−') + ' · Ret ' + ioSigned(a.return, '−') +
+      (a.other ? ' · Other ' + ioSigned(a.other, '−') : '');
+  }
+  function ioScreen() {
+    var catOpts = ['All'].concat(uniqSorted(vm.products.map(function (p) { return p.mMenu; })));
+    if (catOpts.indexOf(S.category) < 0) S.category = 'All';
+    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Report') + title('Stock In/Out by Date') + reportTabs() + invViewBar() +
+      '<div class="filterbar">' + pillDropdown('io_campus', S.campus, allowedCampuses(), function (v) { S.campus = v; S.category = 'All'; S.io = null; loadProducts(v); runIo(); }, '📍') +
+      pillDropdown('io_cat', S.category, catOpts, function (v) { S.category = v; }, 'Cat') + '</div>' +
+      rangeBar(runIo) + errorLine();
+    if (!S.io || (S.loading && !vm.products.length)) return h + loadingOr('', 'font-size:12px;color:var(--ink3)') + '</div></div>';
+    var r = ioBuild(), t = r.tot;
+    h += '<div class="row" style="gap:8px">' +
+      primaryBtn('🖨 Print Report', function () { printHtml(ioReportHtml()); }, !r.days.length, ' style="height:38px"') +
+      secondaryBtn('⬇ Download Excel', downloadIoCsv, !r.days.length, ' style="height:38px"') + '</div>' + spacer(10) +
+      '<div class="row" style="gap:8px">' +
+      '<div class="stat"><div class="lab">In (입고)</div><div class="val" style="color:var(--brand)">+' + comma(t.in) + '</div><div class="lab">₱' + comma(t.inCost, 2) + ' cost</div></div>' +
+      '<div class="stat"><div class="lab">Out (출고)</div><div class="val" style="color:var(--out)">−' + comma(t.sold + t.expired + t.return + t.other) + '</div><div class="lab">Sold ' + comma(t.sold) + ' · Exp ' + comma(t.expired) + ' · Ret ' + comma(t.return) + '</div></div>' +
+      '<div class="stat"><div class="lab">Net</div><div class="val">' + ioNetText(ioNet(t)) + '</div><div class="lab">Sales ₱' + comma(t.sales, 2) + '</div></div>' +
+      '</div>' + (r.unmatched.count ? txt(r.unmatched.count + ' sales (₱' + comma(r.unmatched.amount, 2) + ') match no product here (Pusan Pay amount / deleted item) — not in the quantities.', 'font-size:11px;color:var(--ink3);padding-top:6px') : '') + spacer(12);
+    if (!r.days.length) return h + txt('No stock in/out in this period.', 'font-size:12px;color:var(--ink3)') + '</div></div>';
+    if (r.cats.length > 1) {
+      h += eyebrow('By category · ' + rangeText(S.start, S.end)) + spacer(6) + '<div class="card histrow">';
+      r.cats.forEach(function (c) {
+        h += '<div class="sb sub" style="padding-top:4px"><span><b>' + esc(c.category) + '</b> · ' + ioLine(c) + '</span><b>' + ioNetText(ioNet(c)) + '</b></div>';
+      });
+      h += '</div>' + spacer(10);
+    }
+    h += eyebrow('By date') + spacer(6);
+    r.days.forEach(function (d) {
+      h += '<div class="card histrow"><div class="sb"><b>' + esc(d.date) + '</b><b>Net ' + ioNetText(ioNet(d.tot)) + '</b></div>' +
+        '<div class="sb sub"><span>' + ioLine(d.tot) + '</span><span>₱' + comma(d.tot.sales, 2) + '</span></div>';
+      d.cats.forEach(function (c) {
+        h += '<div class="sb sub" style="padding-top:4px;padding-left:10px"><span>▸ ' + esc(c.category) + ' · ' + ioLine(c) + '</span><span>' + ioNetText(ioNet(c)) + '</span></div>';
+      });
+      h += '</div>';
+    });
+    return h + spacer(24) + '</div></div>';
+  }
+  function ioReportHtml() {
+    var r = ioBuild(), now = new Date();
+    var by = session.manager ? (session.manager.login_id || session.manager.loginId || '') + ' ' + (session.manager.name || '') : '';
+    var head = '<tr><th>' + '%FIRST%' + '</th>' + IO_COLS.map(function (c) { return '<th class="n">' + c[1] + '</th>'; }).join('') +
+      '<th class="n">Net</th><th class="n">Sales (₱)</th><th class="n">In cost (₱)</th></tr>';
+    var cells = function (a) {
+      return IO_COLS.map(function (c) { return '<td class="n">' + (a[c[0]] ? comma(a[c[0]]) : '-') + '</td>'; }).join('') +
+        '<td class="n">' + ioNetText(ioNet(a)) + '</td><td class="n">' + peso(a.sales) + '</td><td class="n">' + peso(a.inCost) + '</td>';
+    };
+    var h = '<div class="rpt rpt-sales">' +
+      '<div class="rhead"><div><div class="rbrand">부산마트</div><div class="rsub">PUSAN MART · SMEAG</div></div>' +
+      '<div style="text-align:right"><div class="rtitle">Stock In/Out Report (입출고 현황)</div><div class="rsub">' + esc(campusLabel(S.campus)) + ' · ' +
+      esc(S.category === 'All' ? 'All categories' : S.category) + ' · ' + esc(rangeText(S.start, S.end)) + '</div></div></div>';
+    h += '<div class="rsec">=== SUMMARY BY CATEGORY ===</div><table class="rtbl"><thead>' + head.replace('%FIRST%', 'Category') + '</thead><tbody>';
+    r.cats.forEach(function (c) { h += '<tr><td>' + esc(c.category) + '</td>' + cells(c) + '</tr>'; });
+    h += '</tbody><tfoot><tr><td>Total</td>' + cells(r.tot) + '</tr></tfoot></table>';
+    h += '<div class="rsec">=== BY DATE × CATEGORY ===</div><table class="rtbl"><thead>' + head.replace('%FIRST%', 'Date / Category') + '</thead><tbody>';
+    r.days.slice().reverse().forEach(function (d) {
+      d.cats.forEach(function (c, i) {
+        h += '<tr><td>' + (i === 0 ? '<b>' + esc(d.date) + '</b> ' : '') + esc(c.category) + '</td>' + cells(c) + '</tr>';
+      });
+      if (d.cats.length > 1) h += '<tr><td style="text-align:right"><i>' + esc(d.date) + ' subtotal</i></td>' + cells(d.tot) + '</tr>';
+    });
+    h += '</tbody><tfoot><tr><td>Total</td>' + cells(r.tot) + '</tr></tfoot></table>';
+    h += '<div class="rsm">In = stock-in · Sold = barcode sales · Expired / Return / Other out = stock moves. Net = In − all out.</div>';
+    if (r.unmatched.count) h += '<div class="rsm">' + r.unmatched.count + ' sales (₱' + peso(r.unmatched.amount) + ') match no product (Pusan Pay amount / deleted item): not counted.</div>';
+    return h + '<div class="rfoot">Printed By: ' + esc(by.trim() || '-') + ' | ' + esc(ymd(now) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes())) + '</div>' +
+      '<div class="rsign"><div><span></span>Staff</div><div><span></span>Check By</div></div></div>';
+  }
+  function downloadIoCsv() {
+    var cell = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var r = ioBuild();
+    var vals = function (a) { return IO_COLS.map(function (c) { return a[c[0]]; }).concat([ioNet(a), money(a.sales), money(a.inCost)]); };
+    var cols = IO_COLS.map(function (c) { return c[1]; }).concat(['Net', 'Sales (PHP)', 'In Cost (PHP)']);
+    var out = [['Stock In/Out by Date', campusLabel(S.campus), S.category === 'All' ? 'All categories' : S.category, rangeText(S.start, S.end)], [],
+      ['Date', 'Category'].concat(cols)];
+    r.days.slice().reverse().forEach(function (d) {
+      d.cats.forEach(function (c) { out.push([d.date, c.category].concat(vals(c))); });
+      out.push([d.date, 'subtotal'].concat(vals(d.tot)));
+    });
+    out.push(['TOTAL', ''].concat(vals(r.tot)), [], ['Summary by category'], ['Category', ''].concat(cols));
+    r.cats.forEach(function (c) { out.push([c.category, ''].concat(vals(c))); });
+    out.push([], ['By product (period total)'], ['Category', 'Product'].concat(cols));
+    r.products.forEach(function (p) { out.push([p.category, p.name].concat(vals(p))); });
+    if (r.unmatched.count) out.push([], ['Sales matching no product (not counted)', r.unmatched.count + ' rows', money(r.unmatched.amount)]);
+    var name = 'stock_inout_' + String(S.campus || '').replace(/\s+/g, '_') + (S.category === 'All' ? '' : '_' + S.category.replace(/[^\w-]+/g, '_')) + '_' + S.start + '_' + S.end + '.csv';
     downloadFile(name, 'text/csv;charset=utf-8', '\ufeff' + out.map(function (x) { return x.map(cell).join(','); }).join('\r\n'));
     toast('Saved to Downloads: ' + name, 3500);
   }
