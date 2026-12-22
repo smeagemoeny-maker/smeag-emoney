@@ -148,6 +148,10 @@
     fetchStockMoves: function (campus, s, e, productId) {
       return apiCall('GET', '/api/stock-moves' + q({ from: s, to: e, campus: campus, productId: productId })).then(function (r) { return (r && r.moves) || []; });
     },
+    // Item history (품목 히스토리): { product, from, to, opening, current, totals, rows, names, sameNameProducts }.
+    fetchProductHistory: function (id, from) {
+      return apiCall('GET', '/api/products/' + id + '/history' + q({ from: from }));
+    },
     fetchExpiring: function (campus, until, since) {
       return apiCall('GET', '/api/stock-moves/expiring' + q({ until: until, since: since, campus: campus })).then(function (r) { return (r && r.moves) || []; });
     },
@@ -1291,6 +1295,7 @@
   }
 
   function modifyScreen() {
+    if (S.hist) return itemHistoryScreen();
     var catOpts = ['All'].concat(uniqSorted(vm.products.map(function (p) { return p.mMenu; })));
     if (catOpts.indexOf(S.category) < 0) S.category = 'All';
     var base = S.category === 'All' ? vm.products : vm.products.filter(function (p) { return p.mMenu === S.category; });
@@ -1520,6 +1525,96 @@
       if (S === s && s.selected === p.id) { s.pMoves = rows.slice(-5).reverse(); render(); }
     }, function () { if (S === s) { s.pMoves = []; render(); } });
   }
+  // ----- Item History (품목 히스토리): one product's ledger — stock in / sales (per day) / expired / return /
+  // unrecorded changes, with the balance after each line. Computed by api productHistory (backofficeSupabase.mjs).
+  var HIST_DAYS = [['30 days', 30], ['90 days', 90], ['180 days', 180], ['1 year', 365]];
+  function openItemHistory(p) {
+    S.hist = { product: p, days: 90, data: null };
+    runItemHistory();
+  }
+  function runItemHistory() {
+    var h = S.hist;
+    h.data = null;
+    screenLoad(repo.fetchProductHistory(h.product.id, ymd(addDays(new Date(), -h.days))), function (v) { h.data = v; },
+      function (e) { S.error = 'Failed to load item history: ' + e.message; });
+  }
+  var HIST_KIND = { in: ['입고 Stock In', 'var(--brand)'], sale: ['판매 Sold', 'var(--ink)'], expired: ['폐기 Expired', 'var(--out)'],
+    'return': ['반품 Return', 'var(--low)'], pullout: ['Pull-out', 'var(--low)'], transfer: ['Transfer', 'var(--low)'],
+    adjust: ['기록 없는 변경 (직접 수정)', 'var(--out)'] };
+  function histKind(k) { return HIST_KIND[k] || [k, 'var(--ink2)']; }
+  // Sales of one day with no other line between them become one line (sum, number of sales).
+  function histLines(rows) {
+    var out = [];
+    rows.forEach(function (r) {
+      var last = out[out.length - 1], day = String(r.date).slice(0, 10);
+      if (r.kind === 'sale' && last && last.kind === 'sale' && last.day === day) {
+        last.delta += r.delta; last.after = r.after; last.count++; last.amount += r.amount; return;
+      }
+      out.push(Object.assign({}, r, { day: day, count: 1 }));
+    });
+    return out;
+  }
+  function histDetail(r) {
+    if (r.kind === 'sale') return r.count + ' sale' + (r.count > 1 ? 's' : '') + ' · ₱' + comma(r.amount, 2);
+    if (r.kind === 'adjust') return r.delta > 0 ? '입고 기록 없이 재고가 늘었음 (Products에서 직접 입력 등)' : '판매/폐기 기록 없이 재고가 줄었음 (Products에서 직접 수정 등)';
+    var bits = [];
+    if (r.consignee) bits.push((r.kind === 'in' ? '← ' : '→ ') + r.consignee + (r.refNo ? ' ' + r.refNo : ''));
+    if (r.expiryDate) bits.push('Exp ' + r.expiryDate);
+    if (r.note) bits.push(r.note);
+    if (r.staff) bits.push(r.staff);
+    return bits.join(' · ');
+  }
+  function histSigned(n) { return n > 0 ? '+' + comma(n) : n < 0 ? '−' + comma(-n) : '0'; }
+  function itemHistoryScreen() {
+    var hs = S.hist, p = hs.product, d = hs.data;
+    var h = '<div class="screen"><div class="vscroll fill">' + eyebrow('Products › Item History') + title(p.sMenu || '-') +
+      '<div style="padding-bottom:10px">' + secondaryBtn('← Back', function () { S.hist = null; }) + '</div>' +
+      '<div class="chips tabs" style="padding-bottom:8px">';
+    HIST_DAYS.forEach(function (c) {
+      h += '<div class="chip' + (hs.days === c[1] ? ' sel' : '') + '" data-act="' + act(function () { hs.days = c[1]; runItemHistory(); }) + '">' + c[0] + '</div>';
+    });
+    h += '</div>' + errorLine();
+    if (!d) return h + loadingOr('', 'font-size:12px;color:var(--ink3)') + '</div></div>';
+    var t = d.totals, lines = histLines(d.rows);
+    h += txt(d.product.campus + ' · ' + d.from + ' ~ ' + d.to + ' (today)', 'font-size:11.5px;color:var(--ink2);padding-bottom:8px') +
+      '<div class="row" style="gap:8px">' +
+      '<div class="stat"><div class="lab">기초재고 ' + d.from + '</div><div class="val" style="color:' + (d.opening < 0 ? 'var(--out)' : 'inherit') + '">' + comma(d.opening) + '</div></div>' +
+      '<div class="stat"><div class="lab">입고 In</div><div class="val" style="color:var(--brand)">+' + comma(t.in) + '</div></div>' +
+      '<div class="stat"><div class="lab">판매 Sold</div><div class="val">' + histSigned(-t.sold) + '</div><div class="lab">' + t.sales + ' sales · ₱' + comma(t.soldAmount, 2) + '</div></div>' +
+      '</div>' + spacer(8) + '<div class="row" style="gap:8px">' +
+      '<div class="stat"><div class="lab">폐기 / 반품 / 기타</div><div class="val">' + histSigned(-(t.expired + t.return + t.otherOut)) + '</div><div class="lab">Exp ' + comma(t.expired) + ' · Ret ' + comma(t.return) + (t.otherOut ? ' · Other ' + comma(t.otherOut) : '') + '</div></div>' +
+      '<div class="stat"><div class="lab">기록 없는 변경</div><div class="val" style="color:' + (t.adjust ? 'var(--out)' : 'inherit') + '">' + histSigned(t.adjust) + '</div></div>' +
+      '<div class="stat"><div class="lab">현재 재고 Now</div><div class="val">' + comma(d.current) + '</div></div>' +
+      '</div>' + spacer(8);
+    var warn = [];
+    if (d.opening < 0) warn.push('⚠ 기초재고가 ' + d.opening + '로 계산됩니다: 이 기간 전후에 입고 기록 없이 들어온 재고가 있습니다 (처음 재고를 숫자로만 입력한 경우 등). 기간을 늘려 보세요.');
+    else if (d.opening > 0) warn.push('기초재고 ' + d.opening + '개는 ' + d.from + ' 이전에 있던 재고입니다. 언제 들어왔는지는 기간을 늘려서 확인하세요 (1년으로도 입고 기록이 없으면 상품 등록/가져오기 때 숫자로 입력된 재고입니다).');
+    if (t.adjust) warn.push('⚠ 입고/판매/폐기 기록과 맞지 않는 재고 변경이 ' + histSigned(t.adjust) + '개 있습니다 (빨간 줄).');
+    if (d.sameNameProducts) warn.push('⚠ 같은 이름의 상품이 ' + d.sameNameProducts + '개 더 있어서 판매 수량이 섞일 수 있습니다.');
+    if (d.names.length > 1) warn.push('이름이 바뀐 적이 있어 이 이름들의 판매를 모두 포함했습니다: ' + d.names.join(' / '));
+    warn.forEach(function (w) { h += txt(w, 'font-size:11.5px;color:' + (w.charAt(0) === '⚠' ? 'var(--out)' : 'var(--ink2)') + ';padding-bottom:4px'); });
+    h += spacer(6) + '<div class="row" style="gap:8px">' +
+      secondaryBtn('⬇ Download Excel', function () { downloadHistoryCsv(d, lines); }, !lines.length, ' style="height:38px"') + '</div>' + spacer(10);
+    if (!lines.length) return h + txt('이 기간에 입고/판매/폐기 기록이 없습니다. 현재 재고 ' + d.current + '개.', 'font-size:12px;color:var(--ink3)') + '</div></div>';
+    h += '<div class="card histrow"><div class="sb sub"><span><b>' + d.from + ' 기초재고</b></span><b>' + comma(d.opening) + '</b></div></div>';
+    lines.forEach(function (r) {
+      var k = histKind(r.kind), red = r.kind === 'adjust';
+      h += '<div class="card histrow"' + (red ? ' style="border-color:var(--out)"' : '') + '>' +
+        '<div class="sb"><span><b style="color:' + k[1] + '">' + esc(k[0]) + ' ' + histSigned(r.delta) + '</b></span><span>잔고 <b>' + comma(r.after) + '</b></span></div>' +
+        '<div class="sb sub"><span>' + esc(r.kind === 'sale' ? r.day : String(r.date).slice(0, 16)) + '</span><span>' + esc(histDetail(r)) + '</span></div></div>';
+    });
+    return h + spacer(24) + '</div></div>';
+  }
+  function downloadHistoryCsv(d, lines) {
+    var cell = function (v) { v = v == null ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var out = [['Item History', d.product.name, d.product.campus, d.from + ' ~ ' + d.to], [],
+      ['Date', 'Type', 'Qty', 'Balance', 'Detail'], [d.from, '기초재고 Opening', '', d.opening, '']];
+    lines.forEach(function (r) { out.push([r.kind === 'sale' ? r.day : String(r.date).slice(0, 16), histKind(r.kind)[0], r.delta, r.after, histDetail(r)]); });
+    out.push([d.to, '현재 재고 Now', '', d.current, '']);
+    var name = 'item_history_' + String(d.product.name || '').replace(/[^\w-]+/g, '_') + '_' + d.from + '_' + d.to + '.csv';
+    downloadFile(name, 'text/csv;charset=utf-8', '\ufeff' + out.map(function (x) { return x.map(cell).join(','); }).join('\r\n'));
+    toast('Saved to Downloads: ' + name, 3500);
+  }
   function expiryTag(date) {
     if (!date) return '';
     var days = Math.round((new Date(date + 'T00:00:00') - new Date(ymd(new Date()) + 'T00:00:00')) / 86400000);
@@ -1550,6 +1645,7 @@
       secondaryBtn(S.moving === 'return' ? 'Saving...' : '↩ Return', function () { doReturn(p); }, !!S.moving, ' style="height:40px;color:var(--low)"') +
       '</div>';
     if (S.moveMsg) h += txt(S.moveMsg.text, 'font-size:12px;padding-bottom:8px;color:' + (S.moveMsg.ok ? 'var(--brand)' : 'var(--out)'));
+    h += secondaryBtn('📜 Item History (품목 히스토리)', function () { openItemHistory(p); }, false, ' style="height:40px"') + spacer(8);
     if (S.pMoves && S.pMoves.length) {
       h += '<div style="font-size:11px;color:var(--ink2);padding-bottom:8px"><div style="font-weight:800;padding-bottom:2px">Recent stock in / expired / return</div>';
       S.pMoves.forEach(function (m) {

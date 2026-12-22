@@ -245,6 +245,13 @@ const routes = [
     assertCanManageStore(access, current.campus);
     return await supabaseBackoffice.createStockMove(match[1], body, session.loginId);
   }],
+  ["GET", /^\/api\/products\/(\d+)\/history$/, async ({ req, match, url }) => {
+    const { access } = verifyRequest(req);
+    if (dbBackend !== "supabase") throw httpError(501, "Item history needs DB_BACKEND=supabase.");
+    const current = await backoffice.getProduct(match[1]);
+    assertCanManageStore(access, current.campus);
+    return await supabaseBackoffice.productHistory(match[1], query(url, "from"));
+  }],
   ["POST", /^\/api\/stock-out$/, async ({ req, body }) => {
     const { session, access } = verifyRequest(req);
     if (!body?.campus) throw httpError(400, "campus is required.");

@@ -268,6 +268,89 @@ export async function listExpiring({ until, since, campus }) {
   }
 }
 
+// ---------- item history (품목 히스토리): one product's ledger, from `from` until now ----------
+// Events: stock moves (in / expired / return / ...; each keeps stock_before / stock_after) and barcode sales
+// (bank 'decrease' rows of this store whose subcategory is the product's name, current or as it was at a move).
+// The balance runs forward from the moves' snapshots; before the first move it is worked back from it (or from the
+// current stock when there is no move). A gap between the computed and the recorded stock (a stock decrease typed
+// in Products, the first stock typed in when the product was made, ...) becomes an 'adjust' row.
+// A negative opening balance means stock came in with no Stock In record.
+export async function productHistory(id, { from } = {}) {
+  const today = new Date(Date.now() + PH_OFFSET_MS).toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(from || ""))) throw httpError(400, "from must be YYYY-MM-DD.");
+  if (from > today) throw httpError(400, "from must be on or before today.");
+  const product = await getProduct(id);
+  const campus = product.campus;
+  const moves = await listStockMoves({ from, to: today, campus, productId: id });
+
+  const names = new Map();
+  for (const n of [product.sMenu, ...moves.map((m) => m.productName)]) {
+    const k = pusanmartNameKey(n);
+    if (k && !names.has(k)) names.set(k, String(n).trim());
+  }
+  const [start, end] = range(from, today);
+  const or = [...names.values()].map((n) => `subcategory.ilike.${q(escapeLike(n))}`).join(",");
+  const filter = [
+    `transaction_date=gte.${encodeURIComponent(start)}`,
+    `transaction_date=lte.${encodeURIComponent(end)}`,
+    `campus=ilike.${encodeURIComponent(escapeLike(campus))}`,
+    "transaction_type=eq.decrease",
+    `or=${encodeURIComponent(`(${or})`)}`,
+  ].join("&");
+  const sales = names.size ? await pagedBank(filter, "id,subcategory,payment,quantity,transaction_date", 20000) : [];
+  // Other products of this store with the same name: their sales cannot be told apart from this one's.
+  const twins = (await rest(`store_menus?select=id,s_menu&Campus=ilike.${encodeURIComponent(escapeLike(campus))}&limit=5000`))
+    .filter((r) => Number(r.id) !== Number(id) && names.has(pusanmartNameKey(r.s_menu))).length;
+
+  const events = [
+    ...moves.map((m) => ({ t: m.date, order: 0, id: m.id, move: m })),
+    ...sales.map((r) => ({ t: phDateTime(r.transaction_date), order: 1, id: Number(r.id), sale: r })),
+  ].sort((a, b) => a.t.localeCompare(b.t) || a.order - b.order || a.id - b.id);
+
+  const rows = [];
+  let bal = null;
+  for (const e of events) {
+    if (e.move) {
+      const m = e.move;
+      if (bal !== null && bal !== m.stockBefore) rows.push({ date: m.date, kind: "adjust", delta: m.stockBefore - bal, after: m.stockBefore });
+      rows.push({ date: m.date, kind: m.kind, delta: m.stockAfter - m.stockBefore, after: m.stockAfter, staff: m.staff || "",
+        note: m.note || "", expiryDate: m.expiryDate, consignee: m.consignee, refNo: m.refNo, unitCost: m.unitCost });
+      bal = m.stockAfter;
+    } else {
+      const qty = Number(e.sale.quantity) || 1;
+      if (bal !== null) bal -= qty;
+      rows.push({ date: e.t, kind: "sale", delta: -qty, after: bal, amount: Number(e.sale.payment || 0), name: e.sale.subcategory });
+    }
+  }
+  const current = Number(product.stock || 0);
+  if (bal !== null && bal !== current) rows.push({ date: `${today} (now)`, kind: "adjust", delta: current - bal, after: current });
+  // Before the first move (or everywhere, with no move): work back from the first known balance.
+  let firstKnown = rows.findIndex((r) => r.after !== null && r.kind !== "sale");
+  let known = firstKnown < 0 ? current : rows[firstKnown].after - rows[firstKnown].delta;
+  if (firstKnown < 0) firstKnown = rows.length;
+  for (let i = firstKnown - 1; i >= 0; i--) {
+    rows[i].after = known;
+    known -= rows[i].delta;
+  }
+  const opening = known;
+
+  const totals = { in: 0, sold: 0, soldAmount: 0, expired: 0, return: 0, otherOut: 0, adjust: 0, sales: 0 };
+  for (const r of rows) {
+    if (r.kind === "sale") { totals.sold += -r.delta; totals.soldAmount += r.amount; totals.sales++; }
+    else if (r.kind === "in") totals.in += r.delta;
+    else if (r.kind === "expired") totals.expired += -r.delta;
+    else if (r.kind === "return") totals.return += -r.delta;
+    else if (r.kind === "adjust") totals.adjust += r.delta;
+    else totals.otherOut += -r.delta;
+  }
+  totals.soldAmount = Math.round(totals.soldAmount * 100) / 100;
+  return {
+    product: { id: product.id, name: product.sMenu, campus, stock: current },
+    from, to: today, opening, current, totals, rows,
+    names: [...names.values()], sameNameProducts: twins,
+  };
+}
+
 // ---------- sales history / report (bank) ----------
 
 // "YYYY-MM-DD".."YYYY-MM-DD" in Philippine time -> absolute timestamptz bounds.
