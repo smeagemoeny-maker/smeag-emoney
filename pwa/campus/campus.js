@@ -377,7 +377,7 @@
   function view() { var h = location.hash.replace('#', '').split('/')[0]; return VIEWS.indexOf(h) >= 0 ? h : 'home'; }
   window.addEventListener('hashchange', function () {
     if (qrToken()) return boot(); // another personal QR link opened in this tab
-    if (S.token) render();
+    if (S.token) { render(); refreshNotices(); }
   });
   // Personal QR session (Office › ID CARD › QR PDF -> /campus/#q=<id>.<sig>): balance + history only.
   function viewOnly() { return !!(S.me && S.me.viewOnly); }
@@ -1071,6 +1071,13 @@
   // ---------- data loading ----------
   function loadMe() { return api('GET', '/api/campus/me').then(function (d) { S.me = d; }); }
   function loadRequests() { return api('GET', '/api/campus/requests').then(function (d) { S.requests = d.requests; }); }
+  // Opening Home or Notices fetches the notices again (new ones show without restarting the app).
+  function refreshNotices() {
+    var v = view();
+    if (viewOnly() || !S.me || (v !== 'home' && v !== 'notices')) return;
+    var before = JSON.stringify(S.notices || []);
+    loadNotices().then(function () { if (JSON.stringify(S.notices) !== before && view() === v && !sheet) render(); }).catch(function () { /* ignore */ });
+  }
   function loadNotices() { return api('GET', '/api/campus/notices').then(function (d) { S.notices = d.notices; }); }
 
   function boot() {
@@ -1226,7 +1233,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && S.token && S.me && !sheet && !rideView) {
       if (viewOnly()) { S.wallet.loaded = false; loadMe().then(render).catch(function () { /* ignore */ }); return; }
-      Promise.all([loadMe(), loadRequests()]).then(function () { if (view() !== 'bot') render(); }).catch(function () { /* ignore */ });
+      Promise.all([loadMe(), loadRequests(), loadNotices()]).then(function () { if (view() !== 'bot') render(); }).catch(function () { /* ignore */ });
     }
   });
 

@@ -3,7 +3,7 @@
 -- Safe to run more than once: the notice is matched by its English title and its text is refreshed.
 
 insert into public.campus_notices (campus, title_en, title_ko, body_en, body_ko, pinned, published_at)
-select null, 'APPLICATION FORM IN&OUT / STAY OUT / TRAVEL (FOR SCHOOL)', '외출 / 외박 / 여행 신청 안내 (학교 제출용)', '', '', true, now()
+select 'Capital', 'APPLICATION FORM IN&OUT / STAY OUT / TRAVEL (FOR SCHOOL)', '외출 / 외박 / 여행 신청 안내 (학교 제출용)', '', '', true, now()
 where not exists (select 1 from public.campus_notices where title_en = 'APPLICATION FORM IN&OUT / STAY OUT / TRAVEL (FOR SCHOOL)');
 
 update public.campus_notices set pinned = true,

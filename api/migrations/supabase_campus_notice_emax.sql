@@ -1,8 +1,8 @@
--- Notice for every campus: SMEAG E-MAX SERVICE (rent a car, BYD eMAX) price list.
+-- Notice for Capital campus: SMEAG E-MAX SERVICE (rent a car, BYD eMAX) price list.
 -- Safe to run more than once: the notice is matched by its English title and its text is refreshed.
 
 insert into public.campus_notices (campus, title_en, title_ko, body_en, body_ko, pinned, published_at)
-select null, 'SMEAG E-MAX SERVICE', 'SMEAG E-MAX 서비스 (차량 렌트)', '', '', false, now()
+select 'Capital', 'SMEAG E-MAX SERVICE', 'SMEAG E-MAX 서비스 (차량 렌트)', '', '', false, now()
 where not exists (select 1 from public.campus_notices where title_en = 'SMEAG E-MAX SERVICE');
 
 update public.campus_notices set
