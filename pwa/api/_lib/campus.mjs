@@ -1651,6 +1651,55 @@ export async function staffScores({ studentId }) {
   return { scores: await rest(`campus_scores?select=*${filter}&order=test_date.desc,id.desc&limit=300`) };
 }
 
+// Scores tab › By course: current students of the staff's campus, grouped by course, each with the latest mock test.
+// The course comes from Office REGISTRATION › IMPORT FROM EXCEL (person_import.course, newest import first);
+// students added before that import have no course and are grouped under course null.
+async function inChunks(ids, size, fn) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += size) out.push(...(await fn(ids.slice(i, i + size))));
+  return out;
+}
+
+export async function staffScoresByCourse(campuses) {
+  const today = phToday();
+  const filters = ["studentid=not.is.null", `s_date=lte.${today}`, `e_date=gte.${today}`, ...campusInFilter(campuses)];
+  const people = (await rest(`person?select=id,uid,studentid,name,campus,s_date,e_date&${filters.join("&")}&order=name.asc&limit=3000`))
+    .filter((p) => !isReleased(p) && String(p.studentid || "").trim());
+  if (!people.length) return { groups: [], students: 0 };
+
+  let imports = [];
+  try {
+    imports = await inChunks(people.map((p) => p.id), 200, (ids) =>
+      rest(`person_import?select=person_id,course,imported_at&person_id=in.(${ids.join(",")})&order=imported_at.desc`));
+  } catch (error) {
+    if (!/person_import/.test(String(error?.message || ""))) throw error; // table missing: no courses
+  }
+  const courseOf = new Map();
+  for (const r of imports) {
+    const c = clean(r.course, 80);
+    if (c && !courseOf.has(Number(r.person_id))) courseOf.set(Number(r.person_id), c);
+  }
+
+  const sids = [...new Set(people.map((p) => String(p.studentid).trim()))];
+  const scoreRows = await inChunks(sids, 150, (list) =>
+    rest(`campus_scores?select=studentid,test,test_date,listening,reading,writing,speaking,overall&studentid=in.${enc(`(${list.map((s) => q(s)).join(",")})`)}&order=test_date.desc,id.desc`));
+  const latest = new Map();
+  for (const r of scoreRows) {
+    const k = String(r.studentid).toUpperCase();
+    if (!latest.has(k)) latest.set(k, { test: r.test, date: r.test_date, listening: num(r.listening), reading: num(r.reading), writing: num(r.writing), speaking: num(r.speaking), overall: num(r.overall) });
+  }
+
+  const groups = new Map();
+  for (const p of people) {
+    const course = courseOf.get(Number(p.id)) || null;
+    if (!groups.has(course)) groups.set(course, []);
+    groups.get(course).push({ studentId: p.studentid, name: p.name, campus: p.campus, startDate: p.s_date, endDate: p.e_date, latest: latest.get(String(p.studentid).trim().toUpperCase()) || null });
+  }
+  const list = [...groups].map(([course, students]) => ({ course, students }));
+  list.sort((a, b) => (a.course === null) - (b.course === null) || String(a.course).localeCompare(String(b.course)));
+  return { groups: list, students: people.length };
+}
+
 // Used by the bot: a short summary of the student's own data.
 export async function studentContext({ account, person }) {
   const [mine, sc, nt, held] = await Promise.all([
