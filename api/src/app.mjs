@@ -482,12 +482,19 @@ const routes = [
     campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment", types)),
   campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, types, match, body, session }) =>
     campus.staffAssignRide(campuses, match[1], body || {}, session.loginId, types)),
-  campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
-  campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, body, session }) =>
+  campusHkRoute("GET", /^\/api\/campus-admin\/(hkclosed)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
+  campusHkRoute("POST", /^\/api\/campus-admin\/(hkclosed)$/, ({ campuses, match, body, session }) =>
     campus.staffCreate(match[1], campuses, body, session)),
-  campusStaffRoute("PATCH", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)\/(\d+)$/, ({ campuses, match, body, session }) =>
+  campusHkRoute("PATCH", /^\/api\/campus-admin\/(hkclosed)\/(\d+)$/, ({ campuses, match, body, session }) =>
     campus.staffUpdate(match[1], campuses, match[2], body, session)),
-  campusStaffRoute("DELETE", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)\/(\d+)$/, ({ campuses, match, session }) =>
+  campusHkRoute("DELETE", /^\/api\/campus-admin\/(hkclosed)\/(\d+)$/, ({ campuses, match, session }) =>
+    campus.staffDelete(match[1], campuses, match[2], session)),
+  campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
+  campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq)$/, ({ campuses, match, body, session }) =>
+    campus.staffCreate(match[1], campuses, body, session)),
+  campusStaffRoute("PATCH", /^\/api\/campus-admin\/(notices|catalog|faq)\/(\d+)$/, ({ campuses, match, body, session }) =>
+    campus.staffUpdate(match[1], campuses, match[2], body, session)),
+  campusStaffRoute("DELETE", /^\/api\/campus-admin\/(notices|catalog|faq)\/(\d+)$/, ({ campuses, match, session }) =>
     campus.staffDelete(match[1], campuses, match[2], session)),
   campusStaffRoute("GET", /^\/api\/campus-admin\/hkeditors$/, ({ session }) => campus.staffHkEditors(session)),
   campusStaffRoute("PUT", /^\/api\/campus-admin\/hkeditors$/, ({ body, session }) => campus.staffSetHkEditors(session, body)),
@@ -532,6 +539,19 @@ function campusRequestRoute(method, pattern, handler) {
     if (!access.campusRequests) assertCanUseOffice(access);
     if (dbBackend !== "supabase") throw httpError(501, "The office program needs DB_BACKEND=supabase.");
     return handler({ ...ctx, session, access, campuses: campus.staffCampuses(session, access), types: campus.staffTypes(access) });
+  }];
+}
+
+// Housekeeping closed times: office accounts, and role-only accounts that handle housekeeping ("cleaning").
+// Who may change them is still campus.canEditHkClosed (Admin or campus_hk_editors).
+function campusHkRoute(method, pattern, handler) {
+  return [method, pattern, async (ctx) => {
+    const { session, access } = verifyRequest(ctx.req, { allowRoleAccount: true });
+    if (access.campusRequests) {
+      if (!access.campusRequests.types.includes("cleaning")) throw httpError(403, "This account can only handle its student requests in Campus Office.");
+    } else assertCanUseOffice(access);
+    if (dbBackend !== "supabase") throw httpError(501, "The office program needs DB_BACKEND=supabase.");
+    return handler({ ...ctx, session, access, campuses: campus.staffCampuses(session, access) });
   }];
 }
 

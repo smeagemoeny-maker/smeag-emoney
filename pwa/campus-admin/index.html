@@ -347,7 +347,8 @@
   var TABS = [['requests', 'tabRequests'], ['students', 'tabStudents'], ['notices', 'tabNotices'], ['catalog', 'tabCatalog'], ['scores', 'tabScores'], ['faq', 'tabFaq'], ['hkclosed', 'tabHkClosed']];
   // Role-only accounts (stay-out / housekeeping / rent a car staff): the Requests tab, their request types only.
   function roleTypes() { return session && session.roleTypes ? session.roleTypes : null; }
-  function visibleTabs() { return roleTypes() ? TABS.slice(0, 1) : TABS; }
+  // Housekeeping staff also get the closed-times tab (editing still needs Admin or the hk editors list).
+  function visibleTabs() { var r = roleTypes(); return r ? TABS.filter(function (x) { return x[0] === 'requests' || (x[0] === 'hkclosed' && r.indexOf('cleaning') >= 0); }) : TABS; }
   function visibleTypes() { var r = roleTypes(); return config.types.filter(function (x) { return !r || r.indexOf(x.key) >= 0; }); }
   function frame(body) {
     root.innerHTML = '<div class="bar"><h1>SMEAG Campus Office</h1><span class="small muted">' + esc(session.name || session.loginId) + ' · ' + esc(session.position) + ' @ ' + esc(session.campus) + '</span>' +
@@ -592,7 +593,7 @@
 
   function show() {
     if (!session) return renderLogin();
-    if (roleTypes()) tab = 'requests';
+    if (roleTypes() && !visibleTabs().some(function (x) { return x[0] === tab; })) tab = 'requests';
     if (tab === 'requests') return showRequests();
     if (tab === 'students') return showStudents();
     if (tab === 'scores') return showScores();
