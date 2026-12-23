@@ -122,3 +122,10 @@ test("a full PIN session for the same student is kept; another student's QR repl
   // a full session still reads the wallet through the view route
   assert.equal((await campus.verifyStudentView(req(full.token))).viewOnly, false);
 });
+
+test("shared code 000000 sets a first PIN on the current record, but never replaces an existing PIN", async () => {
+  const first = await campus.activate({ studentId: "S21", code: "000000", pin: "1357" });
+  assert.equal((await campus.verifyStudent(req(first.token))).person.id, 22);
+  await assert.rejects(campus.activate({ studentId: "S21", code: "000000", pin: "2468" }), (e) => e.status === 409);
+  await assert.rejects(campus.activate({ studentId: "S20", code: "000000", pin: "2468" }), (e) => e.status === 409);
+});

@@ -24,6 +24,8 @@ const VIEW_TOKEN_TTL_MS = 7 * 24 * 3600e3; // personal QR session (view-only); s
 const MAX_FAILED = 5;
 const LOCK_MS = 15 * 60e3;
 const ACTIVATION_TTL_MS = 3 * 24 * 3600e3;
+// Shared first-time code for every student (instead of asking the office). Works only while the account has no PIN.
+const SHARED_ACTIVATION_CODE = "000000";
 
 // ---------- small helpers ----------
 
@@ -197,9 +199,19 @@ export async function activate({ studentId, uid, code, pin }) {
     person = people.find((p) => normalizeUid(p.uid) === cardUid) || null;
     if (person && isReleased(person)) throw httpError(403, "This card was released. Use your current card or ask the office.");
   } else if (clean(code)) {
-    const hash = sha256(clean(code).replace(/\s/g, ""));
-    const hit = accounts.find((a) => a.activation_hash && a.activation_hash === hash && Date.parse(a.activation_expires) > Date.now());
-    person = hit ? people.find((p) => p.id === hit.person_id) || null : null;
+    const typed = clean(code).replace(/\s/g, "");
+    if (typed === SHARED_ACTIVATION_CODE) {
+      // Same code for every student, so it only sets a FIRST PIN (or one the office cleared with a reset):
+      // it can never replace a PIN the student already has.
+      const current = people.find((p) => !isReleased(p)) || null;
+      const acc = current && accounts.find((a) => a.person_id === current.id);
+      if (current && acc?.pin_hash) throw httpError(409, "This student ID already has a PIN. Sign in with it, or ask the office to reset it.");
+      person = current;
+    } else {
+      const hash = sha256(typed);
+      const hit = accounts.find((a) => a.activation_hash && a.activation_hash === hash && Date.parse(a.activation_expires) > Date.now());
+      person = hit ? people.find((p) => p.id === hit.person_id) || null : null;
+    }
   } else {
     throw httpError(400, "Tap your card or enter the code from the office.");
   }
