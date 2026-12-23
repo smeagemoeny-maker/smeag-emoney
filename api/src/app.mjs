@@ -473,14 +473,15 @@ const routes = [
   studentRoute("GET", /^\/api\/campus\/bot\/faq$/, ({ student, url }) => campusBot.faqList(student, query(url, "lang"))),
 
   // ----- SMEAG Campus app: staff (office login; campus managers see their own campus only) -----
-  campusStaffRoute("GET", /^\/api\/campus-admin\/requests$/, ({ campuses, url }) =>
-    campus.staffListRequests(campuses, query(url, "status", "type", "search", "from", "to"))),
-  campusStaffRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)$/, ({ campuses, match, body, session }) =>
-    campus.staffDecide(campuses, match[1], body, session.loginId)),
-  campusStaffRoute("GET", /^\/api\/campus-admin\/requests\/(\d+)\/file$/, ({ campuses, match, url }) =>
-    campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment")),
-  campusStaffRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, match, body, session }) =>
-    campus.staffAssignRide(campuses, match[1], body || {}, session.loginId)),
+  // Requests are also open to role-only accounts (access.campusRequests), limited to their request types.
+  campusRequestRoute("GET", /^\/api\/campus-admin\/requests$/, ({ campuses, types, url }) =>
+    campus.staffListRequests(campuses, query(url, "status", "type", "search", "from", "to"), types)),
+  campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)$/, ({ campuses, types, match, body, session }) =>
+    campus.staffDecide(campuses, match[1], body, session.loginId, types)),
+  campusRequestRoute("GET", /^\/api\/campus-admin\/requests\/(\d+)\/file$/, ({ campuses, types, match, url }) =>
+    campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment", types)),
+  campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, types, match, body, session }) =>
+    campus.staffAssignRide(campuses, match[1], body || {}, session.loginId, types)),
   campusStaffRoute("GET", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
   campusStaffRoute("POST", /^\/api\/campus-admin\/(notices|catalog|faq|hkclosed)$/, ({ campuses, match, body, session }) =>
     campus.staffCreate(match[1], campuses, body, session)),
@@ -521,6 +522,17 @@ function studentViewRoute(method, pattern, handler) {
 // Campus app staff route: office login, scoped to the campuses the account may handle.
 function campusStaffRoute(method, pattern, handler) {
   return officeRoute(method, pattern, (ctx) => handler({ ...ctx, campuses: campus.staffCampuses(ctx.session, ctx.access) }));
+}
+
+// Campus Office request route: office accounts (every request type) or role-only accounts (access.mjs
+// CAMPUS_ROLE_ACCOUNTS: their own campus and request types only).
+function campusRequestRoute(method, pattern, handler) {
+  return [method, pattern, async (ctx) => {
+    const { session, access } = verifyRequest(ctx.req, { allowRoleAccount: true });
+    if (!access.campusRequests) assertCanUseOffice(access);
+    if (dbBackend !== "supabase") throw httpError(501, "The office program needs DB_BACKEND=supabase.");
+    return handler({ ...ctx, session, access, campuses: campus.staffCampuses(session, access), types: campus.staffTypes(access) });
+  }];
 }
 
 // Office-program route: login + office access, Supabase backend only.

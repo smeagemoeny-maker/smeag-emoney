@@ -1162,10 +1162,11 @@ export async function uploadFile({ person }, { dataUrl }) {
 }
 
 // Staff: a 10-minute link to a request's attachment (only for requests of their own campus).
-export async function staffFileLink(campuses, requestId, field) {
-  const [r] = await rest(`campus_requests?select=campus,payload&id=eq.${Number(requestId)}&limit=1`);
+export async function staffFileLink(campuses, requestId, field, types = null) {
+  const [r] = await rest(`campus_requests?select=campus,type,payload&id=eq.${Number(requestId)}&limit=1`);
   if (!r) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, r.campus);
+  assertStaffType(types, r.type);
   const file = r.payload?.[field];
   if (!file || !/^\d+\/[A-Za-z0-9_-]+\.(jpg|png|webp|pdf)$/.test(file)) throw httpError(404, "This request has no file.");
   const res = await storage(`object/sign/${FILE_BUCKET}/${file}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ expiresIn: 600 }) });
@@ -1306,10 +1307,11 @@ export async function driverRide(body = {}) {
   return rideUpdate(req, ride, "driver", body);
 }
 
-export async function staffAssignRide(campuses, id, body, loginId) {
+export async function staffAssignRide(campuses, id, body, loginId, types = null) {
   const [req] = await rest(`campus_requests?select=*&id=eq.${Number(id)}&limit=1`);
   if (!req) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, req.campus);
+  assertStaffType(types, req.type);
   if (!isRideType(req.type)) throw httpError(400, "Only airport pickup and E-MAX requests get a driver.");
   if (["rejected", "cancelled", "done"].includes(req.status)) throw httpError(409, "This request is closed.");
   const name = clean(body.driverName, 80);
@@ -1359,6 +1361,7 @@ export async function scores({ person }) {
 // Admin accounts handle student requests of every campus (the CEO's account is an Admin @ Capital);
 // campus Managers only their own campus. Office access itself is checked first (assertCanUseOffice).
 export function staffCampuses(session, access) {
+  if (access.campusRequests) return access.campusRequests.campuses.map(campusKey);
   if (session.position === "Admin") return null;
   return access.cafeCampuses.map(campusKey);
 }
@@ -1367,14 +1370,25 @@ function assertStaffCampus(campuses, campus) {
   if (campuses && !campuses.includes(campusKey(campus))) throw httpError(403, "This request belongs to another campus.");
 }
 
+// null = every request type; otherwise the types a role-only account handles (access.mjs CAMPUS_ROLE_ACCOUNTS).
+export function staffTypes(access) {
+  return access.campusRequests ? access.campusRequests.types : null;
+}
+
+function assertStaffType(types, type) {
+  if (types && !types.includes(type)) throw httpError(403, "This account cannot handle this kind of request.");
+}
+
 function campusInFilter(campuses) {
   if (!campuses) return [];
   const names = campuses.flatMap((c) => (c === "TARLAC" ? ["Tarlac", "Talrac", "TARLAC", "TALRAC"] : [c, c[0] + c.slice(1).toLowerCase()]));
   return [`campus=in.${enc(`(${[...new Set(names)].map((n) => q(n)).join(",")})`)}`];
 }
 
-export async function staffListRequests(campuses, { status, type, search, from, to }) {
+export async function staffListRequests(campuses, { status, type, search, from, to }, types = null) {
+  if (types && type && !types.includes(type)) return { requests: [] };
   const filters = [...campusInFilter(campuses)];
+  if (types && !type) filters.push(`type=in.(${types.join(",")})`);
   if (status === "open") filters.push("status=in.(submitted,reviewing,approved)");
   else if (status && status !== "all") filters.push(`status=eq.${enc(status)}`);
   if (type && REQUEST_TYPES[type]) filters.push(`type=eq.${type}`);
@@ -1391,11 +1405,12 @@ export async function staffListRequests(campuses, { status, type, search, from, 
 
 // waive: approve without charging the fee (e.g. the room change was the school's idea). The fee goes to 0
 // before the approval, so campus_decide_request charges nothing; the payload keeps what it would have been.
-export async function staffDecide(campuses, id, { status, note, waive, reward }, staffLoginId) {
+export async function staffDecide(campuses, id, { status, note, waive, reward }, staffLoginId, types = null) {
   if (!["reviewing", "approved", "rejected", "done"].includes(status)) throw httpError(400, "Unknown status.");
   const [current] = await rest(`campus_requests?select=type,campus,status,fee,payload,charge_bank_id&id=eq.${Number(id)}&limit=1`);
   if (!current) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, current.campus);
+  assertStaffType(types, current.type);
   // Review reward: approving needs the reward the office gives; it is saved before the status changes.
   const rewards = REQUEST_TYPES[current.type]?.rewards;
   if (rewards && status === "approved") {

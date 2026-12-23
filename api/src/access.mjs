@@ -22,6 +22,21 @@ const PUSAN_MART_ADMIN_ACCOUNTS = new Set(["psmart"]);
 // still log in by ID only. 2026-12-22.
 const PASSWORD_LOGIN_ACCOUNTS = new Set(["psmart"]);
 
+// Role-only Campus Office accounts: login_id -> the student request types they handle. 2026-12-23.
+//   overnight = Stay-out permission, cleaning = Housekeeping, pickup = E-MAX (CAR SERVICE = rent a car)
+// They log in with a password (mgperson.password) and see ONLY those request types of their own campus in
+// Campus Office (/campus-admin/): no POS, no office program, no other Campus Office tab.
+// key (Manager @ Capital, also stay-out + rent a car) keeps the full campus Manager access it already had.
+export const CAMPUS_ROLE_ACCOUNTS = {
+  fumi: ["overnight", "cleaning"],
+  aoi: ["overnight"],
+  miku: ["overnight", "cleaning", "pickup"],
+  doris: ["overnight"],
+  anna: ["overnight"],
+  choi: ["overnight", "cleaning", "pickup"],
+};
+for (const id of Object.keys(CAMPUS_ROLE_ACCOUNTS)) PASSWORD_LOGIN_ACCOUNTS.add(id);
+
 // Accounts that may no longer log in (login_id, case-insensitive): refused at login, and accessFor() returns
 // null so an already-open session is refused on its next request. The mgperson row and its sales stay.
 // 2026-12-22: busan and ps-encanto, replaced by psmart (admin) / pscapital / psencanto (store staff).
@@ -61,6 +76,16 @@ export function accessFor(manager) {
   const campus = String(manager?.campus || "").toUpperCase();
   const loginId = String(manager?.login_id ?? manager?.loginId ?? "").toLowerCase();
   if (accountDisabled(loginId)) return null;
+
+  const roleTypes = CAMPUS_ROLE_ACCOUNTS[loginId];
+  if (roleTypes) {
+    const own = CAFE_CAMPUS_BY_ACCOUNT[campus];
+    // Any position: the rows were made as StoreOrder first, so older deployed code (which only lets Admin /
+    // Manager in) refused them until this code was live.
+    if (!own) return null;
+    return { stores: [], cafeCampuses: [], martCampuses: [], canCharge: false, canPusanPay: false, office: false, pusanProductEdit: false,
+      campusRequests: { campuses: [own], types: [...roleTypes] } };
+  }
 
   if ((position === "Admin" || position === "Manager") && PUSAN_MART_ADMIN_ACCOUNTS.has(loginId)) {
     return { stores: ["mart"], cafeCampuses: [], martCampuses: [PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: false, pusanProductEdit: true };
@@ -111,7 +136,9 @@ export function issueToken(manager) {
   return `${data}.${sign(data)}`;
 }
 
-export function verifyRequest(req) {
+// allowRoleAccount: only the Campus Office request routes (app.mjs campusRequestRoute) accept role-only accounts
+// (CAMPUS_ROLE_ACCOUNTS); every other route refuses them.
+export function verifyRequest(req, { allowRoleAccount = false } = {}) {
   const header = String(req.headers.authorization || "");
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   const [data, signature] = token.split(".");
@@ -124,6 +151,7 @@ export function verifyRequest(req) {
   if (!(payload.exp > Date.now())) throw httpError(401, "Login session expired. Please log in again.");
   const access = accessFor(payload);
   if (!access) throw httpError(403, "This account cannot use the POS.");
+  if (access.campusRequests && !allowRoleAccount) throw httpError(403, "This account can only handle its student requests in Campus Office.");
   return { session: payload, access };
 }
 

@@ -51,7 +51,7 @@
   var LANGS = [['en', 'English'], ['ko', '한국어'], ['ja', '日本語'], ['zh', '繁體中文'], ['vi', 'Tiếng Việt'], ['ru', 'Русский']];
   var W = {
     en: {
-      tagline: 'Student requests, notices, scores and SMEAG Bot', language: 'Language', staffId: 'Staff ID', login: 'Log in',
+      tagline: 'Student requests, notices, scores and SMEAG Bot', language: 'Language', staffId: 'Staff ID', password: 'Password', pwHint: 'Only if your account has one', login: 'Log in',
       loginNote: 'Office accounts only (Admin, campus Managers). Managers see their own campus.',
       expired: 'Your login expired. Please log in again.', noServer: 'Cannot reach the server.', unknownStaff: 'Unknown staff ID.',
       noOffice: 'This account cannot use the office program.', studentApp: 'Student app', logout: 'Log out',
@@ -92,7 +92,7 @@
       imported: function (n) { return 'Imported ' + n + ' rows.'; }, notFoundIds: 'Not found in e-money (check the ID): '
     },
     ko: {
-      tagline: '학생 신청, 공지, 점수, SMEAG 봇', language: '언어', staffId: '직원 ID', login: '로그인',
+      tagline: '학생 신청, 공지, 점수, SMEAG 봇', language: '언어', staffId: '직원 ID', password: '비밀번호', pwHint: '비밀번호가 있는 계정만 입력', login: '로그인',
       loginNote: '오피스 계정 전용 (관리자, 캠퍼스 매니저). 매니저는 자기 캠퍼스만 봅니다.',
       expired: '로그인이 만료되었습니다. 다시 로그인해 주세요.', noServer: '서버에 연결할 수 없습니다.', unknownStaff: '등록되지 않은 직원 ID입니다.',
       noOffice: '이 계정은 오피스 프로그램을 사용할 수 없습니다.', studentApp: '학생 앱', logout: '로그아웃',
@@ -133,7 +133,7 @@
       imported: function (n) { return n + '행을 업로드했습니다.'; }, notFoundIds: '이머니에 없는 학번 (확인 필요): '
     },
     ja: {
-      tagline: '学生の申請・お知らせ・スコア・SMEAG Bot', language: '言語', staffId: 'スタッフID', login: 'ログイン',
+      tagline: '学生の申請・お知らせ・スコア・SMEAG Bot', language: '言語', staffId: 'スタッフID', password: 'パスワード', pwHint: 'パスワードがあるアカウントのみ', login: 'ログイン',
       loginNote: 'オフィスアカウント専用(管理者・キャンパスマネージャー)。マネージャーは自分のキャンパスのみ表示されます。',
       expired: 'ログインの有効期限が切れました。もう一度ログインしてください。', noServer: 'サーバーに接続できません。', unknownStaff: '登録されていないスタッフIDです。',
       noOffice: 'このアカウントはオフィスプログラムを使用できません。', studentApp: '学生アプリ', logout: 'ログアウト',
@@ -173,7 +173,7 @@
       imported: function (n) { return n + '行をアップロードしました。'; }, notFoundIds: 'Eマネーに存在しない学籍番号(要確認):'
     },
     zh: {
-      tagline: '學生申請、公告、成績與SMEAG Bot', language: '語言', staffId: '職員帳號', login: '登入',
+      tagline: '學生申請、公告、成績與SMEAG Bot', language: '語言', staffId: '職員帳號', password: '密碼', pwHint: '僅限有密碼的帳號', login: '登入',
       loginNote: '僅限辦公室帳號(管理員、校區經理)。經理只看得到自己的校區。',
       expired: '登入已過期，請重新登入。', noServer: '無法連線到伺服器。', unknownStaff: '找不到此職員帳號。',
       noOffice: '此帳號無法使用辦公室程式。', studentApp: '學生App', logout: '登出',
@@ -213,7 +213,7 @@
       imported: function (n) { return '已上傳 ' + n + ' 筆。'; }, notFoundIds: '電子錢包中找不到的學號(請確認):'
     },
     vi: {
-      tagline: 'Yêu cầu của học viên, thông báo, điểm và SMEAG Bot', language: 'Ngôn ngữ', staffId: 'Mã nhân viên', login: 'Đăng nhập',
+      tagline: 'Yêu cầu của học viên, thông báo, điểm và SMEAG Bot', language: 'Ngôn ngữ', staffId: 'Mã nhân viên', password: 'Mật khẩu', pwHint: 'Chỉ khi tài khoản của bạn có mật khẩu', login: 'Đăng nhập',
       loginNote: 'Chỉ dành cho tài khoản văn phòng (Admin, quản lý cơ sở). Quản lý chỉ thấy cơ sở của mình.',
       expired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', noServer: 'Không kết nối được máy chủ.', unknownStaff: 'Mã nhân viên không tồn tại.',
       noOffice: 'Tài khoản này không dùng được chương trình văn phòng.', studentApp: 'Ứng dụng học viên', logout: 'Đăng xuất',
@@ -253,7 +253,7 @@
       imported: function (n) { return 'Đã tải lên ' + n + ' dòng.'; }, notFoundIds: 'Không có trong ví điện tử (kiểm tra mã): '
     },
     ru: {
-      tagline: 'Заявки студентов, объявления, баллы и SMEAG Bot', language: 'Язык', staffId: 'ID сотрудника', login: 'Войти',
+      tagline: 'Заявки студентов, объявления, баллы и SMEAG Bot', language: 'Язык', staffId: 'ID сотрудника', password: 'Пароль', pwHint: 'Только если у аккаунта есть пароль', login: 'Войти',
       loginNote: 'Только для офисных аккаунтов (администраторы, менеджеры кампусов). Менеджеры видят только свой кампус.',
       expired: 'Сеанс истёк. Войдите снова.', noServer: 'Нет связи с сервером.', unknownStaff: 'Такого ID сотрудника нет.',
       noOffice: 'Этот аккаунт не может пользоваться офисной программой.', studentApp: 'Приложение студента', logout: 'Выйти',
@@ -338,17 +338,22 @@
     root.innerHTML = '<div class="signin"><div class="langrow">' + langSelect() + '</div>' +
       '<div class="brand"><div class="logo">S</div><div><b>SMEAG Campus Office</b><span class="muted small">' + esc(t('tagline')) + '</span></div></div>' +
       '<form id="loginForm" class="card stack"><div class="field"><label for="lid">' + esc(t('staffId')) + '</label><input class="input" id="lid" autocomplete="username" required></div>' +
+      '<div class="field"><label for="lpw">' + esc(t('password')) + '</label><input class="input" id="lpw" type="password" autocomplete="current-password" placeholder="' + esc(t('pwHint')) + '"></div>' +
       '<div class="err">' + esc(loginMsg) + '</div><button class="btn block" type="submit">' + esc(t('login')) + '</button>' +
       '<p class="small muted" style="margin:0">' + esc(t('loginNote')) + '</p></form></div>';
   }
 
   // ---------- frame ----------
   var TABS = [['requests', 'tabRequests'], ['students', 'tabStudents'], ['notices', 'tabNotices'], ['catalog', 'tabCatalog'], ['scores', 'tabScores'], ['faq', 'tabFaq'], ['hkclosed', 'tabHkClosed']];
+  // Role-only accounts (stay-out / housekeeping / rent a car staff): the Requests tab, their request types only.
+  function roleTypes() { return session && session.roleTypes ? session.roleTypes : null; }
+  function visibleTabs() { return roleTypes() ? TABS.slice(0, 1) : TABS; }
+  function visibleTypes() { var r = roleTypes(); return config.types.filter(function (x) { return !r || r.indexOf(x.key) >= 0; }); }
   function frame(body) {
     root.innerHTML = '<div class="bar"><h1>SMEAG Campus Office</h1><span class="small muted">' + esc(session.name || session.loginId) + ' · ' + esc(session.position) + ' @ ' + esc(session.campus) + '</span>' +
       langSelect() +
       '<a class="btn ghost small" href="../campus/" target="_blank" rel="noopener">' + esc(t('studentApp')) + '</a><button class="btn ghost small" id="logout">' + esc(t('logout')) + '</button></div>' +
-      '<div class="tabsA" role="tablist">' + TABS.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>' +
+      '<div class="tabsA" role="tablist">' + visibleTabs().map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>' +
       '<div id="flash" class="err" role="status"></div><div id="body">' + body + '</div>';
   }
 
@@ -365,7 +370,7 @@
     frame('<div class="filters">' +
       '<select class="input" id="fStatus">' + [['open', t('stOpen')], ['submitted', statusName('submitted')], ['reviewing', statusName('reviewing')], ['approved', statusName('approved')], ['done', statusName('done')], ['rejected', statusName('rejected')], ['cancelled', statusName('cancelled')], ['all', t('stAll')]]
         .map(function (o) { return '<option value="' + o[0] + '"' + (state.status === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' +
-      '<select class="input" id="fType"><option value="">' + esc(t('allTypes')) + '</option>' + config.types.map(function (x) { return '<option value="' + x.key + '"' + (state.type === x.key ? ' selected' : '') + '>' + esc(L(x)) + '</option>'; }).join('') + '</select>' +
+      '<select class="input" id="fType"><option value="">' + esc(t('allTypes')) + '</option>' + visibleTypes().map(function (x) { return '<option value="' + x.key + '"' + (state.type === x.key ? ' selected' : '') + '>' + esc(L(x)) + '</option>'; }).join('') + '</select>' +
       '<input class="input" id="fSearch" placeholder="' + esc(t('searchPh')) + '" value="' + esc(state.search) + '">' +
       '<button class="btn small" id="reload">' + esc(t('refresh')) + '</button><span class="count" id="count"></span></div><div class="qgrid" id="queue"><div class="muted">' + esc(t('loading')) + '</div></div>');
     loadRequests();
@@ -587,6 +592,7 @@
 
   function show() {
     if (!session) return renderLogin();
+    if (roleTypes()) tab = 'requests';
     if (tab === 'requests') return showRequests();
     if (tab === 'students') return showStudents();
     if (tab === 'scores') return showScores();
@@ -598,10 +604,11 @@
     e.preventDefault();
     var id = e.target.id;
     if (id === 'loginForm') {
-      api('POST', '/api/auth/login', { loginId: document.getElementById('lid').value.trim() }).then(function (d) {
+      api('POST', '/api/auth/login', { loginId: document.getElementById('lid').value.trim(), password: document.getElementById('lpw').value || undefined }).then(function (d) {
         if (!d.manager) throw new Error(t('unknownStaff'));
-        if (!d.access || !d.access.office) throw new Error(t('noOffice'));
-        saveSession({ token: d.token, loginId: d.manager.login_id, name: d.manager.name, position: d.manager.position, campus: d.manager.campus });
+        var role = d.access && d.access.campusRequests;
+        if (!d.access || !(d.access.office || role)) throw new Error(t('noOffice'));
+        saveSession({ token: d.token, loginId: d.manager.login_id, name: d.manager.name, position: d.manager.position, campus: d.manager.campus, roleTypes: role ? role.types : null });
         return start();
       }).catch(function (err) { renderLogin(err.message); });
     }
