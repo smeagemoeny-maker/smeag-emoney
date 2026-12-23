@@ -236,3 +236,5 @@ a.li.noticelink:active{opacity:.6}
 .quick button.closed, .tile.closed { background: #ececec; color: #9a9a9a; border-color: #e0e0e0; cursor: default; filter: grayscale(1); }
 .quick button.closed small { font-size: 10px; font-weight: 500; color: #9a9a9a; }
 .tile.closed small { color: #9a9a9a; }
+.reviewcard { width: 100%; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--line); }
+.reviewcard .reviewgo { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }

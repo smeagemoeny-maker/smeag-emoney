@@ -49,7 +49,7 @@
       newRequest: 'New request', myRequests: 'My requests', send: 'Send request', sending: 'Sending…', sent: 'Request sent',
       fee: 'Fee', free: 'Free', total: 'Charged on approval', notEnough: 'Not enough e-money for this request.',
       chooseOption: 'Choose one', pickFile: 'Choose a photo or PDF', uploading: 'Uploading…', fileTooBig: 'The file is too large (max 3 MB).', removeFile: 'Remove', option: 'Option', noOptions: 'No options are open right now. Ask the office.', cancelReq: 'Cancel request', cancelled: 'Request cancelled',
-      closedNow: 'Not available now', needsFirst: 'Needs an approved', staffSays: 'Office note', paidTag: 'Paid', chargedNote: 'Charged from e-money', feeWaived: 'No charge (waived)',
+      reviewCta: 'Write a review, get a reward', reviewSend: 'Send your review link', closedNow: 'Not available now', needsFirst: 'Needs an approved', staffSays: 'Office note', paidTag: 'Paid', chargedNote: 'Charged from e-money', feeWaived: 'No charge (waived)',
       noScores: 'No mock test scores yet. They appear here after the academic office uploads them.', overall: 'Overall',
       listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking',
       botHello: 'Hi! I am SMEAG Bot. Ask me about e-money, requests, pickups, scores or school rules.',
@@ -88,7 +88,7 @@
       newRequest: '새 신청', myRequests: '내 신청 내역', send: '신청하기', sending: '보내는 중…', sent: '신청했습니다',
       fee: '금액', free: '무료', total: '승인 시 차감', notEnough: '이머니 잔액이 부족합니다.',
       chooseOption: '선택하세요', pickFile: '사진 또는 PDF 선택', uploading: '올리는 중…', fileTooBig: '파일이 너무 큽니다 (최대 3MB).', removeFile: '삭제', option: '선택 항목', noOptions: '지금 신청할 수 있는 항목이 없습니다. 오피스에 문의하세요.', cancelReq: '신청 취소', cancelled: '신청을 취소했습니다',
-      closedNow: '현재 신청불가', needsFirst: '먼저 승인 필요:', staffSays: '오피스 메모', paidTag: '결제됨', chargedNote: '이머니에서 차감됨', feeWaived: '추가비용 면제',
+      reviewCta: '리뷰 쓰고 혜택 받기', reviewSend: '리뷰 링크 올리기', closedNow: '현재 신청불가', needsFirst: '먼저 승인 필요:', staffSays: '오피스 메모', paidTag: '결제됨', chargedNote: '이머니에서 차감됨', feeWaived: '추가비용 면제',
       noScores: '아직 모의고사 점수가 없습니다. 학업 오피스가 올리면 여기에 표시됩니다.', overall: '종합',
       listening: '리스닝', reading: '리딩', writing: '라이팅', speaking: '스피킹',
       botHello: '안녕하세요! SMEAG 봇입니다. 이머니, 신청, 픽업, 점수, 학교 규정에 대해 물어보세요.',
@@ -123,7 +123,7 @@
       newRequest: '新しい申請', myRequests: '自分の申請', send: '申請する', sending: '送信中…', sent: '申請しました',
       fee: '料金', free: '無料', total: '承認時に引き落とし', notEnough: 'この申請にはEマネーが足りません。',
       chooseOption: '選んでください', pickFile: '写真またはPDFを選択', uploading: 'アップロード中…', fileTooBig: 'ファイルが大きすぎます(最大3MB)。', removeFile: '削除', option: '選択項目', noOptions: '今申請できる項目はありません。オフィスに聞いてください。', cancelReq: '申請を取り消す', cancelled: '申請を取り消しました',
-      closedNow: '現在受付停止中', needsFirst: '先に承認が必要:', staffSays: 'オフィスのメモ', paidTag: '支払い済み', chargedNote: 'Eマネーから引き落とし', feeWaived: '料金免除',
+      reviewCta: 'レビューを書いて特典をもらう', reviewSend: 'レビューのリンクを送る', closedNow: '現在受付停止中', needsFirst: '先に承認が必要:', staffSays: 'オフィスのメモ', paidTag: '支払い済み', chargedNote: 'Eマネーから引き落とし', feeWaived: '料金免除',
       noScores: 'まだ模試のスコアはありません。学業オフィスがアップロードするとここに表示されます。', overall: '総合',
       listening: 'リスニング', reading: 'リーディング', writing: 'ライティング', speaking: 'スピーキング',
       botHello: 'こんにちは!SMEAG Botです。Eマネー、申請、送迎、スコア、学校のルールについて聞いてください。',
@@ -158,7 +158,7 @@
       newRequest: '新申請', myRequests: '我的申請', send: '送出申請', sending: '送出中…', sent: '已送出申請',
       fee: '費用', free: '免費', total: '核准時扣款', notEnough: '電子錢包餘額不足。',
       chooseOption: '請選擇', pickFile: '選擇照片或PDF', uploading: '上傳中…', fileTooBig: '檔案太大(最大3MB)。', removeFile: '刪除', option: '選項', noOptions: '目前沒有可申請的項目，請洽辦公室。', cancelReq: '取消申請', cancelled: '已取消申請',
-      closedNow: '目前暫停申請', needsFirst: '需要先核准:', staffSays: '辦公室備註', paidTag: '已付款', chargedNote: '已從電子錢包扣款', feeWaived: '費用已免除',
+      reviewCta: '寫評論領優惠', reviewSend: '上傳評論連結', closedNow: '目前暫停申請', needsFirst: '需要先核准:', staffSays: '辦公室備註', paidTag: '已付款', chargedNote: '已從電子錢包扣款', feeWaived: '費用已免除',
       noScores: '目前還沒有模擬考成績，學術辦公室上傳後會顯示在這裡。', overall: '總分',
       listening: '聽力', reading: '閱讀', writing: '寫作', speaking: '口說',
       botHello: '你好!我是SMEAG Bot。可以問我電子錢包、申請、接送、成績或校規的問題。',
@@ -193,7 +193,7 @@
       newRequest: 'Yêu cầu mới', myRequests: 'Yêu cầu của tôi', send: 'Gửi yêu cầu', sending: 'Đang gửi…', sent: 'Đã gửi yêu cầu',
       fee: 'Phí', free: 'Miễn phí', total: 'Trừ khi được duyệt', notEnough: 'Không đủ tiền trong ví cho yêu cầu này.',
       chooseOption: 'Chọn một mục', pickFile: 'Chọn ảnh hoặc PDF', uploading: 'Đang tải lên…', fileTooBig: 'Tệp quá lớn (tối đa 3MB).', removeFile: 'Xóa', option: 'Mục chọn', noOptions: 'Hiện chưa có mục nào. Hãy hỏi văn phòng.', cancelReq: 'Hủy yêu cầu', cancelled: 'Đã hủy yêu cầu',
-      closedNow: 'Tạm ngưng đăng ký', needsFirst: 'Cần được duyệt trước:', staffSays: 'Ghi chú của văn phòng', paidTag: 'Đã thanh toán', chargedNote: 'Đã trừ từ ví điện tử', feeWaived: 'Đã miễn phí',
+      reviewCta: 'Viết đánh giá, nhận ưu đãi', reviewSend: 'Gửi link đánh giá', closedNow: 'Tạm ngưng đăng ký', needsFirst: 'Cần được duyệt trước:', staffSays: 'Ghi chú của văn phòng', paidTag: 'Đã thanh toán', chargedNote: 'Đã trừ từ ví điện tử', feeWaived: 'Đã miễn phí',
       noScores: 'Chưa có điểm thi thử. Điểm sẽ hiện ở đây sau khi phòng học vụ tải lên.', overall: 'Tổng',
       listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói',
       botHello: 'Xin chào! Mình là SMEAG Bot. Hãy hỏi mình về ví điện tử, yêu cầu, đưa đón, điểm số hoặc nội quy.',
@@ -228,7 +228,7 @@
       newRequest: 'Новая заявка', myRequests: 'Мои заявки', send: 'Отправить заявку', sending: 'Отправка…', sent: 'Заявка отправлена',
       fee: 'Стоимость', free: 'Бесплатно', total: 'Списывается при одобрении', notEnough: 'Недостаточно e-money для этой заявки.',
       chooseOption: 'Выберите', pickFile: 'Выберите фото или PDF', uploading: 'Загрузка…', fileTooBig: 'Файл слишком большой (макс. 3 МБ).', removeFile: 'Удалить', option: 'Вариант', noOptions: 'Сейчас нет доступных вариантов. Спросите в офисе.', cancelReq: 'Отменить заявку', cancelled: 'Заявка отменена',
-      closedNow: 'Сейчас недоступно', needsFirst: 'Сначала нужно одобрение:', staffSays: 'Заметка офиса', paidTag: 'Оплачено', chargedNote: 'Списано с e-money', feeWaived: 'Плата отменена',
+      reviewCta: 'Напишите отзыв и получите бонус', reviewSend: 'Отправить ссылку на отзыв', closedNow: 'Сейчас недоступно', needsFirst: 'Сначала нужно одобрение:', staffSays: 'Заметка офиса', paidTag: 'Оплачено', chargedNote: 'Списано с e-money', feeWaived: 'Плата отменена',
       noScores: 'Баллов пробных тестов пока нет. Они появятся здесь после загрузки учебным офисом.', overall: 'Итог',
       listening: 'Аудирование', reading: 'Чтение', writing: 'Письмо', speaking: 'Говорение',
       botHello: 'Привет! Я SMEAG Bot. Спрашивайте о e-money, заявках, трансферах, баллах и правилах школы.',
@@ -263,7 +263,7 @@
       newRequest: '新申请', myRequests: '我的申请', send: '提交申请', sending: '提交中…', sent: '已提交申请',
       fee: '费用', free: '免费', total: '批准时扣款', notEnough: '电子钱包余额不足。',
       chooseOption: '请选择', pickFile: '选择照片或PDF', uploading: '上传中…', fileTooBig: '文件太大(最大3MB)。', removeFile: '删除', option: '选项', noOptions: '目前没有可申请的项目，请咨询办公室。', cancelReq: '取消申请', cancelled: '已取消申请',
-      closedNow: '目前暂停申请', needsFirst: '需要先批准:', staffSays: '办公室备注', paidTag: '已付款', chargedNote: '已从电子钱包扣款', feeWaived: '费用已免除',
+      reviewCta: '写评论领优惠', reviewSend: '上传评论链接', closedNow: '目前暂停申请', needsFirst: '需要先批准:', staffSays: '办公室备注', paidTag: '已付款', chargedNote: '已从电子钱包扣款', feeWaived: '费用已免除',
       noScores: '还没有模拟考成绩，学术办公室上传后会显示在这里。', overall: '总分',
       listening: '听力', reading: '阅读', writing: '写作', speaking: '口语',
       botHello: '你好!我是SMEAG Bot。可以问我电子钱包、申请、接送、成绩或校规的问题。',
@@ -298,7 +298,7 @@
       newRequest: 'Nueva solicitud', myRequests: 'Mis solicitudes', send: 'Enviar solicitud', sending: 'Enviando…', sent: 'Solicitud enviada',
       fee: 'Precio', free: 'Gratis', total: 'Se cobra al aprobarse', notEnough: 'No tienes suficiente e-money para esta solicitud.',
       chooseOption: 'Elige una', pickFile: 'Elige una foto o un PDF', uploading: 'Subiendo…', fileTooBig: 'El archivo es demasiado grande (máx. 3 MB).', removeFile: 'Quitar', option: 'Opción', noOptions: 'Ahora no hay opciones disponibles. Pregunta en la oficina.', cancelReq: 'Cancelar solicitud', cancelled: 'Solicitud cancelada',
-      closedNow: 'No disponible ahora', needsFirst: 'Primero necesitas aprobación de:', staffSays: 'Nota de la oficina', paidTag: 'Pagado', chargedNote: 'Cobrado del e-money', feeWaived: 'Sin cargo (exento)',
+      reviewCta: 'Escribe una reseña y recibe un beneficio', reviewSend: 'Enviar enlace de la reseña', closedNow: 'No disponible ahora', needsFirst: 'Primero necesitas aprobación de:', staffSays: 'Nota de la oficina', paidTag: 'Pagado', chargedNote: 'Cobrado del e-money', feeWaived: 'Sin cargo (exento)',
       noScores: 'Todavía no hay notas de exámenes de práctica. Aparecerán aquí cuando la oficina académica las suba.', overall: 'Total',
       listening: 'Comprensión auditiva', reading: 'Lectura', writing: 'Escritura', speaking: 'Expresión oral',
       botHello: '¡Hola! Soy SMEAG Bot. Pregúntame sobre e-money, solicitudes, traslados, notas o normas de la escuela.',
@@ -361,6 +361,7 @@
     wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14h2"/>',
     requests: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
     scores: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
     bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -584,10 +585,20 @@
       '<section><div class="sectionlabel">' + esc(t('quick')) + '</div><div class="quick" style="margin-top:8px">' +
         quickTypes.map(function (q) { var d = typeDef(q[0]); if (!d) return ''; if (CLOSED_TYPES[q[0]]) return '<button type="button" class="closed" disabled aria-disabled="true">' + icon(q[1]) + esc(L(d)) + '<small>' + esc(t('closedNow')) + '</small></button>'; return '<button type="button" data-new="' + q[0] + '">' + icon(q[1]) + esc(L(d)) + '</button>'; }).join('') +
       '</div></section>' +
+      reviewCard() +
       (open.length ? '<section class="card"><h2>' + esc(t('myOpen')) + '<a href="#requests">' + esc(t('seeAll')) + '</a></h2><div class="list">' + open.map(reqLine).join('') + '</div></section>' : '') +
       '<section class="card"><h2>' + esc(t('latestNotices')) + '<a href="#notices">' + esc(t('seeAll')) + '</a></h2>' +
         (ns.length ? '<div class="list">' + ns.map(noticeLine).join('') + '</div>' : '<div class="empty">' + esc(t('none')) + '</div>') + '</section>' +
       '<a class="card row botlink" href="#bot">' + icon('bot') + '<div class="grow"><b>' + esc(t('bot')) + '</b><div class="small muted">' + esc(t('botHello')) + '</div></div></a>');
+  }
+
+  // Home: review reward (Requests > Departure > Review reward). Once sent, the card shows its status instead.
+  function reviewCard() {
+    var d = typeDef('review'); if (!d) return '';
+    var r = (S.requests || []).filter(function (x) { return x.type === 'review' && ['submitted', 'reviewing', 'approved', 'done'].indexOf(x.status) >= 0; })[0];
+    var sub = d.intro && d.intro[0] ? L(d.intro[0]) : '';
+    if (r) return '<a class="card row botlink reviewcard" href="#requests">' + icon('star') + '<div class="grow"><b>' + esc(t('reviewCta')) + '</b><div class="small muted">' + esc(L(d)) + ' · ' + esc(r.created) + '</div></div><span class="pill ' + esc(r.status) + '">' + esc(statusLabel(r.status)) + '</span></a>';
+    return '<button type="button" class="card row botlink reviewcard" data-new="review">' + icon('star') + '<div class="grow"><b>' + esc(t('reviewCta')) + '</b><div class="small muted">' + esc(sub) + '</div><div class="reviewgo">' + esc(t('reviewSend')) + ' ›</div></div></button>';
   }
 
   function reqLine(r) {
