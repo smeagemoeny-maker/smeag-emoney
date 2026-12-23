@@ -1553,22 +1553,39 @@ async function staffPerson(campuses, personId) {
   return person;
 }
 
-// Issues a one-time 6-digit code (valid 3 days) and clears the PIN: the student sets a new PIN with it.
+// Resets the student's PIN: the student then signs in once with the shared code 000000 and sets a new PIN.
 export async function staffActivationCode(campuses, personId) {
   const person = await staffPerson(campuses, personId);
   if (isReleased(person)) throw httpError(409, "This card was released (graduated). Use the student's current record.");
-  const code = String(crypto.randomInt(0, 1e6)).padStart(6, "0");
   const [existing] = await accountsFor([person.id]);
   await upsertAccount({
     person_id: person.id,
     pin_hash: null,
-    activation_hash: sha256(code),
-    activation_expires: new Date(Date.now() + ACTIVATION_TTL_MS).toISOString(),
+    activation_hash: null,
+    activation_expires: null,
     failed_count: 0,
     locked_until: null,
     token_version: (existing?.token_version || 0) + 1,
   });
-  return { code, expires: phDateTime(new Date(Date.now() + ACTIVATION_TTL_MS).toISOString()), studentId: person.studentid, name: person.name };
+  return { code: SHARED_ACTIVATION_CODE, expires: null, studentId: person.studentid, name: person.name };
+}
+
+// The office types the student's PIN (4-6 digits). Old sessions are signed out.
+export async function staffSetPin(campuses, personId, { pin } = {}) {
+  const person = await staffPerson(campuses, personId);
+  if (isReleased(person)) throw httpError(409, "This card was released (graduated). Use the student's current record.");
+  const newPin = validPin(pin);
+  const [existing] = await accountsFor([person.id]);
+  await upsertAccount({
+    person_id: person.id,
+    pin_hash: hashPin(newPin),
+    activation_hash: null,
+    activation_expires: null,
+    failed_count: 0,
+    locked_until: null,
+    token_version: (existing?.token_version || 0) + 1,
+  });
+  return { ok: true, studentId: person.studentid, name: person.name };
 }
 
 export async function staffUnfreeze(campuses, personId) {

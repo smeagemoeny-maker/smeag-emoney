@@ -493,6 +493,8 @@ const routes = [
   campusStaffRoute("GET", /^\/api\/campus-admin\/students$/, ({ campuses, url }) => campus.staffStudents(campuses, query(url, "search"))),
   campusStaffRoute("POST", /^\/api\/campus-admin\/students\/(\d+)\/activation$/, ({ campuses, match }) =>
     campus.staffActivationCode(campuses, match[1])),
+  campusStaffRoute("POST", /^\/api\/campus-admin\/students\/(\d+)\/pin$/, ({ campuses, match, body }) =>
+    campus.staffSetPin(campuses, match[1], body)),
   campusStaffRoute("POST", /^\/api\/campus-admin\/students\/(\d+)\/unfreeze$/, ({ campuses, match }) => campus.staffUnfreeze(campuses, match[1])),
   campusStaffRoute("GET", /^\/api\/campus-admin\/scores$/, ({ url }) => campus.staffScores(query(url, "studentId"))),
   campusStaffRoute("POST", /^\/api\/campus-admin\/scores$/, ({ body, session }) => campus.staffImportScores(body.rows, session.loginId)),

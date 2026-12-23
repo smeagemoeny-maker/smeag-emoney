@@ -64,12 +64,12 @@
       rejectNeedsNote: 'Write the reason for the student before rejecting.',
       decided: function (id, st, fee) { return 'Request #' + id + ' → ' + st + (fee ? ' (charged ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Name or student ID (2+ letters)', search: 'Search',
-      stuHelp: 'A student signs in with their student ID + PIN. First time: they tap their card in the app (Android), or you give them a one-time code here (iPhone, or a forgotten PIN). A new code clears the old PIN and signs the student out everywhere.',
+      stuHelp: 'A student signs in with their student ID + PIN. First time: they tap their card in the app (Android), or use the shared code 000000 (First time here → Use an office code) and choose a PIN. You can also type a PIN for the student here. "Reset PIN" clears the PIN so the student can use 000000 again; both sign the student out everywhere.',
       thName: 'Name', thStudentId: 'Student ID', thCampus: 'Campus', thCourseEnd: 'Course end', thBalance: 'Balance', thAccount: 'App account',
       released: 'Released card', notSigned: 'Not signed up', codePending: 'Code issued, waiting', noPin: 'No PIN', active: 'Active',
-      lastLogin: function (d) { return '(last ' + d + ')'; }, frozen: 'Card frozen', locked: 'Locked', issueCode: 'Issue sign-in code', unfreezeBtn: 'Unfreeze / unlock',
+      lastLogin: function (d) { return '(last ' + d + ')'; }, frozen: 'Card frozen', locked: 'Locked', issueCode: 'Reset PIN (000000)', unfreezeBtn: 'Unfreeze / unlock',
       noStudents: 'No students found.',
-      codeGiven: function (name, sid, exp) { return 'Give this to ' + name + ' (' + sid + '). Valid until ' + exp + '. In the app: First time here → Use an office code.'; },
+      codeGiven: function (name, sid) { return 'PIN cleared for ' + name + ' (' + sid + '). In the app: First time here → Use an office code → 000000, then choose a new PIN.'; }, pinPh: 'New PIN (4-6 digits)', setPin: 'Set PIN', pinSaved: function (name, sid) { return 'PIN set for ' + name + ' (' + sid + '). Tell the student their PIN.'; },
       unfrozen: 'Card unfrozen and sign-in unlocked.',
       noticesHint: 'Shown on the student Home screen and the Notices list. Leave campus empty for every campus.',
       catalogHint: 'Activities, pickup routes, rental cars and courses that students choose from. The fee here is what gets charged on approval: once, per day (car rental) or per week (course).',
@@ -105,12 +105,12 @@
       rejectNeedsNote: '반려하기 전에 학생에게 보낼 사유를 적어 주세요.',
       decided: function (id, st, fee) { return '신청 #' + id + ' → ' + st + (fee ? ' (' + fee + ' 차감)' : '') + '.'; },
       stuSearchPh: '이름 또는 학번 (2글자 이상)', search: '검색',
-      stuHelp: '학생은 학번 + PIN으로 로그인합니다. 처음에는 앱에서 카드를 대거나(안드로이드), 여기서 발급한 일회용 코드를 씁니다(아이폰, 또는 PIN 분실). 새 코드를 발급하면 기존 PIN이 지워지고 모든 기기에서 로그아웃됩니다.',
+      stuHelp: '학생은 학번 + PIN으로 로그인합니다. 처음에는 앱에서 카드를 대거나(안드로이드), 공통 코드 000000(처음 사용 → 오피스 코드로 확인)으로 PIN을 정합니다. 여기서 학생 PIN을 직접 입력할 수도 있습니다. "PIN 초기화"는 PIN을 지워 다시 000000으로 정할 수 있게 하며, 두 경우 모두 모든 기기에서 로그아웃됩니다.',
       thName: '이름', thStudentId: '학번', thCampus: '캠퍼스', thCourseEnd: '과정 종료', thBalance: '잔액', thAccount: '앱 계정',
       released: '반납된 카드', notSigned: '가입 전', codePending: '코드 발급됨, 대기 중', noPin: 'PIN 없음', active: '사용 중',
-      lastLogin: function (d) { return '(최근 ' + d + ')'; }, frozen: '카드 정지', locked: '잠김', issueCode: '로그인 코드 발급', unfreezeBtn: '정지·잠금 해제',
+      lastLogin: function (d) { return '(최근 ' + d + ')'; }, frozen: '카드 정지', locked: '잠김', issueCode: 'PIN 초기화 (000000)', unfreezeBtn: '정지·잠금 해제',
       noStudents: '학생을 찾지 못했습니다.',
-      codeGiven: function (name, sid, exp) { return name + ' (' + sid + ') 학생에게 전달하세요. ' + exp + '까지 유효. 앱에서: 처음 사용 → 오피스 코드로 확인.'; },
+      codeGiven: function (name, sid) { return name + ' (' + sid + ') 학생의 PIN을 초기화했습니다. 앱에서: 처음 사용 → 오피스 코드로 확인 → 000000 입력 후 새 PIN 설정.'; }, pinPh: '새 PIN (4~6자리)', setPin: 'PIN 설정', pinSaved: function (name, sid) { return name + ' (' + sid + ') 학생의 PIN을 설정했습니다. 학생에게 PIN을 알려주세요.'; },
       unfrozen: '카드 정지와 로그인 잠금을 해제했습니다.',
       noticesHint: '학생 앱 홈과 공지 목록에 표시됩니다. 캠퍼스를 비우면 모든 캠퍼스에 보입니다.',
       catalogHint: '학생이 고르는 액티비티, 픽업 노선, 렌탈 차량, 교육과정입니다. 여기 금액이 승인 시 차감됩니다: 1회, 일당(렌탈), 주당(과정).',
@@ -146,12 +146,12 @@
       rejectNeedsNote: '却下する前に、学生への理由を書いてください。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(' + fee + ' 引き落とし)' : '') + '。'; },
       stuSearchPh: '名前または学籍番号(2文字以上)', search: '検索',
-      stuHelp: '学生は学籍番号とPINでログインします。初回はアプリでカードをかざす(Android)か、ここで発行するワンタイムコードを使います(iPhone、またはPINを忘れた場合)。新しいコードを発行すると古いPINは消え、すべての端末でログアウトされます。',
+      stuHelp: '学生は学籍番号とPINでログインします。初回はアプリでカードをかざす(Android)か、共通コード000000(First use → オフィスコードで確認)でPINを設定します。ここで学生のPINを直接入力することもできます。「PINリセット」はPINを消して再び000000で設定できるようにします。どちらもすべての端末でログアウトされます。',
       thName: '名前', thStudentId: '学籍番号', thCampus: 'キャンパス', thCourseEnd: 'コース終了', thBalance: '残高', thAccount: 'アプリアカウント',
       released: '返却済みカード', notSigned: '未登録', codePending: 'コード発行済み・待機中', noPin: 'PINなし', active: '利用中',
-      lastLogin: function (d) { return '(最終 ' + d + ')'; }, frozen: 'カード停止中', locked: 'ロック中', issueCode: 'ログインコード発行', unfreezeBtn: '停止・ロック解除',
+      lastLogin: function (d) { return '(最終 ' + d + ')'; }, frozen: 'カード停止中', locked: 'ロック中', issueCode: 'PINリセット (000000)', unfreezeBtn: '停止・ロック解除',
       noStudents: '学生が見つかりません。',
-      codeGiven: function (name, sid, exp) { return name + '(' + sid + ')さんに渡してください。' + exp + 'まで有効。アプリで:First use → オフィスコードで確認。'; },
+      codeGiven: function (name, sid) { return name + '(' + sid + ')さんのPINをリセットしました。アプリで:First use → オフィスコードで確認 → 000000、その後新しいPINを設定。'; }, pinPh: '新しいPIN(4〜6桁)', setPin: 'PIN設定', pinSaved: function (name, sid) { return name + '(' + sid + ')さんのPINを設定しました。学生にPINを伝えてください。'; },
       unfrozen: 'カードの停止とログインのロックを解除しました。',
       noticesHint: '学生アプリのホームとお知らせ一覧に表示されます。キャンパスを空欄にすると全キャンパスに表示されます。',
       catalogHint: '学生が選ぶアクティビティ、送迎ルート、レンタカー、コースです。ここの料金が承認時に引き落とされます:1回、1日ごと(レンタカー)、1週ごと(コース)。',
@@ -186,12 +186,12 @@
       rejectNeedsNote: '駁回前請先寫下給學生的理由。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(已扣 ' + fee + ')' : '') + '。'; },
       stuSearchPh: '姓名或學號(至少2個字)', search: '搜尋',
-      stuHelp: '學生用學號 + PIN登入。第一次登入時，學生在App刷卡(Android)，或使用你在這裡發的一次性代碼(iPhone，或忘記PIN)。發新代碼會清除舊PIN，並讓學生在所有裝置登出。',
+      stuHelp: '學生用學號 + PIN登入。第一次登入時，學生在App刷卡(Android)，或使用共用代碼000000(First use → 使用辦公室代碼)設定PIN。你也可以在這裡直接輸入學生的PIN。「重設PIN」會清除PIN，讓學生再用000000設定；兩者都會讓學生在所有裝置登出。',
       thName: '姓名', thStudentId: '學號', thCampus: '校區', thCourseEnd: '課程結束', thBalance: '餘額', thAccount: 'App帳號',
       released: '已歸還的卡', notSigned: '尚未註冊', codePending: '已發代碼，等待中', noPin: '沒有PIN', active: '使用中',
-      lastLogin: function (d) { return '(最近 ' + d + ')'; }, frozen: '卡片已停用', locked: '已鎖定', issueCode: '發登入代碼', unfreezeBtn: '解除停用/鎖定',
+      lastLogin: function (d) { return '(最近 ' + d + ')'; }, frozen: '卡片已停用', locked: '已鎖定', issueCode: '重設PIN (000000)', unfreezeBtn: '解除停用/鎖定',
       noStudents: '找不到學生。',
-      codeGiven: function (name, sid, exp) { return '請交給 ' + name + '(' + sid + ')。有效至 ' + exp + '。在App中:First use → 使用辦公室代碼。'; },
+      codeGiven: function (name, sid) { return '已重設 ' + name + '(' + sid + ')的PIN。在App中:First use → 使用辦公室代碼 → 000000，然後設定新PIN。'; }, pinPh: '新PIN(4-6位數)', setPin: '設定PIN', pinSaved: function (name, sid) { return '已設定 ' + name + '(' + sid + ')的PIN。請告訴學生PIN。'; },
       unfrozen: '已解除卡片停用與登入鎖定。',
       noticesHint: '顯示在學生App首頁和公告列表。校區留空則所有校區都看得到。',
       catalogHint: '學生可選的活動、接送路線、租用車輛和課程。這裡的費用會在核准時扣款:一次、每天(租車)或每週(課程)。',
@@ -226,12 +226,12 @@
       rejectNeedsNote: 'Hãy ghi lý do cho học viên trước khi từ chối.',
       decided: function (id, st, fee) { return 'Yêu cầu #' + id + ' → ' + st + (fee ? ' (đã trừ ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Tên hoặc mã học viên (từ 2 ký tự)', search: 'Tìm',
-      stuHelp: 'Học viên đăng nhập bằng mã học viên + PIN. Lần đầu: chạm thẻ trong ứng dụng (Android), hoặc dùng mã một lần bạn cấp ở đây (iPhone, hoặc quên PIN). Cấp mã mới sẽ xóa PIN cũ và đăng xuất học viên trên mọi thiết bị.',
+      stuHelp: 'Học viên đăng nhập bằng mã học viên + PIN. Lần đầu: chạm thẻ trong ứng dụng (Android), hoặc dùng mã chung 000000 (First use → Dùng mã văn phòng) rồi chọn PIN. Bạn cũng có thể nhập PIN cho học viên ở đây. "Đặt lại PIN" xóa PIN để học viên dùng lại 000000; cả hai đều đăng xuất học viên trên mọi thiết bị.',
       thName: 'Tên', thStudentId: 'Mã học viên', thCampus: 'Cơ sở', thCourseEnd: 'Kết thúc khóa', thBalance: 'Số dư', thAccount: 'Tài khoản ứng dụng',
       released: 'Thẻ đã trả', notSigned: 'Chưa đăng ký', codePending: 'Đã cấp mã, đang chờ', noPin: 'Chưa có PIN', active: 'Đang dùng',
-      lastLogin: function (d) { return '(lần cuối ' + d + ')'; }, frozen: 'Thẻ bị khóa', locked: 'Bị khóa đăng nhập', issueCode: 'Cấp mã đăng nhập', unfreezeBtn: 'Mở khóa thẻ / đăng nhập',
+      lastLogin: function (d) { return '(lần cuối ' + d + ')'; }, frozen: 'Thẻ bị khóa', locked: 'Bị khóa đăng nhập', issueCode: 'Đặt lại PIN (000000)', unfreezeBtn: 'Mở khóa thẻ / đăng nhập',
       noStudents: 'Không tìm thấy học viên.',
-      codeGiven: function (name, sid, exp) { return 'Đưa mã này cho ' + name + ' (' + sid + '). Hiệu lực đến ' + exp + '. Trong ứng dụng: First use → Dùng mã văn phòng.'; },
+      codeGiven: function (name, sid) { return 'Đã xóa PIN của ' + name + ' (' + sid + '). Trong ứng dụng: First use → Dùng mã văn phòng → 000000, rồi chọn PIN mới.'; }, pinPh: 'PIN mới (4-6 số)', setPin: 'Đặt PIN', pinSaved: function (name, sid) { return 'Đã đặt PIN cho ' + name + ' (' + sid + '). Hãy báo PIN cho học viên.'; },
       unfrozen: 'Đã mở khóa thẻ và đăng nhập.',
       noticesHint: 'Hiển thị trên trang chủ và danh sách thông báo của học viên. Để trống cơ sở để gửi cho mọi cơ sở.',
       catalogHint: 'Hoạt động, tuyến đưa đón, xe thuê và khóa học để học viên chọn. Phí ở đây sẽ bị trừ khi duyệt: một lần, theo ngày (thuê xe) hoặc theo tuần (khóa học).',
@@ -266,12 +266,12 @@
       rejectNeedsNote: 'Перед отклонением напишите причину для студента.',
       decided: function (id, st, fee) { return 'Заявка #' + id + ' → ' + st + (fee ? ' (списано ' + fee + ')' : '') + '.'; },
       stuSearchPh: 'Имя или номер студента (от 2 букв)', search: 'Найти',
-      stuHelp: 'Студент входит по номеру и PIN. В первый раз он прикладывает карту в приложении (Android) или вводит одноразовый код, который вы выдаёте здесь (iPhone или забытый PIN). Новый код стирает старый PIN и выводит студента из системы на всех устройствах.',
+      stuHelp: 'Студент входит по номеру и PIN. В первый раз он прикладывает карту в приложении (Android) или вводит общий код 000000 (First use → Код из офиса) и выбирает PIN. Здесь также можно ввести PIN за студента. «Сбросить PIN» стирает PIN, чтобы студент снова использовал 000000; в обоих случаях студент выходит на всех устройствах.',
       thName: 'Имя', thStudentId: 'Номер студента', thCampus: 'Кампус', thCourseEnd: 'Конец курса', thBalance: 'Баланс', thAccount: 'Аккаунт в приложении',
       released: 'Карта сдана', notSigned: 'Не зарегистрирован', codePending: 'Код выдан, ожидание', noPin: 'Нет PIN', active: 'Активен',
-      lastLogin: function (d) { return '(последний вход ' + d + ')'; }, frozen: 'Карта заблокирована', locked: 'Вход заблокирован', issueCode: 'Выдать код входа', unfreezeBtn: 'Разблокировать',
+      lastLogin: function (d) { return '(последний вход ' + d + ')'; }, frozen: 'Карта заблокирована', locked: 'Вход заблокирован', issueCode: 'Сбросить PIN (000000)', unfreezeBtn: 'Разблокировать',
       noStudents: 'Студенты не найдены.',
-      codeGiven: function (name, sid, exp) { return 'Передайте это студенту ' + name + ' (' + sid + '). Действует до ' + exp + '. В приложении: First use → Код из офиса.'; },
+      codeGiven: function (name, sid) { return 'PIN студента ' + name + ' (' + sid + ') сброшен. В приложении: First use → Код из офиса → 000000, затем новый PIN.'; }, pinPh: 'Новый PIN (4-6 цифр)', setPin: 'Задать PIN', pinSaved: function (name, sid) { return 'PIN для ' + name + ' (' + sid + ') задан. Сообщите студенту его PIN.'; },
       unfrozen: 'Карта и вход разблокированы.',
       noticesHint: 'Показывается на главной странице приложения и в списке объявлений. Оставьте кампус пустым, чтобы показать всем кампусам.',
       catalogHint: 'Мероприятия, маршруты трансфера, машины в аренду и курсы, из которых выбирают студенты. Эта цена списывается при одобрении: один раз, за день (аренда) или за неделю (курс).',
@@ -453,7 +453,7 @@
           var st = s.released ? t('released') : !a ? t('notSigned') : a.codePending ? t('codePending') : !a.hasPin ? t('noPin') : t('active') + (a.lastLogin ? ' ' + t('lastLogin')(a.lastLogin) : '');
           var flags = a ? [a.frozen ? '<span class="pill rejected">' + esc(t('frozen')) + '</span>' : '', a.locked ? '<span class="pill reviewing">' + esc(t('locked')) + '</span>' : ''].join(' ') : '';
           return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.studentId) + '</td><td>' + esc(s.campus) + '</td><td>' + esc(s.endDate) + '</td><td class="num">' + esc(peso(s.balance)) + '</td><td>' + esc(st) + ' ' + flags + '</td><td><div class="row">' +
-            (s.released ? '' : '<button class="btn small ghost" data-code="' + s.personId + '">' + esc(t('issueCode')) + '</button>') +
+            (s.released ? '' : '<input class="input" id="pin' + s.personId + '" inputmode="numeric" maxlength="6" placeholder="' + esc(t('pinPh')) + '" style="width:150px"><button class="btn small" data-setpin="' + s.personId + '" data-name="' + esc(s.name) + '" data-sid="' + esc(s.studentId) + '">' + esc(t('setPin')) + '</button><button class="btn small ghost" data-code="' + s.personId + '">' + esc(t('issueCode')) + '</button>') +
             (a && (a.frozen || a.locked) ? '<button class="btn small ghost" data-unfreeze="' + s.personId + '">' + esc(t('unfreezeBtn')) + '</button>' : '') + '</div><div id="code' + s.personId + '"></div></td></tr>';
         }).join('') + '</tbody></table></div>' : '<div class="card empty">' + esc(t('noStudents')) + '</div>';
     }).catch(function (e) { flash(e.message); });
@@ -674,7 +674,16 @@
       var pid = b.getAttribute('data-code');
       b.disabled = true;
       return api('POST', '/api/campus-admin/students/' + pid + '/activation', {}).then(function (d) {
-        document.getElementById('code' + pid).innerHTML = '<div style="margin-top:8px"><span class="codebox">' + esc(d.code) + '</span><div class="small muted">' + esc(t('codeGiven')(d.name, d.studentId, d.expires)) + '</div></div>';
+        document.getElementById('code' + pid).innerHTML = '<div style="margin-top:8px"><span class="codebox">' + esc(d.code) + '</span><div class="small muted">' + esc(t('codeGiven')(d.name, d.studentId)) + '</div></div>';
+      }).catch(function (err) { b.disabled = false; flash(err.message); });
+    }
+    if (b.hasAttribute('data-setpin')) {
+      var spid = b.getAttribute('data-setpin'), pinEl = document.getElementById('pin' + spid), pinVal = pinEl.value.trim();
+      b.disabled = true;
+      return api('POST', '/api/campus-admin/students/' + spid + '/pin', { pin: pinVal }).then(function (d) {
+        b.disabled = false; pinEl.value = '';
+        flash(t('pinSaved')(d.name, d.studentId), true);
+        searchStudents(document.getElementById('stuSearch').value.trim());
       }).catch(function (err) { b.disabled = false; flash(err.message); });
     }
     if (b.hasAttribute('data-unfreeze')) {
