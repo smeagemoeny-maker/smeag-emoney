@@ -86,7 +86,7 @@
       nothing: 'Nothing yet.', saved: 'Saved.', deleted: 'Deleted.',
       importTitle: 'Import mock test scores',
       importHelp: 'Paste rows from Excel or a CSV. First line = column names. Columns: studentId, test (IELTS or TOEFL), date (YYYY-MM-DD), listening, reading, writing, speaking, overall, comment. A row with the same student, test and date replaces the old one.',
-      pastePh: 'Paste here', checkRows: 'Check rows', importBtn: 'Import', scoreSidPh: 'Student ID (empty = latest 300)', showScores: 'Show scores',
+      pickScoreFile: 'Choose Excel / CSV file', fileReadErr: 'Could not read the file.', pastePh: 'Paste here', checkRows: 'Check rows', importBtn: 'Import', scoreSidPh: 'Student ID (empty = latest 300)', showScores: 'Show scores',
       thTest: 'Test', thDate: 'Date', thOverall: 'Overall', thComment: 'Comment', noScores: 'No scores.',
       rowsReady: function (n) { return n + ' rows ready. Check the table below, then Import.'; }, noRows: 'No rows found. The first line must be the column names.',
       imported: function (n) { return 'Imported ' + n + ' rows.'; }, notFoundIds: 'Not found in e-money (check the ID): '
@@ -127,7 +127,7 @@
       nothing: '아직 없습니다.', saved: '저장했습니다.', deleted: '삭제했습니다.',
       importTitle: '모의고사 점수 업로드',
       importHelp: '엑셀이나 CSV에서 행을 붙여 넣으세요. 첫 줄은 열 이름입니다. 열: studentId, test (IELTS 또는 TOEFL), date (YYYY-MM-DD), listening, reading, writing, speaking, overall, comment. 같은 학생·시험·날짜의 행은 기존 기록을 덮어씁니다.',
-      pastePh: '여기에 붙여 넣기', checkRows: '행 확인', importBtn: '업로드', scoreSidPh: '학번 (비우면 최근 300건)', showScores: '점수 보기',
+      pickScoreFile: '엑셀·CSV 파일 선택', fileReadErr: '파일을 읽을 수 없습니다.', pastePh: '여기에 붙여 넣기', checkRows: '행 확인', importBtn: '업로드', scoreSidPh: '학번 (비우면 최근 300건)', showScores: '점수 보기',
       thTest: '시험', thDate: '날짜', thOverall: '종합', thComment: '코멘트', noScores: '점수가 없습니다.',
       rowsReady: function (n) { return n + '행 준비됨. 아래 표를 확인한 뒤 업로드하세요.'; }, noRows: '행이 없습니다. 첫 줄은 열 이름이어야 합니다.',
       imported: function (n) { return n + '행을 업로드했습니다.'; }, notFoundIds: '이머니에 없는 학번 (확인 필요): '
@@ -167,7 +167,7 @@
       nothing: 'まだありません。', saved: '保存しました。', deleted: '削除しました。',
       importTitle: '模試スコアのアップロード',
       importHelp: 'ExcelやCSVから行を貼り付けてください。1行目は列名です。列:studentId、test(IELTSまたはTOEFL)、date(YYYY-MM-DD)、listening、reading、writing、speaking、overall、comment。同じ学生・試験・日付の行は古い記録を置き換えます。',
-      pastePh: 'ここに貼り付け', checkRows: '行を確認', importBtn: 'アップロード', scoreSidPh: '学籍番号(空欄 = 最新300件)', showScores: 'スコアを表示',
+      pickScoreFile: 'Excel・CSVファイルを選択', fileReadErr: 'ファイルを読み込めません。', pastePh: 'ここに貼り付け', checkRows: '行を確認', importBtn: 'アップロード', scoreSidPh: '学籍番号(空欄 = 最新300件)', showScores: 'スコアを表示',
       thTest: '試験', thDate: '日付', thOverall: '総合', thComment: 'コメント', noScores: 'スコアはありません。',
       rowsReady: function (n) { return n + '行の準備ができました。下の表を確認してからアップロードしてください。'; }, noRows: '行が見つかりません。1行目は列名にしてください。',
       imported: function (n) { return n + '行をアップロードしました。'; }, notFoundIds: 'Eマネーに存在しない学籍番号(要確認):'
@@ -207,7 +207,7 @@
       nothing: '目前沒有。', saved: '已儲存。', deleted: '已刪除。',
       importTitle: '上傳模擬考成績',
       importHelp: '從Excel或CSV貼上資料。第一行是欄位名稱。欄位:studentId、test(IELTS或TOEFL)、date(YYYY-MM-DD)、listening、reading、writing、speaking、overall、comment。同一學生、考試和日期的資料會取代舊紀錄。',
-      pastePh: '貼在這裡', checkRows: '檢查資料', importBtn: '上傳', scoreSidPh: '學號(空白 = 最近300筆)', showScores: '顯示成績',
+      pickScoreFile: '選擇Excel/CSV檔案', fileReadErr: '無法讀取檔案。', pastePh: '貼在這裡', checkRows: '檢查資料', importBtn: '上傳', scoreSidPh: '學號(空白 = 最近300筆)', showScores: '顯示成績',
       thTest: '考試', thDate: '日期', thOverall: '總分', thComment: '評語', noScores: '沒有成績。',
       rowsReady: function (n) { return n + ' 筆資料已就緒。請檢查下方表格後再上傳。'; }, noRows: '找不到資料。第一行必須是欄位名稱。',
       imported: function (n) { return '已上傳 ' + n + ' 筆。'; }, notFoundIds: '電子錢包中找不到的學號(請確認):'
@@ -247,7 +247,7 @@
       nothing: 'Chưa có gì.', saved: 'Đã lưu.', deleted: 'Đã xóa.',
       importTitle: 'Tải lên điểm thi thử',
       importHelp: 'Dán các dòng từ Excel hoặc CSV. Dòng đầu = tên cột. Các cột: studentId, test (IELTS hoặc TOEFL), date (YYYY-MM-DD), listening, reading, writing, speaking, overall, comment. Dòng có cùng học viên, bài thi và ngày sẽ thay thế dòng cũ.',
-      pastePh: 'Dán vào đây', checkRows: 'Kiểm tra dòng', importBtn: 'Tải lên', scoreSidPh: 'Mã học viên (trống = 300 mới nhất)', showScores: 'Xem điểm',
+      pickScoreFile: 'Chọn tệp Excel / CSV', fileReadErr: 'Không đọc được tệp.', pastePh: 'Dán vào đây', checkRows: 'Kiểm tra dòng', importBtn: 'Tải lên', scoreSidPh: 'Mã học viên (trống = 300 mới nhất)', showScores: 'Xem điểm',
       thTest: 'Bài thi', thDate: 'Ngày', thOverall: 'Tổng', thComment: 'Nhận xét', noScores: 'Không có điểm.',
       rowsReady: function (n) { return 'Đã sẵn sàng ' + n + ' dòng. Kiểm tra bảng bên dưới rồi bấm Tải lên.'; }, noRows: 'Không tìm thấy dòng nào. Dòng đầu phải là tên cột.',
       imported: function (n) { return 'Đã tải lên ' + n + ' dòng.'; }, notFoundIds: 'Không có trong ví điện tử (kiểm tra mã): '
@@ -287,7 +287,7 @@
       nothing: 'Пока ничего нет.', saved: 'Сохранено.', deleted: 'Удалено.',
       importTitle: 'Загрузка баллов пробных тестов',
       importHelp: 'Вставьте строки из Excel или CSV. Первая строка — названия столбцов. Столбцы: studentId, test (IELTS или TOEFL), date (ГГГГ-ММ-ДД), listening, reading, writing, speaking, overall, comment. Строка с тем же студентом, тестом и датой заменяет старую.',
-      pastePh: 'Вставьте сюда', checkRows: 'Проверить строки', importBtn: 'Загрузить', scoreSidPh: 'Номер студента (пусто = последние 300)', showScores: 'Показать баллы',
+      pickScoreFile: 'Выбрать файл Excel / CSV', fileReadErr: 'Не удалось прочитать файл.', pastePh: 'Вставьте сюда', checkRows: 'Проверить строки', importBtn: 'Загрузить', scoreSidPh: 'Номер студента (пусто = последние 300)', showScores: 'Показать баллы',
       thTest: 'Тест', thDate: 'Дата', thOverall: 'Итог', thComment: 'Комментарий', noScores: 'Баллов нет.',
       rowsReady: function (n) { return 'Готово строк: ' + n + '. Проверьте таблицу ниже и нажмите «Загрузить».'; }, noRows: 'Строки не найдены. Первая строка должна содержать названия столбцов.',
       imported: function (n) { return 'Загружено строк: ' + n + '.'; }, notFoundIds: 'Нет в электронном кошельке (проверьте номер): '
@@ -569,10 +569,43 @@
   function showScores() {
     frame('<div class="card stack"><b>' + esc(t('importTitle')) + '</b><p class="small muted" style="margin:0">' + esc(t('importHelp')) + '</p>' +
       '<pre class="sample">studentId,test,date,listening,reading,writing,speaking,overall,comment\nP510M5TYS,IELTS,2026-11-14,6.5,7,6,6.5,6.5,Good progress in reading</pre>' +
+      '<div class="row"><label class="btn ghost small" style="cursor:pointer">' + esc(t('pickScoreFile')) + '<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden></label><span class="small muted" id="scoreFileName"></span></div>' +
       '<textarea class="input" id="csv" style="min-height:160px;font-family:var(--mono);font-size:12px" placeholder="' + esc(t('pastePh')) + '"></textarea><div class="row"><button class="btn small" id="previewCsv">' + esc(t('checkRows')) + '</button><button class="btn small" id="importCsv" disabled>' + esc(t('importBtn')) + '</button><span class="count" id="csvInfo"></span></div></div>' +
       '<div class="card" style="margin-top:12px"><form id="scoreFind" class="filters" style="margin:0 0 8px"><input class="input" id="scoreSid" placeholder="' + esc(t('scoreSidPh')) + '"><button class="btn small" type="submit">' + esc(t('showScores')) + '</button></form><div class="scroll" id="scoreList"></div></div>');
   }
   var csvRows = [];
+  // Score file: .csv / .tsv / .txt read as text; .xlsx / .xls read with SheetJS (lazy-loaded), first sheet -> tab-separated rows.
+  var SHEETJS_URL = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js', sheetJsP = null;
+  function loadSheetJs() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (!sheetJsP) sheetJsP = new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = SHEETJS_URL; sc.onload = function () { ok(window.XLSX); }; sc.onerror = function () { sheetJsP = null; bad(new Error(t('fileReadErr'))); }; document.head.appendChild(sc); });
+    return sheetJsP;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function cellText(v) {
+    if (v instanceof Date) return v.getFullYear() + '-' + pad2(v.getMonth() + 1) + '-' + pad2(v.getDate());
+    return String(v == null ? '' : v).replace(/[\t\r\n]+/g, ' ').trim();
+  }
+  function readScoreFile(file) {
+    if (/\.(xlsx|xls)$/i.test(file.name)) {
+      return Promise.all([loadSheetJs(), file.arrayBuffer()]).then(function (r) {
+        var wb = r[0].read(r[1], { type: 'array', cellDates: true });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var aoa = r[0].utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        return aoa.filter(function (row) { return row.some(function (c) { return cellText(c) !== ''; }); }).map(function (row) { return row.map(cellText).join('\t'); }).join('\n');
+      });
+    }
+    return file.text();
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'scoreFile' || !e.target.files[0]) return;
+    var file = e.target.files[0];
+    document.getElementById('scoreFileName').textContent = file.name;
+    readScoreFile(file).then(function (text) {
+      document.getElementById('csv').value = text.replace(/^\uFEFF/, '');
+      document.getElementById('previewCsv').click();
+    }).catch(function (err) { flash(err.message || t('fileReadErr')); }).then(function () { e.target.value = ''; });
+  });
   function parseCsv(text) {
     var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
     if (lines.length < 2) return [];
