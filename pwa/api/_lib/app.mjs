@@ -482,6 +482,7 @@ const routes = [
     campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment", types)),
   campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, types, match, body, session }) =>
     campus.staffAssignRide(campuses, match[1], body || {}, session.loginId, types)),
+  campusHkRoute("GET", /^\/api\/campus-admin\/hkschedule$/, ({ campuses, url }) => campus.staffHkSchedule(campuses, query(url, "week", "dorm"))),
   campusHkRoute("GET", /^\/api\/campus-admin\/(hkclosed)$/, ({ campuses, match, session }) => campus.staffList(match[1], campuses, session)),
   campusHkRoute("POST", /^\/api\/campus-admin\/(hkclosed)$/, ({ campuses, match, body, session }) =>
     campus.staffCreate(match[1], campuses, body, session)),

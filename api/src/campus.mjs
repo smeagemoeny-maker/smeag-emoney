@@ -1106,6 +1106,35 @@ export function hkClosedKeys(rows) {
   }
   return keys;
 }
+// Campus Office › Housekeeping schedule: one dorm's week (Mon-Fri) like the paper sheet at the dorm office:
+// each slot shows the room and the student's name; closed times show the office's note (e.g. HOLIDAY).
+// Staff of a campus see their own dorm(s); BAYDREAM counts as Capital. Admin sees every dorm.
+export async function staffHkSchedule(campuses, { week, dorm } = {}) {
+  const allowed = campuses ? HK_DORMS.filter((d) => campuses.includes(d === "baydream" ? "CAPITAL" : campusKey(d))) : HK_DORMS;
+  if (!allowed.length) throw httpError(403, "This account has no dorm for housekeeping.");
+  const pickDorm = allowed.includes(dorm) ? dorm : allowed[0];
+  let monday = hkWeek().days[0];
+  if (isDay(week)) monday = addDays(week, -((new Date(`${week}T00:00:00Z`).getUTCDay() + 6) % 7));
+  const days = [0, 1, 2, 3, 4].map((i) => addDays(monday, i));
+  const rows = await rest(`campus_requests?select=id,status,name,studentid,payload&type=eq.cleaning&status=in.(${HK_LIVE.join(",")})&payload->>date=in.(${days.join(",")})&payload->>campus=eq.${pickDorm}&order=created_at.asc&limit=1000`);
+  const bookings = rows.map((r) => ({ id: r.id, date: r.payload?.date, slot: r.payload?.slot, room: clean(r.payload?.room, 10), name: r.name, studentId: r.studentid, status: r.status }))
+    .filter((b) => days.includes(b.date) && HK_SLOTS.includes(b.slot));
+  let closedRows = [];
+  try {
+    closedRows = await rest(`campus_hk_closed?select=dorm,day,time_from,time_until,note&day=in.(${days.join(",")})&limit=1000`);
+  } catch (err) {
+    console.warn("campus_hk_closed lookup failed:", err.message);
+  }
+  const closed = [];
+  for (const r of closedRows.filter((x) => !x.dorm || x.dorm === pickDorm)) {
+    for (const key of hkClosedKeys([{ ...r, dorm: pickDorm }])) {
+      const [, date, slot] = key.split("|");
+      if (!closed.some((c) => c.date === date && c.slot === slot)) closed.push({ date, slot, note: clean(r.note, 60) });
+    }
+  }
+  return { dorm: pickDorm, dorms: allowed, days, slots: HK_SLOTS, bookings, closed };
+}
+
 async function hkClosed(days) {
   // Until the campus_hk_closed migration is run, behave as if nothing is closed (housekeeping keeps working).
   try {
