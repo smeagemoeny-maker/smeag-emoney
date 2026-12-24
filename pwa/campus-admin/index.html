@@ -112,6 +112,7 @@
       cashOffice: 'cash at Office 7 (no e-money)',
       importHelp: 'Paste rows from Excel or a CSV. First line = column names. Columns: studentId, test (ESL, IELTS, TOEFL, TOEIC, BUSINESS, SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM), date (DEC-14-2026), listening, reading, writing, speaking, overall, comment. A row with the same student, test and date replaces the old one.',
       bcTitle: 'Students by course', bcHint: 'Current students of your campus with their latest mock test. The course comes from REGISTRATION › Import from Excel.', bcBtn: 'Show by course', bcNone: 'No course info', bcAll: 'All courses', bcName: 'Name', bcEnds: 'Course ends', bcLatest: 'Latest mock test', bcNoMock: 'No mock test yet',
+      repHint: 'Report files (Test Report Form) can be chosen as they are, several at once.', repTitle: 'Students found in the report files', repOther: 'Tick only the students to upload and check each student ID. A file may still hold old sheets of another student; those start unticked.', repSheets: 'Reports', repNoId: 'Enter the student ID', repPick: 'Choose a student', repEnds: 'Course ends', repDup: 'Same test and date, different scores: not uploaded. Correct the date in the file.', repDate: 'The date in the form differs from the sheet name; please check', repSkipped: 'No report form found, file skipped',
       scoreSample: 'Download sample file', scoreSampleHint: 'Example rows (student ID starting with EXAMPLE) are not uploaded.', pickScoreFile: 'Choose Excel / CSV file', fileReadErr: 'Could not read the file.', pastePh: 'Paste here', checkRows: 'Check rows', importBtn: 'Import', scoreSidPh: 'Student ID (empty = latest 300)', showScores: 'Show scores',
       thTest: 'Test', thDate: 'Date', thOverall: 'Overall', thComment: 'Comment', noScores: 'No scores.',
       rowsReady: function (n) { return n + ' rows ready. Check the table below, then Import.'; }, noRows: 'No rows found. The first line must be the column names.',
@@ -156,6 +157,7 @@
       cashOffice: '현금 · 7번 오피스 (이머니 차감 없음)',
       importHelp: '엑셀이나 CSV에서 행을 붙여 넣으세요. 첫 줄은 열 이름입니다. 열: studentId, test (ESL, IELTS, TOEFL, TOEIC, BUSINESS, SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM), date (DEC-14-2026), listening, reading, writing, speaking, overall, comment. 같은 학생·시험·날짜의 행은 기존 기록을 덮어씁니다.',
       bcTitle: '코스별 학생', bcHint: '우리 캠퍼스 재학생과 최근 모의고사 점수입니다. 코스는 REGISTRATION 엑셀 가져오기 정보입니다.', bcBtn: '코스별 보기', bcNone: '코스 정보 없음', bcAll: '전체 코스', bcName: '이름', bcEnds: '종료일', bcLatest: '최근 모의고사', bcNoMock: '모의고사 없음',
+      repHint: '성적표 파일(Test Report Form)도 그대로 선택하면 됩니다. 여러 파일을 한 번에 고를 수 있습니다.', repTitle: '성적표에서 찾은 학생', repOther: '업로드할 학생만 체크하고 학번을 확인하세요. 파일에 다른 학생의 옛 시트가 남아 있을 수 있어, 그런 학생은 체크가 꺼져 있습니다.', repSheets: '성적표', repNoId: '학번을 입력하세요', repPick: '학생 선택', repEnds: '과정 종료', repDup: '시험과 날짜는 같은데 점수가 달라 업로드하지 않습니다. 파일의 날짜를 고쳐 주세요.', repDate: '성적표의 날짜와 시트 이름이 다릅니다. 확인해 주세요', repSkipped: '성적표 양식이 없어 건너뛴 파일',
       scoreSample: '샘플 파일 다운로드', scoreSampleHint: '예시 행(학번이 EXAMPLE로 시작)은 업로드되지 않습니다.', pickScoreFile: '엑셀·CSV 파일 선택', fileReadErr: '파일을 읽을 수 없습니다.', pastePh: '여기에 붙여 넣기', checkRows: '행 확인', importBtn: '업로드', scoreSidPh: '학번 (비우면 최근 300건)', showScores: '점수 보기',
       thTest: '시험', thDate: '날짜', thOverall: '종합', thComment: '코멘트', noScores: '점수가 없습니다.',
       rowsReady: function (n) { return n + '행 준비됨. 아래 표를 확인한 뒤 업로드하세요.'; }, noRows: '행이 없습니다. 첫 줄은 열 이름이어야 합니다.',
@@ -199,6 +201,7 @@
       cashOffice: '現金・7番オフィス(Eマネーなし)',
       importHelp: 'ExcelやCSVから行を貼り付けてください。1行目は列名です。列:studentId、test(ESL、IELTS、TOEFL、TOEIC、BUSINESS、SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM)、date(DEC-14-2026)、listening、reading、writing、speaking、overall、comment。同じ学生・試験・日付の行は古い記録を置き換えます。',
       bcTitle: 'コース別の学生', bcHint: '自キャンパスの在校生と最新の模擬試験です。コースはREGISTRATIONのExcel取り込み情報です。', bcBtn: 'コース別に表示', bcNone: 'コース情報なし', bcAll: '全コース', bcName: '名前', bcEnds: '終了日', bcLatest: '最新の模擬試験', bcNoMock: '模擬試験なし',
+      repHint: '成績表ファイル(Test Report Form)もそのまま選択できます。複数のファイルを一度に選べます。', repTitle: '成績表で見つかった学生', repOther: 'アップロードする学生だけにチェックを入れ、学籍番号を確認してください。別の学生の古いシートが残っている場合があるため、その学生のチェックは外れています。', repSheets: '成績表', repNoId: '学籍番号を入力してください', repPick: '学生を選択', repEnds: 'コース終了', repDup: '試験と日付が同じでスコアが異なるため、アップロードしません。ファイルの日付を直してください。', repDate: '成績表の日付がシート名と異なります。確認してください', repSkipped: '成績表の様式がないためスキップしたファイル',
       scoreSample: 'サンプルファイルをダウンロード', scoreSampleHint: '例の行(学籍番号がEXAMPLEで始まる行)はアップロードされません。', pickScoreFile: 'Excel・CSVファイルを選択', fileReadErr: 'ファイルを読み込めません。', pastePh: 'ここに貼り付け', checkRows: '行を確認', importBtn: 'アップロード', scoreSidPh: '学籍番号(空欄 = 最新300件)', showScores: 'スコアを表示',
       thTest: '試験', thDate: '日付', thOverall: '総合', thComment: 'コメント', noScores: 'スコアはありません。',
       rowsReady: function (n) { return n + '行の準備ができました。下の表を確認してからアップロードしてください。'; }, noRows: '行が見つかりません。1行目は列名にしてください。',
@@ -242,6 +245,7 @@
       cashOffice: '現金・7號辦公室(不扣電子錢包)',
       importHelp: '從Excel或CSV貼上資料。第一行是欄位名稱。欄位:studentId、test(ESL、IELTS、TOEFL、TOEIC、BUSINESS、SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM)、date(DEC-14-2026)、listening、reading、writing、speaking、overall、comment。同一學生、考試和日期的資料會取代舊紀錄。',
       bcTitle: '依課程查看學生', bcHint: '本校區在校生與最近一次模擬考成績。課程資料來自REGISTRATION的Excel匯入。', bcBtn: '依課程顯示', bcNone: '無課程資料', bcAll: '全部課程', bcName: '姓名', bcEnds: '結束日', bcLatest: '最近模擬考', bcNoMock: '尚無模擬考',
+      repHint: '成績單檔案(Test Report Form)也可以直接選擇，可一次選多個檔案。', repTitle: '在成績單中找到的學生', repOther: '只勾選要上傳的學生，並確認學號。檔案中可能留有其他學生的舊工作表，這些學生預設不勾選。', repSheets: '成績單', repNoId: '請輸入學號', repPick: '選擇學生', repEnds: '課程結束', repDup: '考試和日期相同但成績不同，不會上傳。請修正檔案中的日期。', repDate: '成績單日期與工作表名稱不同，請確認', repSkipped: '沒有成績單格式，已略過的檔案',
       scoreSample: '下載範例檔案', scoreSampleHint: '範例列(學號以EXAMPLE開頭)不會上傳。', pickScoreFile: '選擇Excel/CSV檔案', fileReadErr: '無法讀取檔案。', pastePh: '貼在這裡', checkRows: '檢查資料', importBtn: '上傳', scoreSidPh: '學號(空白 = 最近300筆)', showScores: '顯示成績',
       thTest: '考試', thDate: '日期', thOverall: '總分', thComment: '評語', noScores: '沒有成績。',
       rowsReady: function (n) { return n + ' 筆資料已就緒。請檢查下方表格後再上傳。'; }, noRows: '找不到資料。第一行必須是欄位名稱。',
@@ -285,6 +289,7 @@
       cashOffice: 'tiền mặt · Văn phòng 7 (không trừ ví)',
       importHelp: 'Dán các dòng từ Excel hoặc CSV. Dòng đầu = tên cột. Các cột: studentId, test (ESL, IELTS, TOEFL, TOEIC, BUSINESS, SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM), date (DEC-14-2026), listening, reading, writing, speaking, overall, comment. Dòng có cùng học viên, bài thi và ngày sẽ thay thế dòng cũ.',
       bcTitle: 'Học viên theo khóa', bcHint: 'Học viên đang học ở cơ sở của bạn và điểm thi thử gần nhất. Khóa học lấy từ REGISTRATION › nhập Excel.', bcBtn: 'Xem theo khóa', bcNone: 'Chưa có khóa học', bcAll: 'Tất cả khóa', bcName: 'Tên', bcEnds: 'Ngày kết thúc', bcLatest: 'Thi thử gần nhất', bcNoMock: 'Chưa có thi thử',
+      repHint: 'Có thể chọn trực tiếp tệp phiếu điểm (Test Report Form), nhiều tệp cùng lúc.', repTitle: 'Học viên tìm thấy trong phiếu điểm', repOther: 'Chỉ đánh dấu học viên cần tải lên và kiểm tra mã học viên. Tệp có thể còn trang cũ của học viên khác; những người đó không được đánh dấu sẵn.', repSheets: 'Phiếu điểm', repNoId: 'Nhập mã học viên', repPick: 'Chọn học viên', repEnds: 'Kết thúc khóa', repDup: 'Cùng bài thi và ngày nhưng điểm khác nhau: không tải lên. Hãy sửa ngày trong tệp.', repDate: 'Ngày trên phiếu khác tên trang tính, vui lòng kiểm tra', repSkipped: 'Tệp bị bỏ qua vì không có phiếu điểm',
       scoreSample: 'Tải tệp mẫu', scoreSampleHint: 'Các dòng ví dụ (mã học viên bắt đầu bằng EXAMPLE) sẽ không được tải lên.', pickScoreFile: 'Chọn tệp Excel / CSV', fileReadErr: 'Không đọc được tệp.', pastePh: 'Dán vào đây', checkRows: 'Kiểm tra dòng', importBtn: 'Tải lên', scoreSidPh: 'Mã học viên (trống = 300 mới nhất)', showScores: 'Xem điểm',
       thTest: 'Bài thi', thDate: 'Ngày', thOverall: 'Tổng', thComment: 'Nhận xét', noScores: 'Không có điểm.',
       rowsReady: function (n) { return 'Đã sẵn sàng ' + n + ' dòng. Kiểm tra bảng bên dưới rồi bấm Tải lên.'; }, noRows: 'Không tìm thấy dòng nào. Dòng đầu phải là tên cột.',
@@ -328,6 +333,7 @@
       cashOffice: 'наличные · офис № 7 (без e-money)',
       importHelp: 'Вставьте строки из Excel или CSV. Первая строка — названия столбцов. Столбцы: studentId, test (ESL, IELTS, TOEFL, TOEIC, BUSINESS, SPEAKING MASTER, ESL JUNIOR FAMILY PROGRAM), date (DEC-14-2026), listening, reading, writing, speaking, overall, comment. Строка с тем же студентом, тестом и датой заменяет старую.',
       bcTitle: 'Студенты по курсам', bcHint: 'Текущие студенты вашего кампуса и их последний пробный тест. Курс берётся из REGISTRATION › импорт Excel.', bcBtn: 'Показать по курсам', bcNone: 'Курс не указан', bcAll: 'Все курсы', bcName: 'Имя', bcEnds: 'Окончание', bcLatest: 'Последний пробный тест', bcNoMock: 'Пробных тестов нет',
+      repHint: 'Файлы с отчётом (Test Report Form) можно выбирать как есть, сразу несколько.', repTitle: 'Студенты, найденные в отчётах', repOther: 'Отметьте только нужных студентов и проверьте номер каждого. В файле могли остаться старые листы другого студента; они не отмечены.', repSheets: 'Отчёты', repNoId: 'Введите номер студента', repPick: 'Выберите студента', repEnds: 'Конец курса', repDup: 'Тест и дата совпадают, а баллы разные: не загружается. Исправьте дату в файле.', repDate: 'Дата в отчёте не совпадает с названием листа, проверьте', repSkipped: 'Файлы без формы отчёта, пропущены',
       scoreSample: 'Скачать образец файла', scoreSampleHint: 'Строки-примеры (номер студента начинается с EXAMPLE) не загружаются.', pickScoreFile: 'Выбрать файл Excel / CSV', fileReadErr: 'Не удалось прочитать файл.', pastePh: 'Вставьте сюда', checkRows: 'Проверить строки', importBtn: 'Загрузить', scoreSidPh: 'Номер студента (пусто = последние 300)', showScores: 'Показать баллы',
       thTest: 'Тест', thDate: 'Дата', thOverall: 'Итог', thComment: 'Комментарий', noScores: 'Баллов нет.',
       rowsReady: function (n) { return 'Готово строк: ' + n + '. Проверьте таблицу ниже и нажмите «Загрузить».'; }, noRows: 'Строки не найдены. Первая строка должна содержать названия столбцов.',
@@ -779,8 +785,8 @@
   function showScores() {
     frame('<div class="card stack"><b>' + esc(t('importTitle')) + '</b><p class="small muted" style="margin:0">' + esc(t('importHelp')) + '</p>' +
       '<pre class="sample">studentId,test,date,listening,reading,writing,speaking,overall,comment\nP510M5TYS,IELTS,NOV-14-2026,6.5,7,6,6.5,6.5,Good progress in reading</pre>' +
-      '<div class="row"><label class="btn ghost small" style="cursor:pointer">' + esc(t('pickScoreFile')) + '<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden></label><button class="btn ghost small" type="button" id="scoreSample">' + esc(t('scoreSample')) + '</button><span class="small muted" id="scoreFileName"></span></div>' +
-      '<p class="small muted" style="margin:0">' + esc(t('scoreSampleHint')) + '</p>' +
+      '<div class="row"><label class="btn ghost small" style="cursor:pointer">' + esc(t('pickScoreFile')) + '<input type="file" id="scoreFile" accept=".xlsx,.xls,.csv,.tsv,.txt" multiple hidden></label><button class="btn ghost small" type="button" id="scoreSample">' + esc(t('scoreSample')) + '</button><span class="small muted" id="scoreFileName"></span></div>' +
+      '<p class="small muted" style="margin:0">' + esc(t('repHint')) + ' ' + esc(t('scoreSampleHint')) + '</p><div id="reportBox"></div>' +
       '<textarea class="input" id="csv" style="min-height:160px;font-family:var(--mono);font-size:12px" placeholder="' + esc(t('pastePh')) + '"></textarea><div class="row"><button class="btn small" id="previewCsv">' + esc(t('checkRows')) + '</button><button class="btn small" id="importCsv" disabled>' + esc(t('importBtn')) + '</button><span class="count" id="csvInfo"></span></div></div>' +
       '<div class="card" style="margin-top:12px"><form id="scoreFind" class="filters" style="margin:0 0 8px"><input class="input" id="scoreSid" placeholder="' + esc(t('scoreSidPh')) + '"><button class="btn small" type="submit">' + esc(t('showScores')) + '</button></form><div class="scroll" id="scoreList"></div></div>' +
       '<div class="card stack" style="margin-top:12px"><b>' + esc(t('bcTitle')) + '</b><p class="small muted" style="margin:0">' + esc(t('bcHint')) + '</p><div class="row"><button class="btn small" id="bcLoad">' + esc(t('bcBtn')) + '</button><select class="input" id="bcCourse" style="max-width:320px" hidden></select><span class="count" id="bcInfo"></span></div><div class="scroll" id="bcList"></div></div>');
@@ -835,27 +841,162 @@
       X.writeFile(wb, 'mock_test_scores_sample.xlsx');
     });
   }
+  // One chosen file -> { text } (rows with column names) or { reports } (Test Report Form sheets).
   function readScoreFile(file) {
     if (/\.(xlsx|xls)$/i.test(file.name)) {
       return Promise.all([loadSheetJs(), file.arrayBuffer()]).then(function (r) {
         var wb = r[0].read(r[1], { type: 'array', cellDates: true });
-        var ws = wb.Sheets[wb.SheetNames[0]];
-        var aoa = r[0].utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-        return aoa.filter(function (row) { return row.some(function (c) { return cellText(c) !== ''; }); }).map(function (row) { return row.map(cellText).join('\t'); }).join('\n');
+        var sheet = function (n) { return r[0].utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }).map(function (row) { return row.map(cellText); }); };
+        var text = sheet(wb.SheetNames[0]).filter(function (row) { return row.some(Boolean); }).map(function (row) { return row.join('\t'); }).join('\n');
+        if (parseCsv(text).length) return { text: text, reports: [] };
+        return { text: text, reports: wb.SheetNames.map(function (n) { return parseReport(sheet(n), n); }).filter(Boolean) };
       });
     }
-    return file.text();
+    return file.text().then(function (text) { return { text: text, reports: [] }; });
+  }
+  // "DEC. 16, 2026" / "TRF JUNE 05, 2025" / "2026-12-16" -> "2026-12-16"; anything else -> "".
+  function reportDay(v) {
+    var s = String(v || '').toUpperCase(), m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[0];
+    m = s.match(/([A-Z]{3,9})\.?[\s\-\/.,]*(\d{1,2})[\s\-\/.,]+(\d{4})/);
+    var mon = m ? 'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(m[1].slice(0, 3)) : -1;
+    return mon < 0 || mon % 3 ? '' : m[3] + '-' + pad2(mon / 3 + 1) + '-' + pad2(+m[2]);
+  }
+  // One sheet in the "Test Report Form" layout -> its scores, or null. Cells are found by their labels, because
+  // the rows differ between versions of the form. Forms with no score above 0 (never filled in) are left out.
+  function parseReport(rows, sheetName) {
+    var key = function (v) { return String(v || '').toLowerCase().replace(/[^a-z]/g, ''); };
+    var LABELS = ['centrenumber', 'date', 'studentsidnumber', 'studentidnumber', 'studentid', 'candidatenumber', 'familyname', 'firstname', 'englishname', 'candidatedetails', 'administratorcomments', 'administratorssignature', 'centrestamp', 'validationstamp', 'dateofbirth'];
+    var find = function (names) { for (var r = 0; r < rows.length; r++) for (var c = 0; c < rows[r].length; c++) if (names.indexOf(key(rows[r][c])) >= 0) return { r: r, c: c }; return null; };
+    var right = function (names) {
+      var p = find(names); if (!p) return '';
+      for (var c = p.c + 1; c < Math.min(rows[p.r].length, 15); c++) if (rows[p.r][c]) return LABELS.indexOf(key(rows[p.r][c])) >= 0 ? '' : rows[p.r][c];
+      return '';
+    };
+    var title = find(['testreportform']); if (!title) return null;
+    var hr = -1;
+    rows.some(function (row, i) { var k = row.map(key); if (['listening', 'reading', 'writing', 'speaking'].every(function (x) { return k.indexOf(x) >= 0; })) { hr = i; return true; } return false; });
+    if (hr < 0) return null;
+    var score = function (re) {
+      var c = rows[hr].findIndex(function (v) { return re.test(key(v)); }); if (c < 0) return '';
+      for (var r = hr + 1; r <= hr + 3 && r < rows.length; r++) { var v = rows[r][c]; if (v) return isNaN(Number(v)) ? '' : v; }
+      return '';
+    };
+    var out = { sheet: sheetName, test: '', listening: score(/^listening$/), reading: score(/^reading$/), writing: score(/^writing$/), speaking: score(/^speaking$/), overall: score(/^overall/), comment: '' };
+    if (![out.listening, out.reading, out.writing, out.speaking, out.overall].some(function (v) { return Number(v) > 0; })) return null;
+    rows.slice(0, title.r + 1).forEach(function (row) { row.forEach(function (v) { var k = String(v).toUpperCase().trim(); if (!out.test && SCORE_TESTS.indexOf(k) >= 0) out.test = k; }); });
+    var date = right(['date']);
+    out.date = reportDay(date) || date;
+    out.dateDiffers = !!reportDay(sheetName) && reportDay(sheetName) !== out.date;
+    out.studentId = right(['studentsidnumber', 'studentidnumber', 'studentid']);
+    out.name = [right(['familyname']), right(['firstname'])].filter(Boolean).join(' ').toUpperCase();
+    out.englishName = right(['englishname']);
+    var cm = find(['administratorcomments']);
+    if (cm) for (var r = cm.r + 1; r < rows.length && key(rows[r][cm.c]) !== 'administratorssignature'; r++) if (rows[r][cm.c]) out.comment += (out.comment ? ' ' : '') + rows[r][cm.c];
+    return out;
+  }
+  // Reports of every chosen file, grouped by student. The student of a file's first report is ticked; others in the
+  // same file are usually sheets left over from the file it was copied from.
+  function groupReports(files) {
+    var groups = [];
+    files.forEach(function (f) {
+      f.reports.forEach(function (r) {
+        var g = groups.filter(function (x) { return x.name === r.name && (!x.fileId || !r.studentId || x.fileId === r.studentId); })[0];
+        if (!g) groups.push(g = { name: r.name, englishName: r.englishName, fileId: '', sid: '', on: false, reports: [], found: [] });
+        if (r.studentId && !g.fileId) g.fileId = g.sid = r.studentId;
+        if (r === f.reports[0]) g.on = true;
+        g.reports.push(r);
+      });
+    });
+    return groups;
+  }
+  // Same student + test + date twice: equal scores count once; different scores are left out and reported.
+  function reportRows(groups) {
+    var seen = {}, order = [], clash = [];
+    groups.forEach(function (g) {
+      if (!g.on || !g.sid) return;
+      g.reports.forEach(function (r) {
+        var k = [g.sid.toUpperCase(), r.test, r.date].join('|');
+        var cells = [g.sid, r.test, r.date, r.listening, r.reading, r.writing, r.speaking, r.overall, r.comment];
+        if (!seen[k]) { seen[k] = cells; order.push(k); }
+        else if (seen[k].join('\t') !== cells.join('\t') && clash.indexOf(k) < 0) clash.push(k);
+      });
+    });
+    return { rows: order.filter(function (k) { return clash.indexOf(k) < 0; }).map(function (k) { return seen[k]; }), clash: clash };
+  }
+  // Same person: the same words in any order, or the same letters with the spaces placed differently.
+  function sameName(a, b) {
+    var w = function (s) { return String(s || '').toUpperCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); };
+    var x = w(a), y = w(b);
+    return x.length > 0 && (x.every(function (v) { return y.indexOf(v) >= 0; }) || x.join('') === y.join(''));
+  }
+  var repGroups = [], repSkipped = [];
+  function reportText() {
+    var x = reportRows(repGroups);
+    document.getElementById('csv').value = x.rows.length ? [['studentId', 'test', 'date', 'listening', 'reading', 'writing', 'speaking', 'overall', 'comment']].concat(x.rows).map(function (r) { return r.join('\t'); }).join('\n') : '';
+    document.getElementById('previewCsv').click();
+    var need = repGroups.filter(function (g) { return g.on && !g.sid; }).map(function (g) { return t('repNoId') + ': ' + g.name; });
+    if (!x.rows.length) document.getElementById('csvInfo').textContent = need.join(' · ');
+    document.getElementById('repWarn').textContent = need.concat(x.clash.map(function (k) { return k.split('|').join(' · ') + ': ' + t('repDup'); }),
+      repGroups.reduce(function (l, g) { return l.concat(g.on ? g.reports.filter(function (r) { return r.dateDiffers; }).map(function (r) { return t('repDate') + ': ' + r.sheet + ' / ' + r.date; }) : []); }, []),
+      repSkipped.length ? [t('repSkipped') + ': ' + repSkipped.join(', ')] : []).join('\n');
+  }
+  function renderReports() {
+    var box = document.getElementById('reportBox'); if (!box) return;
+    if (!repGroups.length) { box.innerHTML = ''; return; }
+    var opt = function (p) { return [p.studentId, p.name, p.campus, t('repEnds') + ' ' + (p.endDate || '-')].join(' · '); };
+    box.innerHTML = '<div class="stack"><b>' + esc(t('repTitle')) + '</b><p class="small muted" style="margin:0">' + esc(t('repOther')) + '</p>' + repGroups.map(function (g, i) {
+      var hit = g.found.filter(function (p) { return p.studentId === g.sid; })[0];
+      return '<div class="row"><label><input type="checkbox" data-repon="' + i + '"' + (g.on ? ' checked' : '') + '> <b>' + esc(g.name || '-') + '</b>' + (g.englishName ? ' (' + esc(g.englishName) + ')' : '') + '</label>' +
+        '<span class="small muted">' + esc(t('repSheets')) + ' ' + g.reports.length + ': ' + esc(g.reports.map(function (r) { return r.date; }).join(', ')) + '</span>' +
+        '<input class="input" style="max-width:170px" data-repsid="' + i + '" value="' + esc(g.sid) + '" placeholder="' + esc(t('thStudentId')) + '" aria-label="' + esc(t('thStudentId') + ' ' + g.name) + '">' +
+        (hit ? '<span class="small">' + esc(opt(hit)) + '</span>' : g.found.length ? '<select class="input" style="max-width:360px" data-reppick="' + i + '"><option value="">' + esc(t('repPick')) + '</option>' + g.found.map(function (p) { return '<option value="' + esc(p.studentId) + '">' + esc(opt(p)) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+    }).join('') + '<div class="small err" id="repWarn" style="white-space:pre-line"></div></div>';
+    reportText();
+  }
+  // Student IDs by name. Filled in only when exactly one current student has that name; otherwise staff choose.
+  function lookUpReports(groups) {
+    return Promise.all(groups.map(function (g) {
+      var word = g.name.split(/\s+/).sort(function (a, b) { return b.length - a.length; })[0] || '';
+      if (word.length < 2) return null;
+      return api('GET', '/api/campus-admin/students?search=' + encodeURIComponent(word)).then(function (d) {
+        g.found = d.students.filter(function (p) { return p.studentId && (sameName(g.name, p.name) || p.studentId === g.sid); });
+        var last = g.reports.map(function (r) { return r.date; }).sort().pop();
+        var now = g.found.filter(function (p) { return !p.released && p.endDate && p.endDate >= last; });
+        if (!g.sid && now.length === 1) g.sid = now[0].studentId;
+      });
+    }));
   }
   document.addEventListener('change', function (e) {
     if (e.target.id === 'bcCourse') return bcRender();
     if (e.target.id === 'hsDorm') { hs.dorm = e.target.value; return loadHkSchedule(); }
     if (e.target.id !== 'scoreFile' || !e.target.files[0]) return;
-    var file = e.target.files[0];
-    document.getElementById('scoreFileName').textContent = file.name;
-    readScoreFile(file).then(function (text) {
-      document.getElementById('csv').value = text.replace(/^\uFEFF/, '');
-      document.getElementById('previewCsv').click();
+    var files = Array.prototype.slice.call(e.target.files);
+    document.getElementById('scoreFileName').textContent = files.map(function (f) { return f.name; }).join(', ');
+    repGroups = []; repSkipped = []; csvRows = []; renderReports();
+    document.getElementById('csv').value = ''; document.getElementById('importCsv').disabled = true;
+    Promise.all(files.map(readScoreFile)).then(function (res) {
+      var groups = groupReports(res);
+      if (!groups.length) {
+        repSkipped = files.slice(1).map(function (f) { return f.name; });
+        document.getElementById('csv').value = res[0].text.replace(/^\uFEFF/, '');
+        document.getElementById('previewCsv').click();
+        if (repSkipped.length) flash(t('repSkipped') + ': ' + repSkipped.join(', '));
+        return;
+      }
+      return lookUpReports(groups).catch(function (err) { flash(err.message); }).then(function () {
+        if (!document.getElementById('reportBox')) return;
+        repGroups = groups;
+        repSkipped = files.filter(function (f, i) { return !res[i].reports.length; }).map(function (f) { return f.name; });
+        renderReports();
+      });
     }).catch(function (err) { flash(err.message || t('fileReadErr')); }).then(function () { e.target.value = ''; });
+  });
+  document.addEventListener('change', function (e) {
+    var d = e.target.dataset || {}, i = d.repon || d.repsid || d.reppick, g = repGroups[i];
+    if (!g) return;
+    if (d.repon) g.on = e.target.checked; else g.sid = e.target.value.trim();
+    renderReports();
   });
   function parseCsv(text) {
     var lines = text.split(/\r?\n/).filter(function (l) { return l.trim(); });
@@ -1046,7 +1187,7 @@
       b.disabled = true;
       return api('POST', '/api/campus-admin/scores', { rows: csvRows }).then(function (d) {
         flash(t('imported')(d.saved) + (d.unknownStudentIds.length ? ' ' + t('notFoundIds') + d.unknownStudentIds.join(', ') : ''), !d.unknownStudentIds.length);
-        document.getElementById('csv').value = ''; csvRows = [];
+        document.getElementById('csv').value = ''; csvRows = []; repGroups = []; renderReports();
       }).catch(function (err) { b.disabled = false; flash(err.message); });
     }
   });
