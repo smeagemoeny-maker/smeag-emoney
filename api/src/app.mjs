@@ -463,6 +463,8 @@ const routes = [
   studentRoute("GET", /^\/api\/campus\/requests$/, ({ student }) => campus.listRequests(student)),
   studentRoute("POST", /^\/api\/campus\/requests$/, ({ student, body }) => campus.submitRequest(student, body)),
   studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/cancel$/, ({ student, match }) => campus.cancelRequest(student, match[1])),
+  // Checkout HOLD answer: {choice: "accept" (pay the extra amount) | "original" (check out by the deadline)}
+  studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/hold$/, ({ student, match, body }) => campus.answerHold(student, match[1], body || {})),
   // Airport pickup / drop-off live map: GET = state, POST {pos?, meet?} = share position / pin the meeting place.
   studentRoute("GET", /^\/api\/campus\/requests\/(\d+)\/ride$/, ({ student, match }) => campus.studentRide(student, match[1])),
   studentRoute("POST", /^\/api\/campus\/requests\/(\d+)\/ride$/, ({ student, match, body }) => campus.studentRide(student, match[1], body || {})),
@@ -478,6 +480,9 @@ const routes = [
     campus.staffListRequests(campuses, query(url, "status", "type", "search", "from", "to"), types)),
   campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)$/, ({ campuses, types, match, body, session }) =>
     campus.staffDecide(campuses, match[1], body, session.loginId, types)),
+  // Checkout HOLD: {until: "YYYY-MM-DD", untilTime?: "HH:MM", fee, note?}
+  campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/hold$/, ({ campuses, types, match, body, session }) =>
+    campus.staffHold(campuses, match[1], body || {}, session.loginId, types)),
   campusRequestRoute("GET", /^\/api\/campus-admin\/requests\/(\d+)\/file$/, ({ campuses, types, match, url }) =>
     campus.staffFileLink(campuses, match[1], url.searchParams.get("field") || "attachment", types)),
   campusRequestRoute("POST", /^\/api\/campus-admin\/requests\/(\d+)\/ride$/, ({ campuses, types, match, body, session }) =>

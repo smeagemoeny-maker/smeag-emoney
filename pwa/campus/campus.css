@@ -248,3 +248,7 @@ a.li.noticelink:active{opacity:.6}
 .hkgrid td.mine small { display: block; font-size: 9px; font-weight: 500; }
 .hkgrid td.free button { width: 100%; height: 28px; border: 0; background: transparent; cursor: pointer; color: var(--accent); font-weight: 700; }
 .hkgrid td.free.on { background: #fde3d6; }
+/* Checkout HOLD */
+.pill.hold { background: #fff1d6; color: #9a6b00; }
+.note.hold { background: #fff6e5; color: #7a5300; border: 1px solid #f0d49a; }
+.holdact { gap: 8px; margin-top: 8px; flex-wrap: wrap; }

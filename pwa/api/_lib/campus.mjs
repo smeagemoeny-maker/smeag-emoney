@@ -821,7 +821,8 @@ export const REQUEST_TYPES = {
     ],
   },
   checkout: {
-    group: "departure", en: "Checkout time", ko: "퇴실 시간 신청", once: true, needs: "graduation",
+    // hold: the office can HOLD it when the date is past the student's checkout deadline (staffHold / answerHold).
+    group: "departure", en: "Checkout time", ko: "퇴실 시간 신청", once: true, needs: "graduation", hold: true,
     fields: [
       f("date", "date", "Checkout date", "퇴실 날짜", { min: "today", prefill: "endDate" }),
       f("time", "time", "Checkout time", "퇴실 시간"),
@@ -1230,6 +1231,29 @@ export async function cancelRequest({ person }, id) {
   return { request: requestView(row) };
 }
 
+// Checkout HOLD, student side: "accept" = stay until the date asked for and pay the extra amount (taken from
+// e-money when the office approves); "original" = check out by the deadline instead, with no extra amount.
+export async function answerHold({ person }, id, body) {
+  const choice = body?.choice;
+  if (!["accept", "original"].includes(choice)) throw httpError(400, "Choose an answer.");
+  const [r] = await rest(`campus_requests?select=*&id=eq.${Number(id)}&person_id=eq.${person.id}&limit=1`);
+  if (!r) throw httpError(404, "Request not found.");
+  const hold = r.payload?.hold;
+  if (r.status !== "reviewing" || !hold || hold.choice || r.charge_bank_id != null) throw httpError(409, "This request can no longer be changed.");
+  const payload = { ...r.payload, hold: { ...hold, choice, choiceAt: new Date().toISOString() } };
+  const patch = { payload, updated_at: new Date().toISOString() };
+  if (choice === "original") {
+    payload.date = hold.until;
+    if (hold.untilTime) payload.time = hold.untilTime;
+    patch.fee = 0;
+  }
+  const rows = await rest(`campus_requests?id=eq.${Number(id)}&person_id=eq.${person.id}&status=eq.reviewing&charge_bank_id=is.null`, {
+    method: "PATCH", body: patch, headers: { Prefer: "return=representation" },
+  });
+  if (!rows.length) throw httpError(409, "This request changed just now. Refresh and try again.");
+  return { request: requestView(rows[0]) };
+}
+
 // ---------- airport rides (pickup / drop-off): driver + live map ----------
 // Office assigns a driver (name, phone) to a pickup or drop-off request. The student (in the app) and the driver
 // (through a private link, no login) then see each other's position on one map and either side can pin the
@@ -1446,6 +1470,9 @@ export async function staffDecide(campuses, id, { status, note, waive, reward },
   if (!current) throw httpError(404, "Request not found.");
   assertStaffCampus(campuses, current.campus);
   assertStaffType(types, current.type);
+  if (status === "approved" && current.payload?.hold && !current.payload.hold.choice) {
+    throw httpError(409, "This request is on HOLD. Wait for the student's answer (pay the extra amount or check out by the deadline).");
+  }
   // Review reward: approving needs the reward the office gives; it is saved before the status changes.
   const rewards = REQUEST_TYPES[current.type]?.rewards;
   if (rewards && status === "approved") {
@@ -1469,6 +1496,34 @@ export async function staffDecide(campuses, id, { status, note, waive, reward },
   });
   if (["rejected", "done"].includes(row.status) && isRideType(row.type)) await clearRidePositions(row.id);
   return { request: requestView(row) };
+}
+
+// Checkout HOLD, office side: the date asked for is past the student's checkout deadline. The office writes the
+// deadline (until, untilTime) and the extra amount; the request goes to "reviewing" with that amount as its fee
+// and waits for the student's answer (answerHold). Holding again replaces the earlier hold and its answer.
+export async function staffHold(campuses, id, body, staffLoginId, types = null) {
+  const until = String(body?.until || "");
+  if (!isDay(until)) throw httpError(400, "Choose the original checkout date.");
+  const untilTime = body?.untilTime ? String(body.untilTime) : null;
+  if (untilTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(untilTime)) throw httpError(400, "The time must look like 13:00.");
+  const fee = Math.round(Number(body?.fee) * 100) / 100;
+  if (!(fee > 0) || fee > 1000000) throw httpError(400, "Enter the extra amount.");
+  const [current] = await rest(`campus_requests?select=type,campus,status,payload,charge_bank_id,staff_note&id=eq.${Number(id)}&limit=1`);
+  if (!current) throw httpError(404, "Request not found.");
+  assertStaffCampus(campuses, current.campus);
+  assertStaffType(types, current.type);
+  if (!REQUEST_TYPES[current.type]?.hold) throw httpError(400, "HOLD is only for checkout requests.");
+  if (!["submitted", "reviewing"].includes(current.status) || current.charge_bank_id != null) throw httpError(409, "This request can no longer be put on HOLD.");
+  const note = clean(body?.note, 500) || null;
+  const now = new Date().toISOString();
+  const hold = { until, untilTime, fee, note, by: staffLoginId, at: now };
+  const rows = await rest(`campus_requests?id=eq.${Number(id)}&status=in.(submitted,reviewing)&charge_bank_id=is.null`, {
+    method: "PATCH",
+    body: { status: "reviewing", fee, payload: { ...(current.payload || {}), hold }, staff_note: note || current.staff_note, handled_by: staffLoginId, handled_at: now, updated_at: now },
+    headers: { Prefer: "return=representation" },
+  });
+  if (!rows.length) throw httpError(409, "This request changed just now. Refresh and try again.");
+  return { request: requestView(rows[0]) };
 }
 
 // ----- notices / catalog / bot FAQ: plain CRUD -----

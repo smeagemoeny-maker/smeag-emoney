@@ -46,6 +46,11 @@
     .bar, .tabsA, #flash, .noprint { display: none !important; }
     #body, .card { box-shadow: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
   }
+  .holdbox { margin-top: 8px; border: 1px dashed #d9a441; border-radius: 10px; padding: 6px 10px; background: #fffaf0; }
+  .holdbox summary { cursor: pointer; font-weight: 700; color: #9a6b00; }
+  .holdbox .row { margin-top: 6px; gap: 6px; flex-wrap: wrap; }
+  .holdbox label { display: flex; flex-direction: column; gap: 2px; flex: 1 1 120px; }
+  .holdbox textarea { margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -75,7 +80,7 @@
       stOpen: 'Open (sent, reviewing, approved)', stAll: 'All', allTypes: 'All types', searchPh: 'Name or student ID', refresh: 'Refresh', loading: 'Loading…',
       nRequests: function (n) { return n + (n === 1 ? ' request' : ' requests'); }, noRequests: 'No requests.', option: 'Option',
       markReviewing: 'Mark reviewing', approve: 'Approve', approveCharge: function (p) { return 'Approve & charge ' + p; }, approveFree: 'Approve without charging', reject: 'Reject', markDone: 'Mark done',
-      sentAt: function (d) { return 'sent ' + d; }, charged: 'charged', notCharged: 'not charged yet', pickReward: 'Choose the reward', rewardGiven: 'Reward given', rewardNeeded: 'Choose the reward first.', waived: 'Fee waived', free: 'free',
+      sentAt: function (d) { return 'sent ' + d; }, charged: 'charged', notCharged: 'not charged yet', pickReward: 'Choose the reward', rewardGiven: 'Reward given', rewardNeeded: 'Choose the reward first.', waived: 'Fee waived', free: 'free', holdTitle: 'HOLD (past the checkout deadline)', holdUntil: 'Original checkout date', holdTime: 'Time (optional)', holdFee: 'Extra amount (₱)', holdNotePh: 'Note to the student (optional)', holdBtn: 'HOLD and ask for the amount', holdNeed: 'Enter the original checkout date and the extra amount.', holdSet: 'Put on HOLD.', holdInfo: function (u, f) { return 'On HOLD · original checkout ' + u + ' · extra ' + f; }, holdWait: 'Waiting for the student', holdAccepted: 'Student agreed to pay the extra amount', holdOriginal: 'Student will check out by the original date',
       drvTitle: 'Driver', drvName: 'Driver name', drvPhone: 'Driver phone', drvVehicle: 'Vehicle / plate', drvAssign: 'Assign driver', drvChange: 'Change driver', drvSave: 'Save driver', drvCopy: 'Copy driver link', drvOpen: 'Open live map', drvNewLink: 'New link (old one stops working)', drvSaved: 'Driver saved. Copy the link and send it to the driver (SMS / Viber / WhatsApp).', drvCopied: 'Driver link copied.', drvNone: 'No driver yet. The student sees the driver and the live map after you assign one.', drvMeet: 'Meeting place', noteToStudent: 'Note to student:', lastChange: 'Last change by', notePh: 'Note for the student (required to reject)',
       rejectNeedsNote: 'Write the reason for the student before rejecting.',
       decided: function (id, st, fee) { return 'Request #' + id + ' → ' + st + (fee ? ' (charged ' + fee + ')' : '') + '.'; },
@@ -118,7 +123,7 @@
       stOpen: '진행 중 (접수·검토중·승인)', stAll: '전체', allTypes: '모든 종류', searchPh: '이름 또는 학번', refresh: '새로고침', loading: '불러오는 중…',
       nRequests: function (n) { return n + '건'; }, noRequests: '신청이 없습니다.', option: '선택 항목',
       markReviewing: '검토중으로', approve: '승인', approveCharge: function (p) { return '승인 + ' + p + ' 차감'; }, approveFree: '차감 없이 승인', reject: '반려', markDone: '완료로',
-      sentAt: function (d) { return d + ' 접수'; }, charged: '차감됨', notCharged: '아직 차감 안 됨', pickReward: '혜택 선택', rewardGiven: '지급 혜택', rewardNeeded: '혜택을 먼저 선택하세요.', waived: '추가비용 면제', free: '무료',
+      sentAt: function (d) { return d + ' 접수'; }, charged: '차감됨', notCharged: '아직 차감 안 됨', pickReward: '혜택 선택', rewardGiven: '지급 혜택', rewardNeeded: '혜택을 먼저 선택하세요.', waived: '추가비용 면제', free: '무료', holdTitle: 'HOLD (퇴실 기한 초과)', holdUntil: '원래 퇴실 날짜', holdTime: '시간 (선택)', holdFee: '추가 금액 (₱)', holdNotePh: '학생에게 보낼 메모 (선택)', holdBtn: 'HOLD 걸고 추가 금액 요청', holdNeed: '원래 퇴실 날짜와 추가 금액을 입력하세요.', holdSet: 'HOLD를 걸었어요.', holdInfo: function (u, f) { return 'HOLD · 원래 퇴실 ' + u + ' · 추가 ' + f; }, holdWait: '학생 답변 대기', holdAccepted: '학생이 추가 금액에 동의함', holdOriginal: '학생이 원래 날짜에 퇴실하기로 함',
       drvTitle: '기사', drvName: '기사 이름', drvPhone: '기사 전화번호', drvVehicle: '차량 / 번호판', drvAssign: '기사 배정', drvChange: '기사 변경', drvSave: '기사 저장', drvCopy: '기사 링크 복사', drvOpen: '실시간 지도 열기', drvNewLink: '새 링크 (이전 링크는 사용 불가)', drvSaved: '기사를 저장했습니다. 링크를 복사해 기사에게 보내세요 (문자 / Viber / WhatsApp).', drvCopied: '기사 링크를 복사했습니다.', drvNone: '아직 기사가 없습니다. 기사를 배정하면 학생 앱에 기사 정보와 실시간 지도가 표시됩니다.', drvMeet: '미팅 장소', noteToStudent: '학생에게 메모:', lastChange: '마지막 변경:', notePh: '학생에게 남길 메모 (반려 시 필수)',
       rejectNeedsNote: '반려하기 전에 학생에게 보낼 사유를 적어 주세요.',
       decided: function (id, st, fee) { return '신청 #' + id + ' → ' + st + (fee ? ' (' + fee + ' 차감)' : '') + '.'; },
@@ -161,7 +166,7 @@
       stOpen: '処理中(受付・確認中・承認)', stAll: 'すべて', allTypes: 'すべての種類', searchPh: '名前または学籍番号', refresh: '更新', loading: '読み込み中…',
       nRequests: function (n) { return n + '件'; }, noRequests: '申請はありません。', option: '選択項目',
       markReviewing: '確認中にする', approve: '承認', approveCharge: function (p) { return '承認して' + p + 'を引き落とし'; }, approveFree: '引き落とさずに承認', reject: '却下', markDone: '完了にする',
-      sentAt: function (d) { return d + ' 受付'; }, charged: '引き落とし済み', notCharged: 'まだ引き落とされていません', pickReward: '特典を選択', rewardGiven: '付与した特典', rewardNeeded: '先に特典を選んでください。', waived: '料金免除', free: '無料',
+      sentAt: function (d) { return d + ' 受付'; }, charged: '引き落とし済み', notCharged: 'まだ引き落とされていません', pickReward: '特典を選択', rewardGiven: '付与した特典', rewardNeeded: '先に特典を選んでください。', waived: '料金免除', free: '無料', holdTitle: 'HOLD(退寮期限超過)', holdUntil: '本来の退寮日', holdTime: '時間(任意)', holdFee: '追加金額(₱)', holdNotePh: '学生へのメモ(任意)', holdBtn: 'HOLDして追加金額を依頼', holdNeed: '本来の退寮日と追加金額を入力してください。', holdSet: 'HOLDにしました。', holdInfo: function (u, f) { return 'HOLD · 本来の退寮 ' + u + ' · 追加 ' + f; }, holdWait: '学生の回答待ち', holdAccepted: '学生が追加金額に同意', holdOriginal: '学生は本来の日に退寮',
       drvTitle: 'ドライバー', drvName: 'ドライバー名', drvPhone: 'ドライバー電話番号', drvVehicle: '車両 / ナンバー', drvAssign: 'ドライバーを割り当て', drvChange: 'ドライバーを変更', drvSave: 'ドライバーを保存', drvCopy: 'ドライバー用リンクをコピー', drvOpen: 'リアルタイム地図を開く', drvNewLink: '新しいリンク(旧リンクは無効)', drvSaved: '保存しました。リンクをコピーしてドライバーに送ってください(SMS / Viber / WhatsApp)。', drvCopied: 'リンクをコピーしました。', drvNone: 'ドライバー未定。割り当てると学生アプリにドライバー情報と地図が表示されます。', drvMeet: '待ち合わせ場所', noteToStudent: '学生へのメモ:', lastChange: '最終変更:', notePh: '学生へのメモ(却下の場合は必須)',
       rejectNeedsNote: '却下する前に、学生への理由を書いてください。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(' + fee + ' 引き落とし)' : '') + '。'; },
@@ -203,7 +208,7 @@
       stOpen: '處理中(已送出、審核中、已核准)', stAll: '全部', allTypes: '所有類型', searchPh: '姓名或學號', refresh: '重新整理', loading: '載入中…',
       nRequests: function (n) { return n + ' 件申請'; }, noRequests: '沒有申請。', option: '選項',
       markReviewing: '設為審核中', approve: '核准', approveCharge: function (p) { return '核准並扣款 ' + p; }, approveFree: '核准但不扣款', reject: '駁回', markDone: '設為完成',
-      sentAt: function (d) { return d + ' 送出'; }, charged: '已扣款', notCharged: '尚未扣款', pickReward: '選擇優惠', rewardGiven: '提供的優惠', rewardNeeded: '請先選擇優惠。', waived: '費用已免除', free: '免費',
+      sentAt: function (d) { return d + ' 送出'; }, charged: '已扣款', notCharged: '尚未扣款', pickReward: '選擇優惠', rewardGiven: '提供的優惠', rewardNeeded: '請先選擇優惠。', waived: '費用已免除', free: '免費', holdTitle: 'HOLD(超過退宿期限)', holdUntil: '原本退宿日期', holdTime: '時間(選填)', holdFee: '追加金額(₱)', holdNotePh: '給學生的備註(選填)', holdBtn: 'HOLD 並要求追加金額', holdNeed: '請輸入原本退宿日期和追加金額。', holdSet: '已設為 HOLD。', holdInfo: function (u, f) { return 'HOLD · 原本退宿 ' + u + ' · 追加 ' + f; }, holdWait: '等待學生回覆', holdAccepted: '學生同意支付追加金額', holdOriginal: '學生將在原本日期退宿',
       drvTitle: '司機', drvName: '司機姓名', drvPhone: '司機電話', drvVehicle: '車輛 / 車牌', drvAssign: '指派司機', drvChange: '更換司機', drvSave: '儲存司機', drvCopy: '複製司機連結', drvOpen: '開啟即時地圖', drvNewLink: '新連結(舊連結失效)', drvSaved: '已儲存。請複製連結傳給司機(簡訊 / Viber / WhatsApp)。', drvCopied: '已複製司機連結。', drvNone: '尚未指派司機。指派後學生App會顯示司機資訊和即時地圖。', drvMeet: '會合地點', noteToStudent: '給學生的備註:', lastChange: '最後修改:', notePh: '給學生的備註(駁回時必填)',
       rejectNeedsNote: '駁回前請先寫下給學生的理由。',
       decided: function (id, st, fee) { return '申請 #' + id + ' → ' + st + (fee ? '(已扣 ' + fee + ')' : '') + '。'; },
@@ -245,7 +250,7 @@
       stOpen: 'Đang mở (đã gửi, đang xem xét, đã duyệt)', stAll: 'Tất cả', allTypes: 'Mọi loại', searchPh: 'Tên hoặc mã học viên', refresh: 'Làm mới', loading: 'Đang tải…',
       nRequests: function (n) { return n + ' yêu cầu'; }, noRequests: 'Không có yêu cầu.', option: 'Mục chọn',
       markReviewing: 'Chuyển sang xem xét', approve: 'Duyệt', approveCharge: function (p) { return 'Duyệt & trừ ' + p; }, approveFree: 'Duyệt không trừ tiền', reject: 'Từ chối', markDone: 'Đánh dấu hoàn tất',
-      sentAt: function (d) { return 'gửi lúc ' + d; }, charged: 'đã trừ', notCharged: 'chưa trừ', pickReward: 'Chọn ưu đãi', rewardGiven: 'Ưu đãi đã tặng', rewardNeeded: 'Hãy chọn ưu đãi trước.', waived: 'Đã miễn phí', free: 'miễn phí',
+      sentAt: function (d) { return 'gửi lúc ' + d; }, charged: 'đã trừ', notCharged: 'chưa trừ', pickReward: 'Chọn ưu đãi', rewardGiven: 'Ưu đãi đã tặng', rewardNeeded: 'Hãy chọn ưu đãi trước.', waived: 'Đã miễn phí', free: 'miễn phí', holdTitle: 'HOLD (quá hạn trả phòng)', holdUntil: 'Ngày trả phòng ban đầu', holdTime: 'Giờ (tùy chọn)', holdFee: 'Số tiền thêm (₱)', holdNotePh: 'Ghi chú cho học viên (tùy chọn)', holdBtn: 'HOLD và yêu cầu số tiền', holdNeed: 'Nhập ngày trả phòng ban đầu và số tiền thêm.', holdSet: 'Đã HOLD.', holdInfo: function (u, f) { return 'HOLD · trả phòng ban đầu ' + u + ' · thêm ' + f; }, holdWait: 'Đang chờ học viên', holdAccepted: 'Học viên đồng ý trả thêm', holdOriginal: 'Học viên sẽ trả phòng đúng ngày ban đầu',
       drvTitle: 'Tài xế', drvName: 'Tên tài xế', drvPhone: 'SĐT tài xế', drvVehicle: 'Xe / biển số', drvAssign: 'Phân công tài xế', drvChange: 'Đổi tài xế', drvSave: 'Lưu tài xế', drvCopy: 'Sao chép link tài xế', drvOpen: 'Mở bản đồ trực tiếp', drvNewLink: 'Link mới (link cũ hết hiệu lực)', drvSaved: 'Đã lưu. Sao chép link và gửi cho tài xế (SMS / Viber / WhatsApp).', drvCopied: 'Đã sao chép link tài xế.', drvNone: 'Chưa có tài xế. Sau khi phân công, học viên sẽ thấy tài xế và bản đồ trực tiếp.', drvMeet: 'Điểm hẹn', noteToStudent: 'Ghi chú cho học viên:', lastChange: 'Thay đổi cuối bởi', notePh: 'Ghi chú cho học viên (bắt buộc khi từ chối)',
       rejectNeedsNote: 'Hãy ghi lý do cho học viên trước khi từ chối.',
       decided: function (id, st, fee) { return 'Yêu cầu #' + id + ' → ' + st + (fee ? ' (đã trừ ' + fee + ')' : '') + '.'; },
@@ -287,7 +292,7 @@
       stOpen: 'Открытые (отправлены, на рассмотрении, одобрены)', stAll: 'Все', allTypes: 'Все типы', searchPh: 'Имя или номер студента', refresh: 'Обновить', loading: 'Загрузка…',
       nRequests: function (n) { return 'Заявок: ' + n; }, noRequests: 'Заявок нет.', option: 'Вариант',
       markReviewing: 'На рассмотрение', approve: 'Одобрить', approveCharge: function (p) { return 'Одобрить и списать ' + p; }, approveFree: 'Одобрить без списания', reject: 'Отклонить', markDone: 'Выполнено',
-      sentAt: function (d) { return 'отправлено ' + d; }, charged: 'списано', notCharged: 'ещё не списано', pickReward: 'Выберите бонус', rewardGiven: 'Выданный бонус', rewardNeeded: 'Сначала выберите бонус.', waived: 'Плата отменена', free: 'бесплатно',
+      sentAt: function (d) { return 'отправлено ' + d; }, charged: 'списано', notCharged: 'ещё не списано', pickReward: 'Выберите бонус', rewardGiven: 'Выданный бонус', rewardNeeded: 'Сначала выберите бонус.', waived: 'Плата отменена', free: 'бесплатно', holdTitle: 'HOLD (позже срока выезда)', holdUntil: 'Исходная дата выезда', holdTime: 'Время (необязательно)', holdFee: 'Доплата (₱)', holdNotePh: 'Сообщение студенту (необязательно)', holdBtn: 'HOLD и запросить доплату', holdNeed: 'Укажите исходную дату выезда и сумму доплаты.', holdSet: 'Поставлено на HOLD.', holdInfo: function (u, f) { return 'HOLD · исходный выезд ' + u + ' · доплата ' + f; }, holdWait: 'Ждём ответа студента', holdAccepted: 'Студент согласился доплатить', holdOriginal: 'Студент выедет в исходную дату',
       drvTitle: 'Водитель', drvName: 'Имя водителя', drvPhone: 'Телефон водителя', drvVehicle: 'Машина / номер', drvAssign: 'Назначить водителя', drvChange: 'Сменить водителя', drvSave: 'Сохранить', drvCopy: 'Копировать ссылку водителя', drvOpen: 'Открыть карту', drvNewLink: 'Новая ссылка (старая перестанет работать)', drvSaved: 'Сохранено. Скопируйте ссылку и отправьте водителю (SMS / Viber / WhatsApp).', drvCopied: 'Ссылка скопирована.', drvNone: 'Водитель не назначен. После назначения студент увидит водителя и карту.', drvMeet: 'Место встречи', noteToStudent: 'Сообщение студенту:', lastChange: 'Последнее изменение:', notePh: 'Сообщение студенту (обязательно при отклонении)',
       rejectNeedsNote: 'Перед отклонением напишите причину для студента.',
       decided: function (id, st, fee) { return 'Заявка #' + id + ' → ' + st + (fee ? ' (списано ' + fee + ')' : '') + '.'; },
@@ -416,7 +421,7 @@
     var d = TYPES[r.type] || { en: r.type };
     var p = r.payload || {};
     var order = ((TYPES[r.type] || {}).fields || []).map(function (f) { return f.name; });
-    var rows = Object.keys(p).filter(function (k) { return k !== 'item' && k !== 'feeWaived' && k !== 'feeWaivedBy' && k !== 'reward' && k !== 'rewardBy'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) {
+    var rows = Object.keys(p).filter(function (k) { return k !== 'item' && k !== 'feeWaived' && k !== 'feeWaivedBy' && k !== 'reward' && k !== 'rewardBy' && k !== 'hold'; }).sort(function (x, y) { return order.indexOf(x) - order.indexOf(y); }).map(function (k) {
       var fd = fieldDef(r.type, k);
       // Attachments live in private storage: a button fetches a short-lived link.
       // Links (review link): clickable; the server only accepts http(s) links.
@@ -428,12 +433,15 @@
     var rw = p.reward && d.rewards && d.rewards.filter(function (o) { return o.value === p.reward; })[0];
     if (rw) rows.push('<dt>' + esc(t('rewardGiven')) + '</dt><dd><b>' + esc(L(rw)) + '</b>' + (p.rewardBy ? ' (' + esc(p.rewardBy) + ')' : '') + '</dd>');
     var next = { submitted: ['reviewing', 'approved', 'rejected'], reviewing: ['approved', 'rejected'], approved: ['done'] }[r.status] || [];
+    var hd = p.hold;
+    if (hd && !hd.choice) next = next.filter(function (s) { return s !== 'approved'; });
     var label = { reviewing: t('markReviewing'), approved: r.fee ? t('approveCharge')(peso(r.fee)) : t('approve'), rejected: t('reject'), done: t('markDone') };
     return '<article class="card reqcard"><div class="head"><b>' + esc(L(d)) + '</b><span class="pill ' + esc(r.status) + '">' + esc(statusName(r.status)) + '</span></div>' +
       '<div class="small"><b>' + esc(r.name) + '</b> · ' + esc(r.studentId) + ' · ' + esc(r.campus) + '</div>' +
       '<div class="small muted">#' + r.id + ' · ' + esc(t('sentAt')(r.created)) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span> ' + esc(r.charged ? t('charged') : t('notCharged')) : p.feeWaived ? ' · <s>' + esc(peso(p.feeWaived)) + '</s> ' + esc(t('waived')) + (p.feeWaivedBy ? ' (' + esc(p.feeWaivedBy) + ')' : '') : ' · ' + esc(t('free'))) + '</div>' +
       '<dl>' + rows.join('') + '</dl>' +
       (r.staffNote ? '<div class="note"><b>' + esc(t('noteToStudent')) + '</b> ' + esc(r.staffNote) + (r.handledBy ? ' — ' + esc(r.handledBy) + ' ' + esc(r.handled) : '') + '</div>' : (r.handledBy ? '<div class="small muted" style="margin-top:6px">' + esc(t('lastChange')) + ' ' + esc(r.handledBy) + ' ' + esc(r.handled) + '</div>' : '')) +
+      holdAdmin(d, r) +
       rideAdmin(r) +
       (next.length ? '<div class="act">' +
         // Review reward: the office picks the reward before approving.
@@ -443,6 +451,22 @@
         next.map(function (s) { return '<button type="button" class="btn small' + (s === 'rejected' ? ' danger' : s === 'reviewing' ? ' ghost' : '') + '" data-decide="' + r.id + '" data-status="' + s + '">' + esc(label[s]) + '</button>' +
           (s === 'approved' && r.fee && !r.charged ? '<button type="button" class="btn small ghost" data-decide="' + r.id + '" data-status="approved" data-waive="1">' + esc(t('approveFree')) + '</button>' : ''); }).join('') +
       '</div></div>' : '') + '</article>';
+  }
+
+  // Checkout HOLD: the date asked for is past the checkout deadline. The office writes the deadline and the
+  // extra amount; the student answers in the app (pay from e-money on approval, or check out by the deadline).
+  function holdAdmin(d, r) {
+    if (!d.hold) return '';
+    var h = (r.payload || {}).hold;
+    var info = h ? '<div class="note' + (h.choice ? ' ok' : '') + '" style="margin-top:8px"><b>' + esc(t('holdInfo')(h.until + (h.untilTime ? ' ' + h.untilTime : ''), peso(h.fee))) + '</b>' + (h.by ? ' (' + esc(h.by) + ')' : '') +
+      '<br>' + esc(h.choice === 'accept' ? t('holdAccepted') : h.choice === 'original' ? t('holdOriginal') : t('holdWait')) + '</div>' : '';
+    if (['submitted', 'reviewing'].indexOf(r.status) < 0 || r.charged) return info;
+    return info + '<details class="holdbox"><summary>' + esc(t('holdTitle')) + '</summary>' +
+      '<div class="row"><label class="small">' + esc(t('holdUntil')) + '<input class="input" type="date" id="hu' + r.id + '" value="' + esc(h ? h.until : '') + '"></label>' +
+      '<label class="small">' + esc(t('holdTime')) + '<input class="input" type="time" id="ht' + r.id + '" value="' + esc(h && h.untilTime ? h.untilTime : '') + '"></label>' +
+      '<label class="small">' + esc(t('holdFee')) + '<input class="input" type="number" min="1" step="1" inputmode="numeric" id="hf' + r.id + '" value="' + esc(h ? h.fee : '') + '"></label></div>' +
+      '<textarea class="input" id="hn' + r.id + '" maxlength="500" placeholder="' + esc(t('holdNotePh')) + '">' + esc(h && h.note ? h.note : '') + '</textarea>' +
+      '<div class="row"><button type="button" class="btn small" data-hold="' + r.id + '">' + esc(t('holdBtn')) + '</button></div></details>';
   }
 
   // Airport pickup / drop-off: driver + private driver link (/campus/ride.html#d=...).
@@ -803,6 +827,15 @@
       return api('GET', '/api/campus-admin/requests/' + b.getAttribute('data-file') + '/file?field=' + encodeURIComponent(b.getAttribute('data-field')))
         .then(function (d) { if (win) win.location = d.url; else location.href = d.url; })
         .catch(function (err) { if (win) win.close(); flash(err.message); });
+    }
+    if (b.hasAttribute('data-hold')) {
+      var hid = b.getAttribute('data-hold');
+      var hu = document.getElementById('hu' + hid).value, hf = document.getElementById('hf' + hid).value;
+      if (!hu || !(Number(hf) > 0)) return flash(t('holdNeed'));
+      b.disabled = true;
+      return api('POST', '/api/campus-admin/requests/' + hid + '/hold', {
+        until: hu, untilTime: document.getElementById('ht' + hid).value || undefined, fee: Number(hf), note: document.getElementById('hn' + hid).value,
+      }).then(function () { flash(t('holdSet'), true); loadRequests(); }).catch(function (err) { b.disabled = false; flash(err.message); });
     }
     if (b.hasAttribute('data-decide')) {
       var rid = b.getAttribute('data-decide'), st = b.getAttribute('data-status');
