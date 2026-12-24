@@ -1541,6 +1541,7 @@ function pick(def, body, creating) {
     if (body[k] === undefined) continue;
     const v = body[k];
     row[k] = v === "" ? null : typeof v === "string" ? clean(v, 4000) : v;
+    if (k === "sort" && (row[k] == null || !Number.isFinite(Number(row[k])))) row[k] = 0; // empty order box -> 0 (column is NOT NULL)
   }
   if (creating) for (const k of def.required) if (!row[k]) throw httpError(400, `${k} is required.`);
   if (row.fee != null && !(Number(row.fee) >= 0)) throw httpError(400, "fee must be 0 or more.");
