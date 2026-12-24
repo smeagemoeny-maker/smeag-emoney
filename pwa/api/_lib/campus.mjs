@@ -1086,8 +1086,11 @@ const HK_SLOT_TAKEN = "Someone already booked that time. Please choose another t
 const hkKey = (p) => `${p.campus}|${p.date}|${p.slot}`;
 // Slots already booked on these days, as "campus|date|slot" keys (never who booked them).
 async function hkTaken(days) {
+  return new Set((await hkBooked(days)).map(hkKey));
+}
+async function hkBooked(days) {
   const rows = await rest(`campus_requests?select=payload&type=eq.cleaning&status=in.(${HK_LIVE.join(",")})&payload->>date=in.(${days.join(",")})&limit=5000`);
-  return new Set(rows.map((r) => r.payload || {}).filter((p) => p.campus && p.slot).map(hkKey));
+  return rows.map((r) => r.payload || {}).filter((p) => p.campus && p.slot);
 }
 
 const HK_SLOT_CLOSED = "Housekeeping is not available at that time (holiday). Please choose another time.";
@@ -1146,11 +1149,14 @@ async function hkClosed(days) {
 }
 
 // GET /api/campus/housekeeping: next week's days, whether booking is open, the slots already taken
-// and the slots the office closed.
+// and the slots the office closed. rooms: the room number of each taken slot (for the week table in the
+// app); never the student's name.
 export async function housekeeping() {
   const week = hkWeek();
-  const [taken, closed] = await Promise.all([hkTaken(week.days), hkClosed(week.days)]);
-  return { ...week, taken: [...taken], closed: [...closed] };
+  const [booked, closed] = await Promise.all([hkBooked(week.days), hkClosed(week.days)]);
+  const rooms = {};
+  for (const p of booked) rooms[hkKey(p)] = clean(p.room, 10);
+  return { ...week, taken: Object.keys(rooms), rooms, closed: [...closed] };
 }
 
 // ---------- file attachments (private Supabase Storage bucket; staff open them through signed links) ----------
