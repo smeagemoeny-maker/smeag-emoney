@@ -622,6 +622,17 @@ const HK_ALREADY = tx(
 const HK_CLOSED_SLOT = tx("closed", "불가", "受付不可", "不開放", "đóng", "недоступно", "不开放", "cerrado");
 const HK_TAKEN = tx("booked", "예약됨", "予約済み", "已預約", "đã đặt", "занято", "已预约", "reservado");
 
+// Activities: cash only. Nothing is taken from e-money; the student pays at Office 7.
+const ACTIVITY_CASH_NOTE = tx(
+  "Activities are paid in cash only (no e-money). Please pay the fee in cash at Office 7.",
+  "액티비티는 현금 결제만 가능합니다 (이머니 차감 없음). 7번 오피스에 현금으로 납부해 주세요.",
+  "アクティビティは現金払いのみです(Eマネー不可)。7番オフィスで現金でお支払いください。",
+  "活動僅限現金付款(不從電子錢包扣款)。請到7號辦公室以現金繳費。",
+  "Hoạt động chỉ thanh toán bằng tiền mặt (không trừ ví điện tử). Vui lòng nộp tiền mặt tại Văn phòng số 7.",
+  "Активности оплачиваются только наличными (не с e-money). Оплатите наличными в офисе № 7.",
+  "活动仅限现金付款(不从电子钱包扣款)。请到7号办公室以现金缴费。",
+  "Las actividades se pagan solo en efectivo (no con e-money). Paga en efectivo en la Oficina 7.",
+);
 // Room change: a flat ₱500, charged on approval (staff can approve without charging it).
 const ROOM_CHANGE_FEE = 500;
 const ROOM_CHANGE_NOTE = tx(
@@ -691,6 +702,7 @@ const STAYOUT_WEEKDAY_NOTE = tx(
 export const REQUEST_TYPES = {
   activity: {
     group: "life", en: "Activity sign-up", ko: "액티비티 신청", catalog: "activity",
+    cash: true, intro: [ACTIVITY_CASH_NOTE], // paid in cash at Office 7: never charged from e-money
     fields: [f("note", "textarea", "Anything we should know?", "전달할 내용", optional)],
   },
   room_change: {
@@ -1071,7 +1083,8 @@ export async function submitRequest({ person }, { type, catalogId, payload, clie
     data.item = { id: item.id, title_en: item.title_en, title_ko: item.title_ko, fee: num(item.fee), feeUnit: item.fee_unit, startsAt: phDateTime(item.starts_at) };
   }
 
-  const fee = feeFor(type, item, data);
+  let fee = feeFor(type, item, data);
+  if (def.cash) { if (fee > 0) data.cashFee = fee; fee = 0; } // cash at the office: no e-money hold or charge
   const row = await rest("rpc/campus_submit_request", {
     method: "POST",
     body: { p_person_id: person.id, p_type: type, p_catalog_id: item?.id ?? null, p_payload: data, p_fee: fee, p_client_key: key },

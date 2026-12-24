@@ -49,7 +49,7 @@
       newRequest: 'New request', myRequests: 'My requests', send: 'Send request', sending: 'Sending…', sent: 'Request sent',
       fee: 'Fee', free: 'Free', total: 'Charged on approval', notEnough: 'Not enough e-money for this request.',
       chooseOption: 'Choose one', pickFile: 'Choose a photo or PDF', uploading: 'Uploading…', fileTooBig: 'The file is too large (max 3 MB).', removeFile: 'Remove', option: 'Option', noOptions: 'No options are open right now. Ask the office.', cancelReq: 'Cancel request', holdPill: 'HOLD', holdMsg: function (u, d, f) { return 'Your checkout deadline is ' + u + '. To stay until ' + d + ', there is an extra charge of ' + f + '.'; }, holdAccept: function (f) { return 'Pay ' + f + ' and stay'; }, holdOriginalBtn: 'Check out by the deadline', holdAcceptedMsg: function (f) { return 'You agreed to pay the extra amount. ' + f + ' will be taken from your e-money when the office approves.'; }, holdOriginalMsg: function (u) { return 'You will check out by the deadline (' + u + '). No extra charge.'; }, cancelled: 'Request cancelled',
-      hkGrid: 'Next week (room numbers)', hkGridHint: 'Tap an empty time to choose it.', hkMine: 'Mine', reviewCta: 'Write a review, get a reward', reviewSend: 'Send your review link', closedNow: 'Not available now', needsFirst: 'Needs an approved', staffSays: 'Office note', paidTag: 'Paid', chargedNote: 'Charged from e-money', feeWaived: 'No charge (waived)',
+      hkGrid: 'Next week (room numbers)', hkGridHint: 'Tap an empty time to choose it.', hkMine: 'Mine', reviewCta: 'Write a review, get a reward', reviewSend: 'Send your review link', closedNow: 'Not available now', needsFirst: 'Needs an approved', staffSays: 'Office note', paidTag: 'Paid', cashPay: 'Pay in cash at Office 7', cashTag: 'Cash', chargedNote: 'Charged from e-money', feeWaived: 'No charge (waived)',
       noScores: 'No mock test scores yet. They appear here after the academic office uploads them.', overall: 'Overall',
       listening: 'Listening', reading: 'Reading', writing: 'Writing', speaking: 'Speaking',
       botHello: 'Hi! I am SMEAG Bot. Ask me about e-money, requests, pickups, scores or school rules.',
@@ -88,7 +88,7 @@
       newRequest: '새 신청', myRequests: '내 신청 내역', send: '신청하기', sending: '보내는 중…', sent: '신청했습니다',
       fee: '금액', free: '무료', total: '승인 시 차감', notEnough: '이머니 잔액이 부족합니다.',
       chooseOption: '선택하세요', pickFile: '사진 또는 PDF 선택', uploading: '올리는 중…', fileTooBig: '파일이 너무 큽니다 (최대 3MB).', removeFile: '삭제', option: '선택 항목', noOptions: '지금 신청할 수 있는 항목이 없습니다. 오피스에 문의하세요.', cancelReq: '신청 취소', holdPill: 'HOLD', holdMsg: function (u, d, f) { return '퇴실 기한은 ' + u + '까지예요. 신청한 날짜(' + d + ')까지 머물려면 추가 금액 ' + f + '이 있어요.'; }, holdAccept: function (f) { return f + ' 내고 머물기'; }, holdOriginalBtn: '기한까지 퇴실하기', holdAcceptedMsg: function (f) { return '추가 금액에 동의했어요. 오피스가 승인하면 이머니에서 ' + f + '이 빠져요.'; }, holdOriginalMsg: function (u) { return '기한(' + u + ')까지 퇴실하기로 했어요. 추가 금액은 없어요.'; }, cancelled: '신청을 취소했습니다',
-      hkGrid: '다음 주 예약 현황 (방 번호)', hkGridHint: '빈 칸을 누르면 그 날짜와 시간이 선택됩니다.', hkMine: '내 예약', reviewCta: '리뷰 쓰고 혜택 받기', reviewSend: '리뷰 링크 올리기', closedNow: '현재 신청불가', needsFirst: '먼저 승인 필요:', staffSays: '오피스 메모', paidTag: '결제됨', chargedNote: '이머니에서 차감됨', feeWaived: '추가비용 면제',
+      hkGrid: '다음 주 예약 현황 (방 번호)', hkGridHint: '빈 칸을 누르면 그 날짜와 시간이 선택됩니다.', hkMine: '내 예약', reviewCta: '리뷰 쓰고 혜택 받기', reviewSend: '리뷰 링크 올리기', closedNow: '현재 신청불가', needsFirst: '먼저 승인 필요:', staffSays: '오피스 메모', paidTag: '결제됨', cashPay: '7번 오피스에 현금 납부', cashTag: '현금', chargedNote: '이머니에서 차감됨', feeWaived: '추가비용 면제',
       noScores: '아직 모의고사 점수가 없습니다. 학업 오피스가 올리면 여기에 표시됩니다.', overall: '종합',
       listening: '리스닝', reading: '리딩', writing: '라이팅', speaking: '스피킹',
       botHello: '안녕하세요! SMEAG 봇입니다. 이머니, 신청, 픽업, 점수, 학교 규정에 대해 물어보세요.',
@@ -123,7 +123,7 @@
       newRequest: '新しい申請', myRequests: '自分の申請', send: '申請する', sending: '送信中…', sent: '申請しました',
       fee: '料金', free: '無料', total: '承認時に引き落とし', notEnough: 'この申請にはEマネーが足りません。',
       chooseOption: '選んでください', pickFile: '写真またはPDFを選択', uploading: 'アップロード中…', fileTooBig: 'ファイルが大きすぎます(最大3MB)。', removeFile: '削除', option: '選択項目', noOptions: '今申請できる項目はありません。オフィスに聞いてください。', cancelReq: '申請を取り消す', holdPill: 'HOLD', holdMsg: function (u, d, f) { return '退寮期限は ' + u + ' です。申請した日(' + d + ')まで滞在するには追加料金 ' + f + ' がかかります。'; }, holdAccept: function (f) { return f + ' を払って滞在'; }, holdOriginalBtn: '期限までに退寮する', holdAcceptedMsg: function (f) { return '追加料金に同意しました。オフィスが承認するとEマネーから ' + f + ' が引き落とされます。'; }, holdOriginalMsg: function (u) { return '期限(' + u + ')までに退寮します。追加料金はありません。'; }, cancelled: '申請を取り消しました',
-      hkGrid: '来週の予約状況(部屋番号)', hkGridHint: '空いている時間を押すと、その日時が選ばれます。', hkMine: '自分', reviewCta: 'レビューを書いて特典をもらう', reviewSend: 'レビューのリンクを送る', closedNow: '現在受付停止中', needsFirst: '先に承認が必要:', staffSays: 'オフィスのメモ', paidTag: '支払い済み', chargedNote: 'Eマネーから引き落とし', feeWaived: '料金免除',
+      hkGrid: '来週の予約状況(部屋番号)', hkGridHint: '空いている時間を押すと、その日時が選ばれます。', hkMine: '自分', reviewCta: 'レビューを書いて特典をもらう', reviewSend: 'レビューのリンクを送る', closedNow: '現在受付停止中', needsFirst: '先に承認が必要:', staffSays: 'オフィスのメモ', paidTag: '支払い済み', cashPay: '7番オフィスで現金払い', cashTag: '現金', chargedNote: 'Eマネーから引き落とし', feeWaived: '料金免除',
       noScores: 'まだ模試のスコアはありません。学業オフィスがアップロードするとここに表示されます。', overall: '総合',
       listening: 'リスニング', reading: 'リーディング', writing: 'ライティング', speaking: 'スピーキング',
       botHello: 'こんにちは!SMEAG Botです。Eマネー、申請、送迎、スコア、学校のルールについて聞いてください。',
@@ -158,7 +158,7 @@
       newRequest: '新申請', myRequests: '我的申請', send: '送出申請', sending: '送出中…', sent: '已送出申請',
       fee: '費用', free: '免費', total: '核准時扣款', notEnough: '電子錢包餘額不足。',
       chooseOption: '請選擇', pickFile: '選擇照片或PDF', uploading: '上傳中…', fileTooBig: '檔案太大(最大3MB)。', removeFile: '刪除', option: '選項', noOptions: '目前沒有可申請的項目，請洽辦公室。', cancelReq: '取消申請', holdPill: 'HOLD', holdMsg: function (u, d, f) { return '退宿期限是 ' + u + '。若要住到申請的日期(' + d + '),需追加 ' + f + '。'; }, holdAccept: function (f) { return '支付 ' + f + ' 並續住'; }, holdOriginalBtn: '在期限前退宿', holdAcceptedMsg: function (f) { return '你已同意追加金額。辦公室核准後會從 E-money 扣除 ' + f + '。'; }, holdOriginalMsg: function (u) { return '你將在期限(' + u + ')前退宿,不需追加金額。'; }, cancelled: '已取消申請',
-      hkGrid: '下週預約狀況(房號)', hkGridHint: '點空白時段即可選擇該日期與時間。', hkMine: '我的', reviewCta: '寫評論領優惠', reviewSend: '上傳評論連結', closedNow: '目前暫停申請', needsFirst: '需要先核准:', staffSays: '辦公室備註', paidTag: '已付款', chargedNote: '已從電子錢包扣款', feeWaived: '費用已免除',
+      hkGrid: '下週預約狀況(房號)', hkGridHint: '點空白時段即可選擇該日期與時間。', hkMine: '我的', reviewCta: '寫評論領優惠', reviewSend: '上傳評論連結', closedNow: '目前暫停申請', needsFirst: '需要先核准:', staffSays: '辦公室備註', paidTag: '已付款', cashPay: '到7號辦公室現金繳費', cashTag: '現金', chargedNote: '已從電子錢包扣款', feeWaived: '費用已免除',
       noScores: '目前還沒有模擬考成績，學術辦公室上傳後會顯示在這裡。', overall: '總分',
       listening: '聽力', reading: '閱讀', writing: '寫作', speaking: '口說',
       botHello: '你好!我是SMEAG Bot。可以問我電子錢包、申請、接送、成績或校規的問題。',
@@ -193,7 +193,7 @@
       newRequest: 'Yêu cầu mới', myRequests: 'Yêu cầu của tôi', send: 'Gửi yêu cầu', sending: 'Đang gửi…', sent: 'Đã gửi yêu cầu',
       fee: 'Phí', free: 'Miễn phí', total: 'Trừ khi được duyệt', notEnough: 'Không đủ tiền trong ví cho yêu cầu này.',
       chooseOption: 'Chọn một mục', pickFile: 'Chọn ảnh hoặc PDF', uploading: 'Đang tải lên…', fileTooBig: 'Tệp quá lớn (tối đa 3MB).', removeFile: 'Xóa', option: 'Mục chọn', noOptions: 'Hiện chưa có mục nào. Hãy hỏi văn phòng.', cancelReq: 'Hủy yêu cầu', holdPill: 'HOLD', holdMsg: function (u, d, f) { return 'Hạn trả phòng của bạn là ' + u + '. Để ở đến ' + d + ', cần trả thêm ' + f + '.'; }, holdAccept: function (f) { return 'Trả ' + f + ' và ở lại'; }, holdOriginalBtn: 'Trả phòng đúng hạn', holdAcceptedMsg: function (f) { return 'Bạn đã đồng ý trả thêm. ' + f + ' sẽ bị trừ từ e-money khi văn phòng duyệt.'; }, holdOriginalMsg: function (u) { return 'Bạn sẽ trả phòng đúng hạn (' + u + '). Không mất thêm tiền.'; }, cancelled: 'Đã hủy yêu cầu',
-      hkGrid: 'Lịch đặt tuần sau (số phòng)', hkGridHint: 'Nhấn vào ô trống để chọn ngày giờ đó.', hkMine: 'Của tôi', reviewCta: 'Viết đánh giá, nhận ưu đãi', reviewSend: 'Gửi link đánh giá', closedNow: 'Tạm ngưng đăng ký', needsFirst: 'Cần được duyệt trước:', staffSays: 'Ghi chú của văn phòng', paidTag: 'Đã thanh toán', chargedNote: 'Đã trừ từ ví điện tử', feeWaived: 'Đã miễn phí',
+      hkGrid: 'Lịch đặt tuần sau (số phòng)', hkGridHint: 'Nhấn vào ô trống để chọn ngày giờ đó.', hkMine: 'Của tôi', reviewCta: 'Viết đánh giá, nhận ưu đãi', reviewSend: 'Gửi link đánh giá', closedNow: 'Tạm ngưng đăng ký', needsFirst: 'Cần được duyệt trước:', staffSays: 'Ghi chú của văn phòng', paidTag: 'Đã thanh toán', cashPay: 'Nộp tiền mặt tại Văn phòng số 7', cashTag: 'Tiền mặt', chargedNote: 'Đã trừ từ ví điện tử', feeWaived: 'Đã miễn phí',
       noScores: 'Chưa có điểm thi thử. Điểm sẽ hiện ở đây sau khi phòng học vụ tải lên.', overall: 'Tổng',
       listening: 'Nghe', reading: 'Đọc', writing: 'Viết', speaking: 'Nói',
       botHello: 'Xin chào! Mình là SMEAG Bot. Hãy hỏi mình về ví điện tử, yêu cầu, đưa đón, điểm số hoặc nội quy.',
@@ -228,7 +228,7 @@
       newRequest: 'Новая заявка', myRequests: 'Мои заявки', send: 'Отправить заявку', sending: 'Отправка…', sent: 'Заявка отправлена',
       fee: 'Стоимость', free: 'Бесплатно', total: 'Списывается при одобрении', notEnough: 'Недостаточно e-money для этой заявки.',
       chooseOption: 'Выберите', pickFile: 'Выберите фото или PDF', uploading: 'Загрузка…', fileTooBig: 'Файл слишком большой (макс. 3 МБ).', removeFile: 'Удалить', option: 'Вариант', noOptions: 'Сейчас нет доступных вариантов. Спросите в офисе.', cancelReq: 'Отменить заявку', holdPill: 'HOLD', holdMsg: function (u, d, f) { return 'Ваш срок выезда — ' + u + '. Чтобы остаться до ' + d + ', нужна доплата ' + f + '.'; }, holdAccept: function (f) { return 'Доплатить ' + f + ' и остаться'; }, holdOriginalBtn: 'Выехать в срок', holdAcceptedMsg: function (f) { return 'Вы согласились на доплату. ' + f + ' спишут с e-money, когда офис одобрит.'; }, holdOriginalMsg: function (u) { return 'Вы выедете в срок (' + u + '). Доплаты нет.'; }, cancelled: 'Заявка отменена',
-      hkGrid: 'Брони на следующую неделю (номера комнат)', hkGridHint: 'Нажмите на свободное время, чтобы выбрать его.', hkMine: 'Моя', reviewCta: 'Напишите отзыв и получите бонус', reviewSend: 'Отправить ссылку на отзыв', closedNow: 'Сейчас недоступно', needsFirst: 'Сначала нужно одобрение:', staffSays: 'Заметка офиса', paidTag: 'Оплачено', chargedNote: 'Списано с e-money', feeWaived: 'Плата отменена',
+      hkGrid: 'Брони на следующую неделю (номера комнат)', hkGridHint: 'Нажмите на свободное время, чтобы выбрать его.', hkMine: 'Моя', reviewCta: 'Напишите отзыв и получите бонус', reviewSend: 'Отправить ссылку на отзыв', closedNow: 'Сейчас недоступно', needsFirst: 'Сначала нужно одобрение:', staffSays: 'Заметка офиса', paidTag: 'Оплачено', cashPay: 'Оплата наличными в офисе № 7', cashTag: 'Наличные', chargedNote: 'Списано с e-money', feeWaived: 'Плата отменена',
       noScores: 'Баллов пробных тестов пока нет. Они появятся здесь после загрузки учебным офисом.', overall: 'Итог',
       listening: 'Аудирование', reading: 'Чтение', writing: 'Письмо', speaking: 'Говорение',
       botHello: 'Привет! Я SMEAG Bot. Спрашивайте о e-money, заявках, трансферах, баллах и правилах школы.',
@@ -263,7 +263,7 @@
       newRequest: '新申请', myRequests: '我的申请', send: '提交申请', sending: '提交中…', sent: '已提交申请',
       fee: '费用', free: '免费', total: '批准时扣款', notEnough: '电子钱包余额不足。',
       chooseOption: '请选择', pickFile: '选择照片或PDF', uploading: '上传中…', fileTooBig: '文件太大(最大3MB)。', removeFile: '删除', option: '选项', noOptions: '目前没有可申请的项目，请咨询办公室。', cancelReq: '取消申请', holdPill: 'HOLD', holdMsg: function (u, d, f) { return '退宿期限是 ' + u + '。若要住到申请的日期(' + d + '),需追加 ' + f + '。'; }, holdAccept: function (f) { return '支付 ' + f + ' 并续住'; }, holdOriginalBtn: '在期限前退宿', holdAcceptedMsg: function (f) { return '你已同意追加金额。办公室批准后会从 E-money 扣除 ' + f + '。'; }, holdOriginalMsg: function (u) { return '你将在期限(' + u + ')前退宿,不需追加金额。'; }, cancelled: '已取消申请',
-      hkGrid: '下周预约情况(房号)', hkGridHint: '点空白时段即可选择该日期和时间。', hkMine: '我的', reviewCta: '写评论领优惠', reviewSend: '上传评论链接', closedNow: '目前暂停申请', needsFirst: '需要先批准:', staffSays: '办公室备注', paidTag: '已付款', chargedNote: '已从电子钱包扣款', feeWaived: '费用已免除',
+      hkGrid: '下周预约情况(房号)', hkGridHint: '点空白时段即可选择该日期和时间。', hkMine: '我的', reviewCta: '写评论领优惠', reviewSend: '上传评论链接', closedNow: '目前暂停申请', needsFirst: '需要先批准:', staffSays: '办公室备注', paidTag: '已付款', cashPay: '到7号办公室现金缴费', cashTag: '现金', chargedNote: '已从电子钱包扣款', feeWaived: '费用已免除',
       noScores: '还没有模拟考成绩，学术办公室上传后会显示在这里。', overall: '总分',
       listening: '听力', reading: '阅读', writing: '写作', speaking: '口语',
       botHello: '你好!我是SMEAG Bot。可以问我电子钱包、申请、接送、成绩或校规的问题。',
@@ -298,7 +298,7 @@
       newRequest: 'Nueva solicitud', myRequests: 'Mis solicitudes', send: 'Enviar solicitud', sending: 'Enviando…', sent: 'Solicitud enviada',
       fee: 'Precio', free: 'Gratis', total: 'Se cobra al aprobarse', notEnough: 'No tienes suficiente e-money para esta solicitud.',
       chooseOption: 'Elige una', pickFile: 'Elige una foto o un PDF', uploading: 'Subiendo…', fileTooBig: 'El archivo es demasiado grande (máx. 3 MB).', removeFile: 'Quitar', option: 'Opción', noOptions: 'Ahora no hay opciones disponibles. Pregunta en la oficina.', cancelReq: 'Cancelar solicitud', holdPill: 'HOLD', holdMsg: function (u, d, f) { return 'Tu fecha límite de salida es ' + u + '. Para quedarte hasta ' + d + ' hay un cargo extra de ' + f + '.'; }, holdAccept: function (f) { return 'Pagar ' + f + ' y quedarme'; }, holdOriginalBtn: 'Salir en la fecha límite', holdAcceptedMsg: function (f) { return 'Aceptaste el cargo extra. Se descontarán ' + f + ' de tu e-money cuando la oficina lo apruebe.'; }, holdOriginalMsg: function (u) { return 'Saldrás en la fecha límite (' + u + '). Sin cargo extra.'; }, cancelled: 'Solicitud cancelada',
-      hkGrid: 'Reservas de la próxima semana (n.º de habitación)', hkGridHint: 'Toca un horario libre para elegirlo.', hkMine: 'Mía', reviewCta: 'Escribe una reseña y recibe un beneficio', reviewSend: 'Enviar enlace de la reseña', closedNow: 'No disponible ahora', needsFirst: 'Primero necesitas aprobación de:', staffSays: 'Nota de la oficina', paidTag: 'Pagado', chargedNote: 'Cobrado del e-money', feeWaived: 'Sin cargo (exento)',
+      hkGrid: 'Reservas de la próxima semana (n.º de habitación)', hkGridHint: 'Toca un horario libre para elegirlo.', hkMine: 'Mía', reviewCta: 'Escribe una reseña y recibe un beneficio', reviewSend: 'Enviar enlace de la reseña', closedNow: 'No disponible ahora', needsFirst: 'Primero necesitas aprobación de:', staffSays: 'Nota de la oficina', paidTag: 'Pagado', cashPay: 'Paga en efectivo en la Oficina 7', cashTag: 'Efectivo', chargedNote: 'Cobrado del e-money', feeWaived: 'Sin cargo (exento)',
       noScores: 'Todavía no hay notas de exámenes de práctica. Aparecerán aquí cuando la oficina académica las suba.', overall: 'Total',
       listening: 'Comprensión auditiva', reading: 'Lectura', writing: 'Escritura', speaking: 'Expresión oral',
       botHello: '¡Hola! Soy SMEAG Bot. Pregúntame sobre e-money, solicitudes, traslados, notas o normas de la escuela.',
@@ -703,7 +703,7 @@
     var canCancel = r.status === 'submitted' || r.status === 'reviewing';
     var holdWaiting = r.status === 'reviewing' && p.hold && !p.hold.choice;
     return '<article class="card reqcard"><div class="head"><b>' + esc(L(d)) + '</b><span class="pill ' + esc(r.status) + '">' + esc(statusLabel(r.status)) + '</span></div>' +
-      '<div class="small muted">#' + r.id + ' · ' + esc(r.created) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span>' + (r.charged ? ' ' + esc(t('paidTag')) : '') : p.feeWaived ? ' · ' + esc(t('feeWaived')) : '') + '</div>' +
+      '<div class="small muted">#' + r.id + ' · ' + esc(r.created) + (r.fee ? ' · <span class="fee">' + esc(peso(r.fee)) + '</span>' + (r.charged ? ' ' + esc(t('paidTag')) : '') : p.cashFee ? ' · <span class="fee">' + esc(peso(p.cashFee)) + '</span> ' + esc(t('cashTag')) + ' · ' + esc(t('cashPay')) : p.feeWaived ? ' · ' + esc(t('feeWaived')) : '') + '</div>' +
       '<dl>' + rows.join('') + '</dl>' +
       (r.staffNote ? '<div class="note ' + (r.status === 'rejected' ? 'bad' : 'ok') + '"><b>' + esc(t('staffSays')) + ':</b> ' + esc(r.staffNote) + '</div>' : '') +
       holdBlock(r, p) +
@@ -954,9 +954,10 @@
     if (pairOpen) html += '</div>';
     var fee = itemFee(item, keep || {});
     var avail = S.me.wallet.available;
-    html += '<div class="summary"><div><div class="small muted">' + esc(fee ? t('total') : t('fee')) + '</div><b id="feeTotal">' + esc(fee ? peso(fee) : t('free')) + '</b></div>' +
-      '<div class="small muted" style="text-align:right">' + esc(t('available')) + '<br><b class="num">' + esc(peso(avail)) + '</b></div></div>' +
-      '<div class="err" id="formErr" role="alert">' + esc(errMsg || (fee > avail ? t('notEnough') : '')) + '</div>' +
+    // Cash-only types (activities): show the price and where to pay; no e-money balance check.
+    html += '<div class="summary"><div><div class="small muted">' + esc(d.cash ? t('cashPay') : fee ? t('total') : t('fee')) + '</div><b id="feeTotal">' + esc(fee ? peso(fee) : t('free')) + '</b></div>' +
+      (d.cash ? '' : '<div class="small muted" style="text-align:right">' + esc(t('available')) + '<br><b class="num">' + esc(peso(avail)) + '</b></div>') + '</div>' +
+      '<div class="err" id="formErr" role="alert">' + esc(errMsg || (!d.cash && fee > avail ? t('notEnough') : '')) + '</div>' +
       '<button class="btn block" type="submit" id="sendBtn"' + (myBooking ? ' disabled' : '') + '>' + esc(t('send')) + '</button></form></div>';
     if (old) old.outerHTML = html; else document.body.insertAdjacentHTML('beforeend', html);
     document.body.style.overflow = 'hidden';
@@ -989,7 +990,7 @@
     var fee = itemFee(item, cur);
     var et = document.querySelector('#reqForm [data-endtime]'); if (et) et.value = dropTime(d, cur) || '—';
     var el = document.getElementById('feeTotal'); if (el) el.textContent = fee ? peso(fee) : t('free');
-    var err = document.getElementById('formErr'); if (err) err.textContent = fee > S.me.wallet.available ? t('notEnough') : '';
+    var err = document.getElementById('formErr'); if (err) err.textContent = !d.cash && fee > S.me.wallet.available ? t('notEnough') : '';
   }
   function sendForm() {
     var d = typeDef(sheet.type);
