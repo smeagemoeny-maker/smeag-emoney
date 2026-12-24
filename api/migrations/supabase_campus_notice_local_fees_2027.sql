@@ -41,7 +41,8 @@ update public.campus_notices set
 - 2×2 photo: 1 for 4 weeks, 4 for 24 weeks (ECC)
 
 Fees can change with immigration rules.
-Amounts may differ by nationality.$$,
+Amounts may differ by nationality.
+Chinese / Taiwanese students must apply for the I-card at their first visa extension.$$,
   body_ko = $$2027 현지 납부비 — 2일차에 메인 오피스에서 일시불 완납
 (캐피탈: 2번 테이블 / 엔칸토: 1번 테이블)
 
@@ -75,7 +76,8 @@ Amounts may differ by nationality.$$,
 - 2×2 사진: 4주 1장 / 24주 4장 (ECC)
 
 이민국 상황에 따라 변경될 수 있습니다.
-국가별로 금액이 상이할 수 있습니다.$$
+국가별로 금액이 상이할 수 있습니다.
+중국·대만 학생은 첫 번째 연장 시 I-card 신청이 필요합니다.$$
 where title_en = '2027 LOCAL FEES';
 
 select id, coalesce(campus, '(every campus)') as campus, title_ko, published_at from public.campus_notices order by id;
