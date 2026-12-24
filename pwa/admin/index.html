@@ -25,8 +25,8 @@
   #login { max-width: 380px; margin: 60px auto; }
   #login h2 { margin: 0 0 6px; font-size: 18px; }
   #login p { margin: 0 0 14px; color: var(--ink2); font-size: 13px; }
-  #login form { display: flex; gap: 8px; }
-  #login input { flex: 1; }
+  #login form { display: flex; flex-direction: column; gap: 8px; }
+  #login input { width: 100%; box-sizing: border-box; }
   .err { color: var(--bad); font-size: 13px; margin-top: 10px; min-height: 1em; }
   .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
   .filters label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink2); }
@@ -74,6 +74,7 @@
     <p>Log in with an Admin or Campus Manager ID. Purchases show only the account's campuses; the staff activity log is Admin only.</p>
     <form id="loginForm">
       <input id="loginId" placeholder="Account ID" autocomplete="username" autocapitalize="off" spellcheck="false" required />
+      <input id="loginPw" type="password" placeholder="Password (if any)" autocomplete="current-password" />
       <button type="submit">Log in</button>
     </form>
     <div class="err" id="loginErr"></div>
@@ -203,8 +204,9 @@
     e.preventDefault();
     $('loginErr').textContent = '';
     var id = $('loginId').value.trim();
-    request('/api/auth/login', { method: 'POST', body: { loginId: id } }).then(function (res) {
+    request('/api/auth/login', { method: 'POST', body: { loginId: id, password: $('loginPw').value || undefined } }).then(function (res) {
       if (!res.manager) throw new Error('This ID is not registered.');
+      $('loginPw').value = '';
       saveSession({ token: res.token, manager: res.manager, access: res.access });
       tab = 'purchases';
       setupCampuses();

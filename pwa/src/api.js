@@ -22,10 +22,10 @@
     }
   }
 
-  async function apiLogin(loginId) {
+  async function apiLogin(loginId, password) {
     return request("/api/auth/login", {
       method: "POST",
-      body: { loginId },
+      body: { loginId, password: password || undefined },
     });
   }
 

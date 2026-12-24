@@ -78,7 +78,7 @@
       setSession: setSession,
       lastLoginId: function () { return ssGet('officeLastLogin') || ''; },
       setUnauthorizedHandler: function (fn) { onUnauthorized = fn; },
-      login: function (loginId) { return request('POST', '/api/auth/login', { loginId: loginId, app: 'office' }); },
+      login: function (loginId, password) { return request('POST', '/api/auth/login', { loginId: loginId, password: password || undefined, app: 'office' }); },
       // Records "Logout" in the activity log while the token is still attached. Never blocks the logout.
       logout: function () {
         if (!session || !session.token) return Promise.resolve();
@@ -278,10 +278,13 @@
       '<div class="ldlg-body">' +
       '<label style="left:16px;top:20px">ID:</label>' +
       '<input type="text" data-id maxlength="50" spellcheck="false" autocomplete="username" data-autofocus style="left:100px;top:16px">' +
+      // Only accounts that have a password (api access.mjs PASSWORD_LOGIN_ACCOUNTS); others leave it empty.
+      '<label style="left:16px;top:52px">Password:</label>' +
+      '<input type="password" data-pw maxlength="100" autocomplete="current-password" style="left:100px;top:48px">' +
       '</div>' +
       '<div class="mb-foot"><button class="w10btn def" data-ok>OK</button></div>';
     return openDialog(html, function (dlg, close) {
-      var id = dlg.querySelector('[data-id]'), okBtn = dlg.querySelector('[data-ok]');
+      var id = dlg.querySelector('[data-id]'), pw = dlg.querySelector('[data-pw]'), okBtn = dlg.querySelector('[data-ok]');
       var busy = false;
       id.value = api.lastLoginId();
       if (id.value) setTimeout(function () { id.select(); }, 0);
@@ -293,12 +296,12 @@
         var loginId = id.value.trim();
         if (!loginId) { busy = true; fail('Please enter ID.', id); return; }
         busy = true; okBtn.disabled = true;
-        api.login(loginId).then(function (res) {
+        api.login(loginId, pw.value).then(function (res) {
           if (!res || !res.manager || !res.token) { return fail('Unknown ID.', id); }
           if (!res.access || !res.access.office) { return fail('This account has no access to SMEAG OFFICE.', id); }
           close(res);
         }, function (err) {
-          return fail(err.message || 'Login failed.', id);
+          return fail(err.message || 'Login failed.', /password/i.test(err.message || '') ? pw : id);
         });
       }
       okBtn.addEventListener('click', ok);

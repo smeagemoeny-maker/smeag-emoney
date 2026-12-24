@@ -15,7 +15,9 @@ test("role accounts: stay-out / housekeeping / rent a car per the office note (2
     choi: ["overnight", "cleaning", "pickup"],
   });
   for (const id of Object.keys(CAMPUS_ROLE_ACCOUNTS)) assert.equal(passwordRequired(id), true, id);
-  assert.equal(passwordRequired("key"), false);
+  assert.equal(passwordRequired("key"), true);
+  assert.equal(passwordRequired(" KEY "), true);
+  assert.equal(passwordRequired("kenneth"), false);
 });
 
 test("role account: own campus, own request types, no POS / office", () => {
@@ -37,9 +39,11 @@ test("role account token passes only the request routes", () => {
   assert.deepEqual(verifyRequest(req, { allowRoleAccount: true }).access.campusRequests.types, ["overnight"]);
 });
 
-test("key keeps full Capital Manager access", () => {
-  const access = accessFor({ login_id: "key", position: "Manager", campus: "Capital" });
+test("key is a full Head Office Admin (every campus)", () => {
+  const access = accessFor({ login_id: "key", position: "Admin", campus: "Head Office" });
   assert.equal(access.office, true);
+  assert.deepEqual(access.cafeCampuses, ["Capital", "Encanto", "Tarlac"]);
+  assert.equal(access.pusanProductEdit, true);
   assert.equal(access.campusRequests, undefined);
   assert.equal(staffTypes(access), null);
 });

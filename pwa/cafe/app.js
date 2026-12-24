@@ -96,7 +96,7 @@ $('loginForm').onsubmit = function (e) {
     $('loginError').textContent = '';
     var res;
     try {
-      res = await API.login($('loginId').value.trim());
+      res = await API.login($('loginId').value.trim(), $('loginPw').value);
     } catch (err) {
       $('loginError').textContent = err.message;
       return;
@@ -107,6 +107,7 @@ $('loginForm').onsubmit = function (e) {
       $('loginError').textContent = 'This account cannot use the cafe POS. Use the Pusan Mart program instead.';
       return;
     }
+    $('loginPw').value = '';
     API.saveSession({ token: res.token, manager: res.manager, access: acc });
     startApp();
   });
@@ -137,6 +138,7 @@ function storeDialog(pick, error) {
   var switchForm = pick && pick !== cur
     ? '<form id="storeSwitch" class="form store-switch">' +
         '<label>Login ID for ' + esc(pick) + ' Cafe<input id="storeLoginId" class="input" autocomplete="username" required /></label>' +
+        '<label>Password<input id="storeLoginPw" type="password" class="input" autocomplete="current-password" placeholder="Only if your account has one" /></label>' +
         '<div id="storeError" class="login-error">' + esc(error || '') + '</div>' +
         '<button type="submit" class="btn btn-green full">Switch to ' + esc(pick) + ' Cafe</button>' +
       '</form>'
@@ -154,15 +156,15 @@ function storeDialog(pick, error) {
     $('storeLoginId').focus();
     form.onsubmit = function (e) {
       e.preventDefault();
-      busy(form.querySelector('button[type=submit]'), function () { return switchStore(pick, $('storeLoginId').value.trim()); });
+      busy(form.querySelector('button[type=submit]'), function () { return switchStore(pick, $('storeLoginId').value.trim(), $('storeLoginPw').value); });
     };
   }
 }
 
-async function switchStore(campus, loginId) {
+async function switchStore(campus, loginId, password) {
   var showErr = function (msg) { $('storeError').textContent = msg; };
   var res;
-  try { res = await API.login(loginId); } catch (err) { showErr(err.message); return; }
+  try { res = await API.login(loginId, password); } catch (err) { showErr(err.message); return; }
   if (!res || !res.manager) { showErr('Unknown login ID.'); return; }
   var acc = res.access || {};
   if (!(acc.stores || []).includes('cafe') || !(acc.cafeCampuses || []).includes(campus)) {

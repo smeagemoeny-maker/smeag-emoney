@@ -19,14 +19,14 @@ const PUSAN_PRODUCT_EDITORS = new Set(["psmart"]);
 // edit / delete (login_id, case-insensitive). 2026-12-22: psmart (password login, PASSWORD_LOGIN_ACCOUNTS).
 const PUSAN_MART_ADMIN_ACCOUNTS = new Set(["psmart"]);
 // Accounts that must also give a password at login (mgperson.password = SHA-256 hex of it). Other accounts
-// still log in by ID only. 2026-12-22.
-const PASSWORD_LOGIN_ACCOUNTS = new Set(["psmart"]);
+// still log in by ID only. 2026-12-22. key: 2026-12-24, when it became a Head Office Admin.
+const PASSWORD_LOGIN_ACCOUNTS = new Set(["psmart", "key"]);
 
 // Role-only Campus Office accounts: login_id -> the student request types they handle. 2026-12-23.
 //   overnight = Stay-out permission, cleaning = Housekeeping, pickup = E-MAX (CAR SERVICE = rent a car)
 // They log in with a password (mgperson.password) and see ONLY those request types of their own campus in
 // Campus Office (/campus-admin/): no POS, no office program, no other Campus Office tab.
-// key (Manager @ Capital, also stay-out + rent a car) keeps the full campus Manager access it already had.
+// key is not role-limited: Head Office Admin since 2026-12-24 (every campus), with a password.
 export const CAMPUS_ROLE_ACCOUNTS = {
   fumi: ["overnight", "cleaning"],
   aoi: ["overnight"],

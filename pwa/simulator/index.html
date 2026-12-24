@@ -19,7 +19,7 @@ h1{font-size:20px;margin:0 0 4px}
 .card h2{font-size:15px;margin:0 0 12px}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:13px}
 label:first-child{margin-top:0}
-select,input[type=number],input[type=date],input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
+select,input[type=number],input[type=date],input[type=text],input[type=password]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px}
 button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;white-space:nowrap}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button.sm{padding:3px 10px;font-size:12px}
@@ -490,12 +490,12 @@ function renderAuth(){
     $('logoutBtn').onclick = () => { api('POST','/api/auth/logout',{ app:'office' }).catch(()=>{}); setSession(null); };
     $('needLogin').hidden = true; $('ledger').hidden = false;
   } else {
-    box.innerHTML = `<form class="row" id="loginForm"><input type="text" id="loginId" placeholder="Office Login ID" autocomplete="username" style="width:180px"><button class="pri">LOGIN</button></form><div class="msg err" id="loginMsg"></div>`;
+    box.innerHTML = `<form class="row" id="loginForm"><input type="text" id="loginId" placeholder="Office Login ID" autocomplete="username" style="width:180px"><input type="password" id="loginPw" placeholder="Password (if any)" autocomplete="current-password" style="width:150px"><button class="pri">LOGIN</button></form><div class="msg err" id="loginMsg"></div>`;
     $('loginForm').onsubmit = async ev => {
       ev.preventDefault();
       $('loginMsg').textContent = '';
       try {
-        const r = await api('POST','/api/auth/login',{ loginId: $('loginId').value.trim(), app:'office' });
+        const r = await api('POST','/api/auth/login',{ loginId: $('loginId').value.trim(), password: $('loginPw').value || undefined, app:'office' });
         if (!r?.manager) throw new Error('ID를 확인하세요.');
         if (!r.access?.office) throw new Error('이 계정은 Office 프로그램을 사용할 수 없습니다.');
         setSession({ token:r.token, manager:r.manager, access:r.access });

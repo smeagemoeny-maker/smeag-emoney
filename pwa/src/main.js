@@ -417,6 +417,7 @@ function loginView() {
       <p class="eyebrow">SMEAG CAFE · PUSAN MART</p>
       <h1>POS Login</h1>
       <label>Manager ID<input name="loginId" autocomplete="username" required /></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Only if your account has one" /></label>
       <button class="primary" type="submit" ${state.busy ? "disabled" : ""}>Log in</button>
       <button class="secondary wide" type="button" data-demo-login>Open demo</button>
     </form>
@@ -701,7 +702,7 @@ function bindEvents() {
     state.status = "Logging in...";
     render();
     try {
-      const result = await apiLogin(String(form.get("loginId")).trim());
+      const result = await apiLogin(String(form.get("loginId")).trim(), String(form.get("password") || ""));
       if (!result.manager) throw new Error("This ID is not registered.");
       setAuthToken(result.token);
       state.manager = result.manager;
