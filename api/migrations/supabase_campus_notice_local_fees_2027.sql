@@ -38,7 +38,11 @@ update public.campus_notices set
 
 [Photos]
 - 1 passport photo (student profile)
-- 2×2 photo: 1 for 4 weeks, 4 for 24 weeks (ECC)
+- 2×2 photo (5 cm × 5 cm): 1 for 4 weeks, 4 for 24 weeks (ECC)
+
+[Stays of 6 months or more]
+- CRTV (Certificate of Residence for Temporary Visitors): ₱1,400
+- ECC (Emigration Clearance Certificate, needed to leave the Philippines): ₱1,000
 
 Fees can change with immigration rules.
 Amounts may differ by nationality.
@@ -73,7 +77,11 @@ Chinese / Taiwanese students must apply for the I-card at their first visa exten
 
 [사진]
 - 여권 사진 1장 (학생 프로필)
-- 2×2 사진: 4주 1장 / 24주 4장 (ECC)
+- 2×2 사진 (5cm×5cm): 4주 1장 / 24주 4장 (ECC)
+
+[6개월 이상 체류자]
+- CRTV (Certificate of Residence for Temporary Visitors, 단기 체류 외국인 거주 증명서): 1,400페소
+- ECC (Emigration Clearance Certificate, 필리핀 출국 허가서): 1,000페소
 
 이민국 상황에 따라 변경될 수 있습니다.
 국가별로 금액이 상이할 수 있습니다.
