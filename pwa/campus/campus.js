@@ -1009,8 +1009,9 @@
     var list = S.scores || [];
     frame('scores', t('scores'), !S.scores ? '<div class="card empty">…</div>' : !list.length ? '<div class="card empty">' + esc(t('noScores')) + '</div>' :
       list.map(function (s) {
-        var max = s.test === 'IELTS' ? 9 : 30;
         var parts = ['listening', 'reading', 'writing', 'speaking'].filter(function (k) { return s[k] != null; });
+        var top = Math.max.apply(null, parts.map(function (k) { return s[k]; }).concat([0]));
+        var max = { IELTS: 9, TOEFL: 30, TOEIC: 495 }[s.test] || (top <= 9 ? 9 : top <= 10 ? 10 : top <= 100 ? 100 : top);
         return '<article class="card score"><div class="row"><div class="grow"><b>' + esc(s.test) + '</b><div class="small muted">' + esc(s.test_date) + '</div></div>' +
           '<div style="text-align:right"><div class="tiny muted">' + esc(t('overall')) + '</div><div class="big">' + esc(s.overall != null ? s.overall : '-') + '</div></div></div>' +
           (parts.length ? '<div class="bars">' + parts.map(function (k) {

@@ -1703,22 +1703,39 @@ export async function staffUnfreeze(campuses, personId) {
 
 // ----- scores import: rows from a pasted CSV -----
 
+export const SCORE_TESTS = ["ESL", "IELTS", "TOEFL", "TOEIC", "BUSINESS", "SPEAKING MASTER", "ESL JUNIOR FAMILY PROGRAM"];
+const MONTHS = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, SEPT: 9, OCT: 10, NOV: 11, DEC: 12 };
+// "2026-12-14" or "DEC-14-2026" (also "Dec 14, 2026", "DEC/14/2026", "DECEMBER-14-2026") -> "2026-12-14"; anything else -> "".
+export function scoreDay(v) {
+  const s = String(v ?? "").trim();
+  if (isDay(s)) return s;
+  const m = s.toUpperCase().match(/^([A-Z]{3,9})\.?[\s\-/.,]+(\d{1,2})[\s\-/.,]+(\d{4})$/);
+  const mon = m && (MONTHS[m[1]] || MONTHS[m[1].slice(0, 3)]);
+  if (!mon) return "";
+  const day = `${m[3]}-${String(mon).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  return isDay(day) ? day : "";
+}
+function scoreTest(v) {
+  const k = String(v ?? "").toUpperCase().replace(/[^A-Z]/g, "");
+  return SCORE_TESTS.find((t) => t.replace(/ /g, "") === k) || "";
+}
+
 export async function staffImportScores(rows, loginId) {
   if (!Array.isArray(rows) || !rows.length) throw httpError(400, "No rows to import.");
   if (rows.length > 2000) throw httpError(400, "Import at most 2,000 rows at a time.");
   const clean5 = (v) => {
     if (v === undefined || v === null || String(v).trim() === "") return null;
     const n = Number(v);
-    if (!Number.isFinite(n) || n < 0 || n > 200) throw httpError(400, `Score "${v}" is not a number from 0 to 200.`);
+    if (!Number.isFinite(n) || n < 0 || n > 1000) throw httpError(400, `Score "${v}" is not a number from 0 to 1000.`);
     return Math.round(n * 10) / 10;
   };
   const out = rows.map((r, i) => {
-    const test = String(r.test || "").trim().toUpperCase();
+    const test = scoreTest(r.test);
     const sid = clean(r.studentId ?? r.studentid, 40);
-    const day = String(r.date ?? r.test_date ?? "").trim();
+    const day = scoreDay(r.date ?? r.test_date);
     if (!sid) throw httpError(400, `Row ${i + 1}: student ID is missing.`);
-    if (test !== "IELTS" && test !== "TOEFL") throw httpError(400, `Row ${i + 1}: test must be IELTS or TOEFL.`);
-    if (!isDay(day)) throw httpError(400, `Row ${i + 1}: date must be YYYY-MM-DD.`);
+    if (!test) throw httpError(400, `Row ${i + 1}: test "${r.test || ""}" must be one of ${SCORE_TESTS.join(", ")}.`);
+    if (!day) throw httpError(400, `Row ${i + 1}: date "${r.date || ""}" must look like DEC-14-2026 or 2026-12-14.`);
     return {
       studentid: sid, test, test_date: day,
       listening: clean5(r.listening), reading: clean5(r.reading), writing: clean5(r.writing), speaking: clean5(r.speaking), overall: clean5(r.overall),
