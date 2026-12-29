@@ -112,6 +112,7 @@
   });
 
   /* ---------- student ---------- */
+  function idle() { $('tapMsg').textContent = 'Tap the student card'; $('tapBox').className = ''; }
   function clearStudent() {
     lookup++; student = null; lines = []; pending = null; unsure = false;
     $('uid').value = '';
@@ -125,7 +126,7 @@
     if (other) clearStudent();                 // never leave the previous student on screen while the next one loads
     const seq = ++lookup;
     $('toast').hidden = true;                  // an old error must not cover the next student's name
-    $('tapMsg').textContent = 'Reading card…';
+    $('tapMsg').textContent = 'Reading card…'; $('tapBox').className = 'reading';
     try {
       const { person: p } = await api('GET', '/api/people/by-nfc/' + encodeURIComponent(uid));
       if (seq !== lookup) return;
@@ -139,7 +140,7 @@
     } catch (ex) {
       if (seq === lookup || ex.status === 401) toast(ex.message, true);
     }
-    if (seq === lookup) $('tapMsg').textContent = 'Tap the student card';
+    if (seq === lookup) idle();
   }
   async function loadHistory(seq) {
     const ul = $('histList');
@@ -289,7 +290,7 @@
       $('sInfo').textContent = [student.campus, student.studentId, student.uid.toUpperCase()].filter(Boolean).join(' · ');
       $('sBal').textContent = money(student.balance) + ' PHP';
       renderMenu();
-    } else { $('hist').open = false; $('histList').replaceChildren(); $('tapMsg').textContent = 'Tap the student card'; }
+    } else { $('hist').open = false; $('histList').replaceChildren(); idle(); }
     $('bar').hidden = !lines.length;
     document.body.classList.toggle('has-bar', lines.length > 0);
     $('barCount').textContent = lines.length + (lines.length === 1 ? ' item' : ' items') + ' · Net change';
