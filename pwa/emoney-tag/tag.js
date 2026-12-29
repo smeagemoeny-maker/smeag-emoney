@@ -217,7 +217,7 @@
     const l = { type: b.dataset.type, mMenu: item.mMenu, sMenu: item.sMenu, price: price(), qty: qty() };
     if (!l.price) { $('iErr').textContent = 'Enter a price above 0 (up to 2 decimals).'; return; }
     if (l.type === 'DECREASE' && student.balance + net() + effect(l) < 0) {
-      $('iErr').textContent = `Insufficient balance. 잔액 부족\nAvailable: ${money(student.balance + net())} PHP`; return;
+      $('iErr').textContent = `Insufficient balance.\nAvailable: ${money(student.balance + net())} PHP`; return;
     }
     if (lines.length >= 50) { $('iErr').textContent = 'Save these 50 items first.'; return; }
     lines.push(l);
@@ -238,7 +238,7 @@
     }));
     const after = student.balance + net();
     $('pNow').textContent = money(student.balance); $('pNet').textContent = signed(net()); $('pAfter').textContent = money(after) + ' PHP';
-    $('pErr').textContent = after < 0 ? 'Insufficient balance. 잔액 부족' : '';
+    $('pErr').textContent = after < 0 ? 'Insufficient balance.' : '';
     $('pSave').disabled = saving || after < 0; $('pBack').disabled = saving;
     $('pBack').textContent = unsure ? 'Stop and check the history' : 'Back';
     $('pSave').textContent = saving ? 'Saving…' : 'Save';
