@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>E money Tag</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-180.png">
+<link rel="stylesheet" href="./tag.css">
+</head>
+<body>
+<header>
+  <img src="../office/tabs/idcard/smeag-logo.png" alt="SMEAG Global Education" width="112" height="31">
+  <h1>E money Tag</h1>
+  <button type="button" id="logout" hidden><b id="who"></b><span>Logout</span></button>
+</header>
+
+<main>
+  <form id="login" hidden>
+    <img src="./icons/icon-512.png" alt="E money Tag" width="168" height="168">
+    <label>Staff ID <input id="loginId" type="text" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password <small>only if your account has one</small><input id="loginPw" type="password" maxlength="100" autocomplete="current-password"></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="primary" id="loginBtn">Log in</button>
+  </form>
+
+  <div id="work" hidden>
+    <section id="tapBox">
+      <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="16" width="62" height="46" rx="7"/><path d="M8 30h62M18 50h18"/><path class="w" d="M82 27a20 20 0 0 1 0 25M92 19a32 32 0 0 1 0 41M102 11a44 44 0 0 1 0 57"/></svg>
+      <p class="big" id="tapMsg">Tap the student card</p>
+      <p class="sub">Hold the card against the back of this phone</p>
+      <form id="uidForm">
+        <input id="uid" type="text" maxlength="20" placeholder="or type the card UID" aria-label="Card UID" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button>Find</button>
+      </form>
+    </section>
+
+    <section id="student" hidden>
+      <div class="s-top"><b id="sName"></b><button type="button" id="clearStudent">Next student</button></div>
+      <p id="sInfo"></p>
+      <p class="bal"><span>Balance</span><strong id="sBal"></strong></p>
+      <details id="hist"><summary>Office history</summary><ul id="histList"></ul></details>
+    </section>
+
+    <section id="menu" hidden>
+      <div id="cats" role="group" aria-label="Category"></div>
+      <div id="items"></div>
+    </section>
+  </div>
+</main>
+
+<div id="bar" hidden>
+  <div><small id="barCount"></small><strong id="barNet"></strong></div>
+  <button type="button" class="primary" id="review">Confirm</button>
+</div>
+
+<dialog id="itemDlg" aria-labelledby="iName">
+  <form method="dialog">
+    <small id="iCat"></small>
+    <h2 id="iName"></h2>
+    <div class="row">
+      <label>Price (PHP)<input id="iPrice" type="text" inputmode="decimal" autocomplete="off"></label>
+      <div class="qty"><span id="qtyLbl">Qty</span><div>
+        <button type="button" id="qMinus" aria-label="Less">−</button>
+        <input id="iQty" type="text" inputmode="numeric" maxlength="3" aria-labelledby="qtyLbl" autocomplete="off">
+        <button type="button" id="qPlus" aria-label="More">+</button></div></div>
+    </div>
+    <p class="total" id="iTotal"></p>
+    <p class="err" id="iErr" role="alert"></p>
+    <div class="types">
+      <button type="button" data-type="DECREASE">− DECREASE<small>차감 (결제)</small></button>
+      <button type="button" data-type="INCREASE">+ INCREASE<small>충전</small></button>
+    </div>
+    <button type="button" class="exc" data-type="EXCEPTION">! EXCEPTION <small>기록만, 잔액 변동 없음</small></button>
+    <button class="plain">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="payDlg" aria-labelledby="pTitle">
+  <h2 id="pTitle">Confirm transaction</h2>
+  <p class="p-name" id="pName"></p>
+  <ul id="pLines"></ul>
+  <dl><dt>Balance now</dt><dd id="pNow"></dd><dt>Net change</dt><dd id="pNet"></dd><dt>Balance after</dt><dd id="pAfter"></dd></dl>
+  <p class="err" id="pErr" role="alert"></p>
+  <button type="button" class="primary" id="pSave">Save</button>
+  <button type="button" class="plain" id="pBack">Back</button>
+</dialog>
+
+<dialog id="doneDlg" aria-labelledby="dTitle">
+  <div class="tick" aria-hidden="true">✓</div>
+  <h2 id="dTitle">Saved</h2>
+  <p id="dMsg"></p>
+  <p class="bal"><span>Balance</span><strong id="dBal"></strong></p>
+  <button type="button" class="primary" id="dNext">Next student</button>
+  <button type="button" class="plain" id="dStay">Same student, more items</button>
+</dialog>
+
+<dialog id="askDlg">
+  <p id="aMsg"></p>
+  <button type="button" class="primary" id="aYes"></button>
+  <button type="button" class="plain" id="aNo">Keep items</button>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+<noscript>E money Tag needs JavaScript.</noscript>
+<script src="../src/nfcService.js"></script>
+<script src="./tag.js"></script>
+</body>
+</html>
