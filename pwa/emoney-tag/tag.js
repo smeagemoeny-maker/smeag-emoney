@@ -1,13 +1,14 @@
 /* E money Tag: the OFFICE MENU of the office console (../office/), made for a phone.
    Tap a student card (Web NFC, Android Chrome) -> pick an item -> DECREASE / INCREASE / EXCEPTION -> Confirm.
    Same API and rules as createOfficeMenu() in ../office/office.js:
+     (Connect to PC: the phone is the card reader of a PC running the office console, /api/card-relay)
      /api/auth/login, /api/people/by-nfc/:uid, /api/office/menus, /api/office/local-fee-paid, /api/office/transactions */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
   const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const API = local ? new URLSearchParams(location.search).get('api') || 'http://localhost:8787' : location.origin;
-  const SESSION = 'emoneyTagSession', LAST_ID = 'emoneyTagLastId';
+  const SESSION = 'emoneyTagSession', LAST_ID = 'emoneyTagLastId', PC_KEY = 'emoneyTagPc';
   const NFC = window.PusanNfc;
 
   let session = null;
@@ -16,6 +17,7 @@
   let lines = [];           // { type, mMenu, sMenu, price (cents), qty }
   let pending = null;       // { sig, key }: the same cart keeps its key until it is saved, so a retry never charges twice
   let lookup = 0, saving = false;
+  let pc = null, sending = false, sentTimer;   // pc = { code } while this phone is a PC's card reader
   let unsure = false;       // the last Save got no clear answer: the cart is locked until it is retried or checked
 
   /* ---------- helpers ---------- */
@@ -100,7 +102,7 @@
       store.set('localStorage', LAST_ID, r.manager.login_id);
       $('loginPw').value = '';
       setSession({ token: r.token, manager: r.manager });
-      loadMenus();
+      loadMenus(); ping();
     } catch (ex) { err.textContent = ex.message; }
     btn.disabled = false;
   });
@@ -108,11 +110,11 @@
     if (saving) return;
     if (lines.length && !(await ask('Items are not saved yet.\nLog out anyway?', 'Log out'))) return;
     api('POST', '/api/auth/logout', { app: 'emoney-tag' }).catch(() => {});
-    setSession(null);
+    setPc(null); setSession(null);
   });
 
   /* ---------- student ---------- */
-  function idle() { $('tapMsg').textContent = 'Tap the student card'; $('tapBox').className = ''; }
+  function idle() { clearTimeout(sentTimer); $('tapMsg').textContent = 'Tap the student card'; $('tapBox').className = ''; }
   function clearStudent() {
     lookup++; student = null; lines = []; pending = null; unsure = false;
     $('uid').value = '';
@@ -121,6 +123,7 @@
   async function loadStudent(raw) {
     const uid = String(raw).trim().toUpperCase();
     if (!uid || !session || saving) return;
+    if (pc) return sendToPc(uid);
     const other = !student || student.uid.toUpperCase() !== uid;
     if (other && lines.length && !(await ask(`${lines.length} item(s) for ${student.name} are not saved.\nDiscard them and open the new card?`, 'Discard and open'))) return;
     if (other) clearStudent();                 // never leave the previous student on screen while the next one loads
@@ -297,6 +300,65 @@
     $('barNet').textContent = signed(net()) + ' PHP';
   }
 
+  /* ---------- connect to PC (same pairing as the office console's "PC reader", api/src/cardRelay.mjs) ---------- */
+  function setPc(p) {
+    pc = p; sending = false;
+    store.set('localStorage', PC_KEY, p && JSON.stringify(p));
+    $('pcOpen').hidden = !!p; $('pcState').hidden = !p;
+    $('pcInfo').textContent = p ? `● Connected to PC · ${p.code}` : '';
+    idle(); keepAwake();
+  }
+  // Android stops reading cards when the screen sleeps, so the screen stays on while connected.
+  let wake = null;
+  async function keepAwake() {
+    try {
+      if (pc && document.visibilityState === 'visible') { if (!wake || wake.released) wake = await navigator.wakeLock.request('screen'); }
+      if (!pc && wake) { const w = wake; wake = null; await w.release(); }
+    } catch { /* not supported or battery saver */ }
+  }
+  const pcGone = (ex) => ex.status === 404 || ex.status === 501;
+  async function sendToPc(uid) {
+    if (sending) return;
+    const p = pc;
+    idle(); sending = true;
+    $('toast').hidden = true; $('uid').value = '';
+    $('tapMsg').textContent = 'Sending to the PC…'; $('tapBox').className = 'reading';
+    try {
+      await api('POST', `/api/card-relay/${p.code}/tap`, { uid });
+      if (pc !== p) return;
+      $('tapMsg').textContent = '✓ Sent to the PC';
+      if (navigator.vibrate) navigator.vibrate(60);
+      sentTimer = setTimeout(idle, 1800);
+    } catch (ex) {
+      if (pc === p) { if (pcGone(ex)) setPc(null); else idle(); }
+      toast(pcGone(ex) ? 'The PC closed the connection. Press Connect to PC again.' : 'Not sent to the PC. Tap the card again.\n' + ex.message, true);
+    } finally { if (pc === p) sending = false; }
+  }
+  // Tells the PC every 30 s that this phone is still here.
+  async function ping() {
+    const p = pc;
+    if (!p || !session || document.visibilityState !== 'visible') return;
+    try { await api('POST', `/api/card-relay/${p.code}/join`); } catch (ex) {
+      if (pc === p && pcGone(ex)) { setPc(null); toast('The PC closed the connection.', true); }
+    }
+  }
+  setInterval(ping, 30000);
+  document.addEventListener('visibilitychange', () => { keepAwake(); ping(); });
+  $('pcOpen').onclick = () => { $('pcCode').value = ''; $('pcErr').textContent = ''; $('pcDlg').showModal(); $('pcCode').focus(); };
+  $('pcCancel').onclick = () => $('pcDlg').close();
+  $('pcStop').onclick = () => setPc(null);
+  $('pcForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = $('pcCode').value.trim(), btn = $('pcJoin');
+    if (!/^\d{4}$/.test(code)) { $('pcErr').textContent = 'Type the 4-digit code shown on the PC.'; return; }
+    btn.disabled = true; $('pcErr').textContent = '';
+    try {
+      await api('POST', `/api/card-relay/${code}/join`);
+      if ($('pcDlg').open) { setPc({ code }); $('pcDlg').close(); }
+    } catch (ex) { $('pcErr').textContent = ex.message; }
+    btn.disabled = false;
+  });
+
   /* ---------- NFC ---------- */
   NFC.listenForNfc(({ uid }) => {
     if (!session) return toast('Log in first, then tap the card.', true);
@@ -315,6 +377,7 @@
   try { saved = JSON.parse(store.get('sessionStorage', SESSION)); } catch { /* ignore */ }
   $('loginId').value = store.get('localStorage', LAST_ID) || '';
   setSession(saved?.token && saved.manager ? saved : null);
+  try { const p = JSON.parse(store.get('localStorage', PC_KEY)); if (/^\d{4}$/.test(p?.code)) { setPc({ code: p.code }); ping(); } } catch { /* ignore */ }
   if (session) loadMenus();
   if ('serviceWorker' in navigator && !local) navigator.serviceWorker.register('../sw.js').catch(() => {});
 })();

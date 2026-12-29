@@ -38,7 +38,7 @@
             <div><img src="../office/tabs/idcard/smeag-logo.png" alt="SMEAG Global Education"><b class="nfc" aria-label="NFC">NF<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="2.5"/><path d="M27 16.5a8 8 0 1 0 0 7M32 14.500a13.200 13.200 0 1 0 0 11M36.500 12.500a18 18 0 1 0 0 15"/></svg></b></div>
           </div>
           <p class="big" id="tapMsg">Tap the student card</p>
-          <p class="sub">on the back of this phone</p>
+          <p class="sub" id="tapSub">on the back of this phone</p>
         </div>
       </div>
       <details id="typeUid"><summary>Type the card UID instead</summary>
@@ -47,6 +47,8 @@
           <button>Find</button>
         </form>
       </details>
+      <p id="pcState" hidden><span id="pcInfo"></span><button type="button" id="pcStop">Disconnect</button></p>
+      <button type="button" id="pcOpen">Connect to PC</button>
     </div>
 
     <section id="student" hidden>
@@ -107,6 +109,17 @@
   <p class="bal"><span>Balance</span><strong id="dBal"></strong></p>
   <button type="button" class="primary" id="dNext">Next student</button>
   <button type="button" class="plain" id="dStay">Same student, more items</button>
+</dialog>
+
+<dialog id="pcDlg" aria-labelledby="pcTitle">
+  <form id="pcForm">
+    <h2 id="pcTitle">Connect to PC</h2>
+    <ol><li>On the PC, open SMEAG Office and log in.</li><li>Press <b>📱 Phone reader</b> at the top.</li><li>Type the 4-digit code here.</li></ol>
+    <input id="pcCode" type="text" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="4-digit code" autocomplete="off">
+    <p class="err" id="pcErr" role="alert"></p>
+    <button class="primary" id="pcJoin">Connect</button>
+    <button type="button" class="plain" id="pcCancel">Cancel</button>
+  </form>
 </dialog>
 
 <dialog id="askDlg">

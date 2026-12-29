@@ -1235,7 +1235,7 @@
         host = { code: r.code, key: r.key, seq: 0, phone: null };
         save(); draw(); loop(host);
         messageBox('Phone reader code: ' + r.code + '\n\nOn the Android phone (Chrome, logged in):\n' +
-          '• Office: tap “🖥 PC reader” at the top, or\n• Mart app: Sales › “Use this phone as a PC’s card reader”\n' +
+          '• E money Tag: “Connect to PC”, or\n• Office: tap “🖥 PC reader” at the top, or\n• Mart app: Sales › “Use this phone as a PC’s card reader”\n' +
           'and enter ' + r.code + '.\n\nThen tap student cards on the phone: OFFICE MENU loads the student,\nother tabs show the card and its balance.',
           'PHONE READER', 'OK', 'info');
       }, function (e) { warn('Could not start the phone reader.\n' + (e && e.message ? e.message : e)); });
