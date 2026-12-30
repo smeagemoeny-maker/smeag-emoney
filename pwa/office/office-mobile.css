@@ -178,3 +178,9 @@ body.m .lbl-balance { padding-right: 96px; }
 body.m .calc-layer { padding: 0; }
 body.m .calc-box { width: 100%; height: 100%; border-radius: 0; }
 body.m .bottom > #btnConfirm { position: relative !important; }
+
+/* E money Tag link under the tabs */
+body.m .tag-btn { display: none; }
+body.m .tagbar { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 10px 10px 0; padding: 4px 14px 4px 6px; background: #C94700; color: #fff; text-decoration: none; font-size: 15px; }
+body.m .tagbar img { width: 38px; height: 38px; }
+body.m .tagbar span { margin-left: auto; font-size: 12.5px; }

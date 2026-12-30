@@ -17,14 +17,16 @@
     a:hover { border-color: #e85a24; }
     strong { display: block; font-size: 16px; }
     small { color: #6b655c; }
+    .tag { display: flex; align-items: center; gap: 14px; }
+    .tag img { width: 60px; height: 60px; flex: none; }
   </style>
 </head>
 <body>
   <main>
     <h1>SMEAG Programs</h1>
-    <p>Choose a program. Each one asks for your manager ID. E-money top-ups are done only in the Office program.</p>
+    <p>Choose a program. Each one asks for your manager ID. E-money top-ups are done in SMEAG Office or E money Tag.</p>
     <a href="office/"><strong>SMEAG Office</strong><small>SMEAG OFFICE ONLINE PROGRAM · E-money top-up (OFFICE MENU → + INCREASE) · Admin / Campus Manager</small></a>
-    <a href="emoney-tag/"><strong>E money Tag</strong><small>OFFICE MENU for the phone · Tap the student card (Android Chrome NFC) → charge / recharge e-money · Admin / Campus Manager</small></a>
+    <a class="tag" href="emoney-tag/"><img src="emoney-tag/icons/icon-192.png" alt=""><span><strong>E money Tag</strong><small>OFFICE MENU for the phone · Tap the student card (Android Chrome NFC) → charge / recharge e-money · Connect to PC: use the phone as the card reader of SMEAG Office · Admin / Campus Manager</small></span></a>
     <a href="cafe/"><strong>SMEAG Cafe</strong><small>Product Registration / Sales / Sales History / Report / Buyer Info · Campus Manager / Admin</small></a>
     <a href="mart/"><strong>PUSAN Mart</strong><small>Register / Modify / Sales / History / Report / Buyer Info / Pusan Pay / Pay List · psmart / Admin</small></a>
     <a href="report/"><strong>PUSAN Mart · Report (view only)</strong><small>Summary / History / Pay List · No sales or edits · psmart / Admin</small></a>

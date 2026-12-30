@@ -1329,6 +1329,24 @@
     };
   }
 
+  /* ================= E money Tag (../emoney-tag/) ================= */
+  // A PC has no NFC: the banner button shows a QR code that opens E money Tag on the phone.
+  function wireTagButton() {
+    el('btnTag').addEventListener('click', function () {
+      if (!el('modalLayer').hidden) return;    // login or another dialog is open
+      var url = new URL('../emoney-tag/', location.href); url.search = '';
+      var qr = window.qrcode(0, 'M'); qr.addData(url.href); qr.make();
+      openDialog('<div class="dlg-title">E MONEY TAG<button class="dlg-x" tabindex="-1">' + X_SVG + '</button></div>' +
+        '<div class="tag-dlg"><b>Scan with an Android phone (Chrome)</b>' + qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) +
+        '<a href="' + escapeHtml(url.href) + '" target="_blank" rel="noopener">' + escapeHtml(url.host + url.pathname) + '</a>' +
+        '<ol><li>Log in on the phone and tap student cards.</li><li>To show the student on this PC, press “📱 Phone reader” here and “Connect to PC” on the phone.</li></ol></div>' +
+        '<div class="mb-foot"><button class="w10btn def" data-ok data-autofocus>OK</button></div>', function (dlg, close) {
+        dlg.querySelector('[data-ok]').addEventListener('click', function () { close(); });
+        return { cancelValue: undefined, onEnter: function () { close(); } };
+      });
+    });
+  }
+
   /* ================= startup ================= */
   function start() {
     var api = createApi();
@@ -1343,6 +1361,7 @@
     var page = createOfficeMenu(api);
     window.OfficeMenu = page;   // used by the 지상비 계산기 popup (index.html)
     wireNfc(api, page);
+    wireTagButton();
     addViewToggle();
     addZoomControls();
     showPage(OFFICE_MENU_INDEX);

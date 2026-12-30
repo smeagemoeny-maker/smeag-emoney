@@ -32,6 +32,8 @@
         <svg id="logo" class="logo" width="260" height="80" viewBox="0 0 260 80" aria-label="SMEAG GLOBAL EDUCATION"></svg>
         <!-- signed-in staff + logout (filled by applySession in office.js) -->
         <div class="banner-right">
+          <!-- PC: shows a QR code to open E money Tag on a phone (office.js wireTagButton); phones get .tagbar below -->
+          <button type="button" class="tag-btn" id="btnTag" data-noi18n><img src="../emoney-tag/icons/icon-192.png" alt="">E money Tag</button>
           <!-- UI language (i18n.js); stays usable while the login dialog is open -->
           <label class="langsel" title="Language"><span class="langsel-ico" aria-hidden="true">🌐</span><select id="langSel" data-noi18n aria-label="Language"></select></label>
           <div class="userbox" id="userbox" hidden>
@@ -43,6 +45,7 @@
 
       <!-- ② tab strip -->
       <div class="tabstrip" id="tabstrip"></div>
+      <a class="tagbar" id="tagBar" href="../emoney-tag/" target="_blank" rel="noopener" data-noi18n><img src="../emoney-tag/icons/icon-192.png" alt=""><b>E money Tag</b><span>Tap a card with this phone</span></a>
 
       <!-- content -->
       <div class="content" id="content">
