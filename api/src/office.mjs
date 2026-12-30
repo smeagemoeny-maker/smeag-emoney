@@ -9,6 +9,7 @@
 import { requiredEnv } from "./db.mjs";
 import { httpError } from "./repository.mjs";
 import { escapeLike, holderNameKey as holderKey, q, rest } from "./supabaseRepository.mjs";
+import { isPusanSaleCategory } from "./stores.mjs";
 import { PUSANMART_SETTLE_SHARE, pusanmartSaleUnitCosts, pusanmartUnitCosts, pusanmartNameKey as nameKey } from "./backofficeSupabase.mjs";
 
 const PAGE = 1000;
@@ -683,6 +684,15 @@ async function agesFor(uids) {
   return ages;
 }
 
+// Pusan Mart sales are never edited, deleted or moved: the daily sales report and the settlement are built from them
+// (2026-12-29). The database refuses it too: migrations/supabase_pusanmart_sales_lock.sql.
+async function assertNotPusanSale(id) {
+  const [row] = await rest(`bank?id=eq.${toId(id)}&select=id,category`);
+  if (row && isPusanSaleCategory(row.category)) {
+    throw httpError(409, "부산마트 판매 기록은 수정하거나 삭제할 수 없습니다. / Pusan Mart sales cannot be edited or deleted.");
+  }
+}
+
 // LIST MENU update: category, subcategory, type, payment, quantity, remark (balance is NOT recalculated).
 export async function updateBank(id, c) {
   const body = {};
@@ -697,6 +707,7 @@ export async function updateBank(id, c) {
   if (c.quantity !== undefined) body.quantity = intOrNull(c.quantity, "Quantity");
   if (c.remark !== undefined) body.remark = String(c.remark ?? "").trim() || null;
   if (!Object.keys(body).length) throw httpError(400, "Nothing to update.");
+  await assertNotPusanSale(id);
   const rows = await rest(`bank?id=eq.${toId(id)}&select=${BANK_COLS}`, {
     method: "PATCH",
     headers: { prefer: "return=representation" },
@@ -707,6 +718,7 @@ export async function updateBank(id, c) {
 }
 
 export async function deleteBank(id) {
+  await assertNotPusanSale(id);
   const rows = await rest(`bank?id=eq.${toId(id)}&select=id`, { method: "DELETE", headers: { prefer: "return=representation" } });
   if (!rows.length) throw httpError(404, "Transaction not found.");
   return { id: Number(id) };
@@ -899,11 +911,21 @@ export async function transDataList({ from, to }) {
 // Fallback while that migration is not installed: per chunk, DELETE ... RETURNING first (only one
 // concurrent request gets each row), then insert the returned rows into beforebank; if that insert
 // fails, the rows are put back into bank with their original ids.
+// Pusan Mart sales stay in bank (beforebank has no unit_cost, so moving them would lose the cost at the sale):
+// they are skipped and counted in `kept`.
 export async function transDataMove(ids) {
-  const list = toIds(ids);
+  const all = toIds(ids);
+  const locked = new Set();
+  for (const part of chunk(all, 200)) {
+    const rows = await rest(`bank?id=in.(${part.join(",")})&select=id,category`);
+    for (const r of rows) if (isPusanSaleCategory(r.category)) locked.add(Number(r.id));
+  }
+  const kept = locked.size;
+  const list = all.filter((id) => !locked.has(Number(id)));
+  if (!list.length) return { moved: 0, kept, atomic: true };
   try {
     const moved = await rest("rpc/office_transdata_move", { method: "POST", body: { p_ids: list } });
-    return { moved: Number(moved), atomic: true };
+    return { moved: Number(moved), kept, atomic: true };
   } catch (error) {
     if (!/office_transdata_move|PGRST202|schema cache/i.test(error.message)) throw error;
   }
@@ -926,7 +948,7 @@ export async function transDataMove(ids) {
     }
     moved += rows.length;
   }
-  return { moved, atomic: false };
+  return { moved, kept, atomic: false };
 }
 
 // ---------- REPORT (daily totals by category; bank + beforebank + PusanmartPayments; saved corrections) ----------

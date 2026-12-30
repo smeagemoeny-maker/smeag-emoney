@@ -617,16 +617,25 @@ export async function pusanmartUnitCosts(storeCampus = "PUSAN MART") {
 // before the current store_menus list, so renaming a product or editing its cost no longer changes past days.
 // Before that migration is run the column does not exist: an empty map, and reports cost from the list as before.
 export async function pusanmartSaleUnitCosts(ids) {
+  return saleSnapshot(ids, "unit_cost", "gt.0");
+}
+
+// Same for the list (undiscounted) price at the sale: bank.list_price, supabase_pusanmart_sales_lock.sql.
+export async function pusanmartSaleListPrices(ids) {
+  return saleSnapshot(ids, "list_price", "gte.0");
+}
+
+async function saleSnapshot(ids, column, filter) {
   const out = new Map();
   const list = [...new Set(ids.map(Number).filter((id) => Number.isInteger(id) && id > 0))];
   try {
     for (let i = 0; i < list.length; i += 300) {
       const part = list.slice(i, i + 300);
-      const rows = await rest(`bank?select=id,unit_cost&id=in.(${part.join(",")})&unit_cost=gt.0&limit=${part.length}`);
-      for (const r of rows) out.set(Number(r.id), Number(r.unit_cost));
+      const rows = await rest(`bank?select=id,${column}&id=in.(${part.join(",")})&${column}=${filter}&limit=${part.length}`);
+      for (const r of rows) out.set(Number(r.id), Number(r[column]));
     }
   } catch (e) {
-    if (!/unit_cost/.test(String(e?.message || ""))) throw e;
+    if (!String(e?.message || "").includes(column)) throw e;
     return new Map();
   }
   return out;
@@ -669,13 +678,14 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
 
   // Same unit cost rule as the office REPORT (pusanmartProfit): the store's own list first, and a name with no
   // cost there takes the other store's cost, so both screens settle with the same numbers.
-  const [ownCosts, otherCosts, saleCosts] = itemRows.length
+  const [ownCosts, otherCosts, saleCosts, salePrices] = itemRows.length
     ? await Promise.all([
       pusanmartUnitCosts(encanto ? "PUSAN MART ENCANTO" : "PUSAN MART"),
       pusanmartUnitCosts(encanto ? "PUSAN MART" : "PUSAN MART ENCANTO"),
       pusanmartSaleUnitCosts(itemRows.map((b) => b.id)),
+      pusanmartSaleListPrices(itemRows.map((b) => b.id)),
     ])
-    : [new Map(), new Map(), new Map()];
+    : [new Map(), new Map(), new Map(), new Map()];
   // A unit cost of 0 counts as not entered (same as the office REPORT).
   const hasCost = (p) => !!p && p.cost != null && Number(p.cost) > 0;
   const costOf = (name) => {
@@ -690,7 +700,7 @@ export async function pusanmartDaily({ from, to, campus = PUSANMART_CAMPUS }) {
     const listed = costOf(b.subcategory);
     // the cost fixed at the sale comes first; the current list only for rows sold without a known cost
     const fixed = saleCosts.get(Number(b.id));
-    const p = fixed != null ? { cost: fixed, price: listed.price } : listed;
+    const p = { cost: fixed ?? listed.cost, price: salePrices.get(Number(b.id)) ?? listed.price };
     d.itemOrders.add(b.order ?? `id:${b.id}`);
     d.itemSales += paid;
     d.itemQty += qty;
@@ -792,7 +802,7 @@ function isMissingCostTable(e) {
 
 const MISSING_COST_TABLE = "The pusanmart_daily_cost table is missing: run api/migrations/supabase_pusanmart_daily_cost.sql in the Supabase SQL Editor.";
 
-// cost "" / null removes the day's entry.
+// First entry of a day only: see writePusanmartCost.
 export async function savePusanmartCost(date, input, staffLoginId) {
   try {
     return await writePusanmartCost(date, input, staffLoginId);
@@ -805,15 +815,19 @@ export async function savePusanmartCost(date, input, staffLoginId) {
 async function writePusanmartCost(date, { cost, note } = {}, staffLoginId) {
   const [day] = range(date, date);
   const key = day.slice(0, 10);
+  // A saved day is part of the settlement: it can be entered once, never changed or cleared (2026-12-29).
+  const [saved] = await rest(`pusanmart_daily_cost?select=day,cost&day=eq.${key}`);
+  const locked = () => httpError(409, `${key} 원가는 이미 저장되어 수정할 수 없습니다. / The cost of ${key} is already saved and cannot be changed.`);
   if (cost === null || cost === undefined || String(cost).trim() === "") {
-    await rest(`pusanmart_daily_cost?day=eq.${key}`, { method: "DELETE" });
+    if (saved) throw locked();
     return { date: key, cost: null };
   }
   const value = Number(String(cost).replace(/,/g, ""));
   if (!Number.isFinite(value) || value < 0) throw httpError(400, "Cost must be 0 or more.");
-  const [row] = await rest("pusanmart_daily_cost?on_conflict=day&select=day,cost,note,updated_by,updated_at", {
+  if (saved) throw locked();
+  const [row] = await rest("pusanmart_daily_cost?select=day,cost,note,updated_by,updated_at", {
     method: "POST",
-    headers: { prefer: "resolution=merge-duplicates,return=representation" },
+    headers: { prefer: "return=representation" },
     body: {
       day: key,
       cost: round(value),

@@ -639,13 +639,16 @@
   // Pusan Pay needs access.canPusanPay. Pay List is per Pusan Mart: the Capital one (Pusan Pay payments) needs
   // canPusanPay, the Encanto one (barcode sales only) every account running that mart (api payListCampuses).
   function canPusanPay() { return !!(session.access && session.access.canPusanPay); }
-  // Save Changes / Delete on a Pusan Mart product: psmart and Head Office Admins only (api access.mjs
-  // PUSAN_PRODUCT_EDITORS). Others (busan, ps-encanto) only add stock / remove expired / return / register.
+  // Pusan Mart products (api access.mjs allowedProductChanges): store staff change cost + selling price only; psmart
+  // everything except the stock quantity; the stock quantity is Head Office Admins only (canEditStock).
   // A session saved before this flag existed (undefined) keeps the buttons; the API still refuses.
   function canEditProduct(campus) {
     if (!isPusan(campus)) return true;
     var f = session.access && session.access.pusanProductEdit;
     return f === undefined ? true : !!f;
+  }
+  function canEditStock(campus) {
+    return !isPusan(campus) || !!(session.access && session.access.pusanStockEdit);
   }
   function payListCampuses() {
     return allowedCampuses().filter(function (c) {
@@ -1371,19 +1374,18 @@
         var editable = canEditProduct(S.campus);
         h += '<div class="divider" style="background:' + bc + '"></div><div style="padding:10px">';
         if (!editable) {
-          h += txt('🔒 이 계정은 입고 · 폐기 · 반품만 가능합니다 (상품 수정 · 삭제는 psmart만).', 'font-size:11.5px;color:var(--ink2)') +
-            txt('This account can add stock, remove expired and return only. Only psmart can edit or delete products.', 'font-size:11px;color:var(--ink3);padding-bottom:8px') +
-            stockMoveBoxes(p) + (S.message ? txt(S.message, 'color:var(--brand);font-size:12px;padding-bottom:8px') : '') + '</div>';
+          h += lockedStockLine(p) + priceFields() + priceNote() +
+            (S.message ? txt(S.message, 'color:var(--brand);font-size:12px;padding-bottom:8px') : '') +
+            primaryBtn(S.saving ? 'Saving...' : '가격 저장 Save Prices', function () { saveModify(p); }, S.saving) + spacer(12) +
+            stockMoveBoxes(p) + '</div>';
         } else {
           h += labeledField('m_name', 'Product Name', S.editName, function (v) { S.editName = v; }, 'Product name') +
-          half(
+          (canEditStock(S.campus) ? half(
             labeledField('m_stock', 'Stock Quantity', S.stock, function (v) { S.stock = v; }, '', 'numeric'),
             labeledField('m_min', 'Minimum Stock Threshold', S.minStock, function (v) { S.minStock = v; }, '', 'numeric')
-          ) +
-          half(
-            labeledField('m_price', 'Selling Price (PHP)', S.price, function (v) { S.price = v; }, '', 'decimal'),
-            labeledField('m_cost', 'Cost Price (PHP)', S.cost, function (v) { S.cost = v; }, 'Not set', 'decimal')
-          ) + marginLine(S.price, S.cost) +
+          ) : lockedStockLine(p) +
+            labeledField('m_min', 'Minimum Stock Threshold', S.minStock, function (v) { S.minStock = v; }, '', 'numeric')) +
+          priceFields() + (isPusan(S.campus) ? priceNote() : '') +
           (isPusan(S.campus) ? labeledField('m_barcode', 'Barcode', S.barcode, function (v) { S.barcode = v; }, 'Scan or type') : '') +
           stockMoveBoxes(p);
         if (S.message) h += txt(S.message, 'color:var(--brand);font-size:12px;padding-bottom:8px');
@@ -1403,6 +1405,19 @@
         '<button style="color:var(--out);font-weight:700" data-act="' + act(function () { deleteProduct(d); }) + '">Delete</button></div></div></div>';
     }
     return h;
+  }
+  function priceFields() {
+    return half(
+      labeledField('m_price', 'Selling Price (PHP)', S.price, function (v) { S.price = v; }, '', 'decimal'),
+      labeledField('m_cost', 'Cost Price (PHP)', S.cost, function (v) { S.cost = v; }, 'Not set', 'decimal')
+    ) + marginLine(S.price, S.cost);
+  }
+  function priceNote() {
+    return txt('새 가격은 다음 판매부터 적용됩니다. 이미 판매된 기록은 바뀌지 않습니다. / New prices apply from the next sale. Past sales do not change.', 'font-size:11.5px;color:var(--ink2);padding-bottom:8px');
+  }
+  function lockedStockLine(p) {
+    return txt('🔒 재고 Stock: ' + p.stock, 'font-size:13px;font-weight:700') +
+      txt('수량은 직접 수정할 수 없습니다. 입고 · 폐기 · 반품으로 처리하세요. / Quantity cannot be edited. Use Add Stock, Expired or Return.', 'font-size:11.5px;color:var(--ink2);padding-bottom:8px');
   }
   function noCost(p) { return p.cost == null || p.cost === 0; }
   function noCostSort(list) {
@@ -1481,19 +1496,26 @@
     if (priceBelowCost(S.price, S.cost)) setTimeout(function () { rejectPriceBelowCost(id.charAt(0) + '_price'); }, 0);
   }
   function saveModify(p) {
-    var ns = parseIntStrict(S.stock), nm = parseIntStrict(S.minStock), np = parseNum(S.price);
+    // Only what this account may change, and only what was changed: an unchanged stock number is never sent back,
+    // so it cannot overwrite sales made while this screen was open.
+    var full = canEditProduct(S.campus), stockOk = canEditStock(S.campus);
+    var ns = stockOk ? parseIntStrict(S.stock) : p.stock, nm = full ? parseIntStrict(S.minStock) : p.minStock, np = parseNum(S.price);
     if (ns == null || nm == null) { S.message = 'Please enter a valid stock quantity.'; return; }
-    var s = S, changes = { stock: ns, minStock: nm };
+    var s = S, changes = {};
+    if (ns !== p.stock) changes.stock = ns;
+    if (nm !== p.minStock) changes.minStock = nm;
+    if (isPusan(s.campus) && np == null) { S.message = 'Please enter a valid selling price.'; return; }
     var nn = String(S.editName == null ? (p.sMenu || '') : S.editName).replace(/\s+/g, ' ').trim();
     if (!nn) { S.message = 'Please enter a product name.'; return; }
-    if (nn !== (p.sMenu || '')) changes.sMenu = nn;
-    if (np != null) changes.payment = np;
+    if (full && nn !== (p.sMenu || '')) changes.sMenu = nn;
+    if (np != null && np !== Number(p.payment)) changes.payment = np;
     var rawCost = String(S.cost || '').trim(), nc = rawCost ? parseNum(rawCost) : null;
     if (rawCost && (nc == null || nc < 0)) { S.message = 'Please enter a valid cost price.'; return; }
     if (nc === 0) { rejectZeroCost('m_cost'); return; }
     if (nc != null && (np != null ? np : p.payment) < nc) { rejectPriceBelowCost('m_price'); return; }
     if (nc !== p.cost) changes.cost = nc;
-    if (isPusan(S.campus) && cleanCode(S.barcode) !== (p.barcode || '')) {
+    if (nc == null && p.cost != null && isPusan(S.campus)) { S.message = '원가를 입력하세요. / Enter the cost price.'; return; }
+    if (full && isPusan(S.campus) && cleanCode(S.barcode) !== (p.barcode || '')) {
       var nb = cleanCode(S.barcode);
       var used = nb && vm.products.filter(function (x) { return x.barcode === nb && x.id !== p.id; })[0];
       if (used) { S.message = 'Barcode ' + nb + ' is already used by "' + (used.sMenu || '-') + '".'; return; }
@@ -1510,11 +1532,14 @@
       if (inExp && !/^\d{4}-\d{2}-\d{2}$/.test(inExp)) { S.message = 'Expiry date must be YYYY-MM-DD.'; render(); return; }
       delete changes.stock;
     }
+    if (!added && !Object.keys(changes).length) { S.message = '변경된 내용이 없습니다. / Nothing changed.'; return; }
     s.saving = true; s.message = null;
     var first = added > 0
       ? repo.stockMove(p.id, { kind: 'in', quantity: added, expiryDate: inExp || undefined, note: 'Products › Edit' })
       : Promise.resolve(null);
-    first.then(function () { return repo.updateProduct(p.id, changes); }).then(function (row) {
+    first.then(function (r) {
+      return Object.keys(changes).length ? repo.updateProduct(p.id, changes) : r.product;
+    }).then(function (row) {
       var np2 = normProduct(row);
       vm.products = vm.products.map(function (x) { return x.id === np2.id ? np2 : x; });
       s.stock = String(np2.stock);
@@ -2548,6 +2573,8 @@
   function saveCost() {
     var raw = String(S.costInput || '').replace(/,/g, '').trim();
     if (raw !== '' && !(Number(raw) >= 0)) { S.costMsg = { err: true, text: 'Enter a cost of 0 or more.' }; return; }
+    if (raw === '') { S.costMsg = { err: true, text: '원가를 입력하세요. / Enter the cost.' }; return; }
+    if (!window.confirm(S.costDate + ' 원가 / cost: ₱' + money(Number(raw)) + '\n\n저장하면 수정하거나 지울 수 없습니다. 저장할까요?\nOnce saved it cannot be changed or cleared. Save?')) return;
     var s = S, date = S.costDate;
     s.costSaving = true; s.costMsg = null;
     repo.savePusanmartCost(date, raw === '' ? null : Number(raw)).then(function () {
@@ -2933,7 +2960,8 @@
         ' with cost ₱' + peso(cd.items.cost) + ' (automatic)', 'font-size:11.5px;color:var(--ink2);padding-bottom:8px');
     }
     if (S.costMsg) h += txt(S.costMsg.text, 'font-size:12px;padding-bottom:8px;color:' + (S.costMsg.err ? 'var(--out)' : 'var(--ok)'));
-    h += primaryBtn(S.costSaving ? 'Saving...' : 'Save', saveCost, S.costSaving || !S.costDate) + '</div>';
+    if (cd && cd.typedCost != null) h += txt('🔒 이미 저장된 원가는 수정할 수 없습니다. / A saved cost cannot be changed.', 'font-size:12px;color:var(--ink2)') + '</div>';
+    else h += primaryBtn(S.costSaving ? 'Saving...' : 'Save', saveCost, S.costSaving || !S.costDate) + '</div>';
     }
 
     // Filter: all days / only days whose Pusan Pay cost is not entered yet (d.cost == null).

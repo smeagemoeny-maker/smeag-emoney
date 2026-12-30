@@ -20,6 +20,7 @@ import {
   assertCanCharge,
   assertCanEditPeople,
   assertCanManageStore,
+  allowedProductChanges,
   assertCanEditProduct,
   assertCanPusanPay,
   assertCanPayList,
@@ -235,9 +236,9 @@ const routes = [
     const { access } = verifyRequest(req);
     liveOnly();
     const current = await backoffice.getProduct(match[1]);
-    assertCanEditProduct(access, current.campus);
-    if (body.campus !== undefined) assertCanEditProduct(access, body.campus);
-    return { product: await backoffice.updateProduct(match[1], body) };
+    const changes = allowedProductChanges(access, current, body);
+    if (!Object.keys(changes).length) return { product: current };
+    return { product: await backoffice.updateProduct(match[1], changes) };
   }],
   ["POST", /^\/api\/products\/(\d+)\/stock-moves$/, async ({ req, match, body }) => {
     const { session, access } = verifyRequest(req);

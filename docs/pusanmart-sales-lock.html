@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>부산마트 판매기록 잠금</title>
+<meta name="claude:search" content="부산마트 상품과 판매기록의 수정 규칙을 보여주는 인포그래픽. 원가와 판매가 변경이 과거 판매일보에 영향을 주지 않는 원리를 예시 표로 보여주고, 계정별 권한을 정리한다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#f3efe8);--panel:light-dark(#fff,#24211e);--line:light-dark(#111,#8b847b);--red:light-dark(#c8371e,#ff7a5e);--soft:light-dark(#55504a,#bdb5aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip}
+section{padding:clamp(28px,4vw,56px) max(5vw,16px)}section>*{max-width:1160px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.12;margin:0 auto 14px;font-weight:800}h2{font-size:26px;line-height:1.25;margin:0 auto 18px}
+p{margin:0 auto 18px}.soft{color:var(--soft);font-size:15px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr) minmax(0,1fr);background:var(--panel);border:2px solid var(--line)}
+.flow>div{padding:22px}.flow>div+div{border-left:2px solid var(--line)}
+.mid{background:#c8371e;color:#fff;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1.2}
+dl{display:grid;grid-template-columns:1fr auto;margin:14px 0 0}dt,dd{margin:0;padding:7px 0;border-top:1px solid var(--soft)}dd{font-weight:700;text-align:right}
+.panel{background:var(--panel)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--soft);vertical-align:top}thead th{border-bottom:2px solid var(--line)}
+.no{color:var(--red);font-weight:800}.yes{font-weight:700}
+ul{padding-left:1.2em}li{margin-bottom:8px}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.flow>div+div{border-left:0;border-top:2px solid var(--line)}table{font-size:14px}th,td{padding:10px 5px}}
+</style></head><body>
+<section><h1>가격은 바꿔도, 이미 판 기록은 바뀌지 않습니다</h1>
+<p>새 원가와 판매가는 저장한 다음 판매부터 적용됩니다. 판매일보는 판매 순간에 저장된 값으로 계산합니다.</p>
+<div class="flow"><div><div class="soft">변경 전 판매</div><div class="big">₱100에 2개</div><dl><dt>판매 시점 원가</dt><dd>₱70</dd><dt>매출</dt><dd>₱200</dd><dt>원가 합계</dt><dd>₱140</dd><dt>이익</dt><dd>₱60 고정</dd></dl></div>
+<div class="mid"><div>직원이 가격 수정</div><div class="big">판매가 100 → 120<br>원가 70 → 80</div></div>
+<div><div class="soft">변경 후 판매</div><div class="big">₱120에 2개</div><dl><dt>판매 시점 원가</dt><dd>₱80</dd><dt>매출</dt><dd>₱240</dd><dt>원가 합계</dt><dd>₱160</dd><dt>이익</dt><dd>₱80</dd></dl></div></div>
+<p class="soft" style="margin-top:10px">이해를 돕기 위한 예시 금액입니다.</p></section>
+<section class="panel"><h2>누가 무엇을 바꿀 수 있나</h2>
+<table><thead><tr><th>항목</th><th>매장 직원<br>pscapital, psencanto</th><th>psmart</th><th>본사 관리자</th></tr></thead><tbody id="t"></tbody></table>
+<p class="soft" style="margin-top:14px">수량은 입고, 폐기, 반품과 판매로만 바뀌고 모두 기록이 남습니다.</p></section>
+<section><h2>잠그는 자료</h2><ul>
+<li><b>판매 기록:</b> 상품명, 수량, 금액, 날짜, 판매 시점 원가와 정가. 오피스 LIST MENU에서도 수정·삭제가 거부됩니다.</li>
+<li><b>TransData:</b> 부산마트 판매 기록은 옮기지 않고 남겨 둡니다. 옮기면 저장된 원가가 사라지기 때문입니다.</li>
+<li><b>Pusan Pay 일일 원가:</b> 비어 있는 날짜에 처음 입력할 수는 있지만, 입력한 뒤에는 고치거나 지울 수 없습니다.</li></ul></section>
+<script>{const n='<span class="no">불가</span>',y='<span class="yes">가능</span>';
+document.getElementById('t').innerHTML=[['원가·판매가 수정',y,y,y],['재고 수량 직접 수정',n,n,y],['입고·폐기·반품',y,y,y],['상품명·바코드 수정, 상품 삭제',n,y,y],['판매 기록 수정·삭제',n,n,n]].map(r=>'<tr>'+r.map((c,i)=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')}</script>
+</body></html>

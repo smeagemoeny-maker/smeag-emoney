@@ -208,7 +208,8 @@
           if (r !== 'Yes') return;
           return OfficeKit.busy(go, api.request('POST', '/api/office/transdata', { ids: ids })).then(function (res) {
             var moved = res && res.moved != null ? res.moved : ids.length;
-            return ctx.messageBox(moved + ' row(s) moved to beforebank.', 'TransData', 'OK', 'info').then(search);
+            return ctx.messageBox(moved + ' row(s) moved to beforebank.' +
+              (res && res.kept ? '\n' + res.kept + ' Pusan Mart sale row(s) were kept (sales records are locked).' : ''), 'TransData', 'OK', 'info').then(search);
           }, function (err) {
             return ctx.messageBox('An error occurred during TransData: ' + (err && err.message ? err.message : String(err)), 'Error', 'OK', 'error');
           });

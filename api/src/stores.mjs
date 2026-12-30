@@ -14,6 +14,9 @@ export const PUSAN_MART_ENCANTO = "Pusan Mart Encanto";  // second Pusan Mart, E
                                                          // (store_menus Campus 'PUSAN MART ENCANTO': own products, stock and sales)
 export const PUSAN_MARTS = [PUSAN_MART, PUSAN_MART_ENCANTO];
 export const isPusanMart = (campus) => PUSAN_MARTS.some((c) => c.toUpperCase() === String(campus ?? "").trim().toUpperCase());
+// bank.category of every Pusan Mart sale row: barcode lines ("... Mart") and Pusan Pay ("Pusan Mart").
+const PUSAN_SALE_CATEGORIES = new Set(PUSAN_MARTS.flatMap((c) => [c.toUpperCase(), `${c.toUpperCase()} MART`]));
+export const isPusanSaleCategory = (category) => PUSAN_SALE_CATEGORIES.has(String(category ?? "").trim().replace(/\s+/g, " ").toUpperCase());
 export const CAMPUS_STORES = ["Capital", "Encanto", "Tarlac"]; // campuses with both a cafe and a mart
 
 // bank.category written by each campus store terminal today, so reports keep working.

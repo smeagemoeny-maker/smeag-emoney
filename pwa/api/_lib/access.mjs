@@ -11,9 +11,10 @@ const PUSAN_PAY_MANAGERS = new Set(["key"]);
 // Accounts that run BOTH Pusan Marts (Capital + Encanto): products / stock / sales / reports of each,
 // plus Pusan Pay / Pay List. No cafe, no office program (login_id, case-insensitive).
 const PUSAN_MART_ALL_ACCOUNTS = new Set(["busan"]);
-// The only Pusan Mart staff accounts that may EDIT (Save Changes) or DELETE a Pusan Mart product (login_id,
-// case-insensitive). Every other Pusan Mart account (busan, ps-encanto) may still add stock, remove expired,
-// return and register new products. Head Office Admins (the all-campus branch) keep full rights. 2026-12-22.
+// The only Pusan Mart staff account that may edit the name / barcode or DELETE a Pusan Mart product (login_id,
+// case-insensitive). The store staff (pscapital, psencanto) add stock, remove expired, return, register new products
+// and, since 2026-12-29, change the cost and selling price. The stock quantity itself is edited by Head Office Admins
+// only (pusanStockEdit), see allowedProductChanges().
 const PUSAN_PRODUCT_EDITORS = new Set(["psmart"]);
 // Pusan Mart admin accounts: BOTH Pusan Marts (Capital + Encanto), Pusan Pay, Pay List of each, and product
 // edit / delete (login_id, case-insensitive). 2026-12-22: psmart (password login, PASSWORD_LOGIN_ACCOUNTS).
@@ -106,7 +107,7 @@ export function accessFor(manager) {
     return { stores: ["cafe", "mart"], cafeCampuses: [own], martCampuses: [own], canCharge: false, canPusanPay: position === "Admin" || PUSAN_PAY_MANAGERS.has(loginId), office: true, pusanProductEdit: false };
   }
   if (position === "Admin") {
-    return { stores: ["cafe", "mart"], cafeCampuses: ALL_CAFE_CAMPUSES, martCampuses: [...ALL_CAFE_CAMPUSES, PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: true, pusanProductEdit: true };
+    return { stores: ["cafe", "mart"], cafeCampuses: ALL_CAFE_CAMPUSES, martCampuses: [...ALL_CAFE_CAMPUSES, PUSAN_MART, PUSAN_MART_ENCANTO], canCharge: false, canPusanPay: true, office: true, pusanProductEdit: true, pusanStockEdit: true };
   }
   return null;
 }
@@ -224,12 +225,49 @@ export function assertCanManageStore(access, campus) {
   assertCanSell(access, storeForCampus(campus), campus);
 }
 
-// Save Changes / Delete on a Pusan Mart product: psmart and Head Office Admins only (PUSAN_PRODUCT_EDITORS).
+// Full edit / delete of a Pusan Mart product (name, barcode, ...): psmart and Head Office Admins only.
 export function assertCanEditProduct(access, campus) {
   assertCanManageStore(access, campus);
   if (isPusanMart(campus) && !access.pusanProductEdit) {
-    throw httpError(403, "This account can only add stock, remove expired stock, return and register products. Only psmart can edit or delete a Pusan Mart product.");
+    throw httpError(403, "This account can change the cost and selling price only. Only psmart can edit or delete a Pusan Mart product.");
   }
+}
+
+// PATCH /api/products/:id. Pusan Mart rules (2026-12-29):
+//   - store staff (pscapital, psencanto): cost and selling price only;
+//   - psmart: everything except the stock quantity and the store;
+//   - stock quantity: Head Office Admins only. Everyone else moves stock with Add Stock / Expired / Return / a sale,
+//     which all leave a record.
+// Fields sent with their current value are not a change (older screens send the whole form); they are dropped from
+// the returned body, so an old stock number on a screen never overwrites what was sold meanwhile.
+const PRICE_FIELDS = new Set(["payment", "cost"]);
+export function allowedProductChanges(access, current, body = {}) {
+  assertCanManageStore(access, current.campus);
+  if (body.campus !== undefined) assertCanManageStore(access, body.campus);
+  if (!isPusanMart(current.campus)) {
+    if (body.campus !== undefined) assertCanEditProduct(access, body.campus);
+    return body;
+  }
+  const numeric = new Set(["payment", "cost", "stock", "minStock"]);
+  const same = (key, a, b) => {
+    const blank = (v) => v === null || v === undefined || v === "";
+    if (blank(a) || blank(b)) return blank(a) && blank(b);
+    return numeric.has(key) ? Number(a) === Number(b) : String(a) === String(b);
+  };
+  const changes = Object.fromEntries(Object.entries(body).filter(([key, value]) => value !== undefined && !same(key, value, current[key])));
+  if (!access.pusanStockEdit && (changes.stock !== undefined || changes.campus !== undefined)) {
+    throw httpError(403, "재고 수량은 직접 수정할 수 없습니다. 입고 / 폐기 / 반품으로 처리하세요. / Stock quantity cannot be edited. Use Add Stock, Expired or Return.");
+  }
+  if (!access.pusanProductEdit && Object.keys(changes).some((key) => !PRICE_FIELDS.has(key))) {
+    throw httpError(403, "이 계정은 원가와 판매가만 수정할 수 있습니다. / This account can change the cost and selling price only.");
+  }
+  if (changes.payment !== undefined || changes.cost !== undefined) {
+    const cost = changes.cost !== undefined ? changes.cost : current.cost;
+    const price = Number(changes.payment !== undefined ? changes.payment : current.payment);
+    if (changes.cost !== undefined && !(Number(cost) > 0)) throw httpError(400, "원가는 0보다 커야 합니다. / Cost price must be above 0.");
+    if (!(price >= Number(cost || 0))) throw httpError(400, "판매가는 원가보다 크거나 같아야 합니다. / Selling price must be equal to or higher than cost.");
+  }
+  return changes;
 }
 
 // Editing buyer profiles: office staff (Admin / campus Managers).
