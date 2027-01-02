@@ -869,9 +869,12 @@
     // 지상비 계산기 "적용": the calculator's lines go into the grid. Local fees this card already paid
     // (same item name in bank/beforebank, category LOCAL FEE) come in checked + locked; the rest are pending
     // (checked = will be saved). CONFIRM saves the pending ones; it shows how many are left.
-    function applyLocalFees(items, recharge) {
+    // uid = the student the calculator was showing; seen = the paid rows it already took into account
+    // ("table:id"), so the unpaid rest of a part-paid item is not mistaken for that earlier payment.
+    function applyLocalFees(items, recharge, calcUid, seen) {
       if (saving) return Promise.resolve(false);
       if (!student) return warn('Please scan/enter UID first.\nUID를 먼저 입력하세요.').then(function () { txtUid.focus(); return false; });
+      if (calcUid && calcUid !== student.uid) return warn('The tagged student changed. Check the amounts again.\n태그한 학생이 바뀌었습니다. 금액을 다시 확인하세요.').then(function () { return false; });
       if (pendingLines().length) return warn('Confirm or reset the items already in the grid first.\n그리드에 저장 안 된 줄이 있습니다. 먼저 CONFIRM 또는 DEFAULT 하세요.').then(function () { return false; });
       var rc = Math.max(0, toCents(recharge));
       var fee = (items || []).map(function (x) {
@@ -884,7 +887,8 @@
         setSaving(false);
         if (!student || student.uid !== uid) return false;
         var paid = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; });
-        var used = {}, have = {};
+        var used = {}, have = {}, known = seen || [];
+        paid.forEach(function (r, k) { if (known.indexOf(r.table + ':' + r.id) >= 0) used[k] = true; });
         var keepSaved = lines.filter(function (l) { return l.saved; });
         keepSaved.forEach(function (l) { have[l.table + ':' + l.bankId] = true; });
         var out = rc ? [{ type: 'INCREASE', mainMenu: 'Recharge', subMenu: 'Recharge', unitPrice: rc, qty: 1, amount: rc, memo: null, include: true }] : [];
@@ -950,12 +954,31 @@
       var s = student;
       return api.request('GET', '/api/office/local-fee-paid?uid=' + encodeURIComponent(s.uid)).then(function (res) {
         var rows = ((res && res.rows) || []).filter(function (r) { return r.type === 'DECREASE'; })
-          .map(function (r) { return { sMenu: r.sMenu, mMenu: r.mMenu, payment: r.payment, date: r.date }; });
+          .map(function (r) { return { id: r.id, table: r.table, sMenu: r.sMenu, mMenu: r.mMenu, payment: r.payment, date: r.date }; });
         return { uid: s.uid, name: s.name, rows: rows };
-      }, function () { return { uid: s.uid, name: s.name, rows: [] }; });
+      }, function (ex) { return { uid: s.uid, name: s.name, rows: [], error: (ex && ex.message) || 'error' }; });
     }
 
-    return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, paidFees: paidFees, focusUid: function () { txtUid.focus(); } };
+    // Everything the calculator shows for the tagged student: payments + the row of the uploaded Excel list.
+    // A list problem is only shown there (weeks are then entered by hand); a payment problem blocks "적용".
+    function calcStudent() {
+      if (!student) return Promise.resolve({ uid: null });
+      return Promise.all([paidFees(), api.request('GET', '/api/office/local-fee-roster?uid=' + encodeURIComponent(student.uid))
+        .catch(function (ex) { return { error: ex.message }; })]).then(function (a) { a[0].roster = a[1]; return a[0]; });
+    }
+    // Calls the calculator may make (it has no login of its own).
+    function calcApi(action, d) {
+      var base = '/api/office/local-fee-roster';
+      d = d || {};
+      if (action === 'search') return api.request('GET', base + '?q=' + encodeURIComponent(d.q || ''));
+      if (action === 'import') return api.request('POST', base + '/import', d);
+      if (action === 'link') return api.request('POST', base + '/' + Number(d.id) + '/link', { uid: d.uid });
+      if (action === 'unlink') return api.request('POST', base + '/' + Number(d.id) + '/unlink', {});
+      return Promise.reject(new Error('Unknown action'));
+    }
+    function currentStudent() { return student ? { uid: student.uid, name: student.name } : null; }
+
+    return { loadStudent: loadStudent, loadMenus: loadMenus, applyLocalFees: applyLocalFees, calcStudent: calcStudent, calcApi: calcApi, currentStudent: currentStudent, focusUid: function () { txtUid.focus(); } };
   }
 
   /* ================= mobile layout (office-mobile.css) ================= */

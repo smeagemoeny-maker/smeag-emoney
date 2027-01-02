@@ -129,12 +129,19 @@
 (function () {
   var layer = document.getElementById('calcLayer'), fr = document.getElementById('calcFrame');
   function close() { layer.hidden = true; }
-  // Send the tagged student's paid fees: paid lines show disabled in the calculator, unpaid ones are counted.
-  var frReady = false;
+  // Send the tagged student (paid fees + Excel list row). "loading" goes first, so the calculator never lets
+  // staff apply the amounts of the student before.
+  var frReady = false, seq = 0;
+  function post(m) { if (fr.contentWindow) fr.contentWindow.postMessage(m, location.origin); }
   function sendPaid() {
-    if (!frReady || !window.OfficeMenu || !window.OfficeMenu.paidFees) return;
-    window.OfficeMenu.paidFees().then(function (d) {
-      if (fr.contentWindow) fr.contentWindow.postMessage({ type: 'smeag-calc-paid', uid: d.uid, name: d.name, rows: d.rows }, location.origin);
+    if (!frReady || !window.OfficeMenu || !window.OfficeMenu.calcStudent) return;
+    var n = ++seq, cur = window.OfficeMenu.currentStudent();
+    post({ type: 'smeag-calc-loading', uid: cur && cur.uid, name: cur && cur.name });
+    window.OfficeMenu.calcStudent().then(function (d) {
+      if (n !== seq) return;
+      var now = window.OfficeMenu.currentStudent();
+      if ((now && now.uid) !== (d.uid || undefined) && (now || d.uid)) return sendPaid();
+      post({ type: 'smeag-calc-paid', uid: d.uid, name: d.name, rows: d.rows, error: d.error, roster: d.roster });
     });
   }
   fr.addEventListener('load', function () { frReady = true; sendPaid(); });
@@ -149,9 +156,18 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || e.source !== fr.contentWindow) return;
     var d = e.data;
-    if (!d || d.type !== 'smeag-calc-apply' || !window.OfficeMenu) return;
+    if (!d || !window.OfficeMenu) return;
+    if (d.type === 'smeag-calc-retry') return sendPaid();
+    if (d.type === 'smeag-calc-api') {
+      window.OfficeMenu.calcApi(d.action, d.payload).then(function (data) {
+        post({ type: 'smeag-calc-api-result', id: d.id, ok: true, data: data });
+        if (d.action === 'link' || d.action === 'unlink') sendPaid();
+      }, function (ex) { post({ type: 'smeag-calc-api-result', id: d.id, ok: false, error: ex.message }); });
+      return;
+    }
+    if (d.type !== 'smeag-calc-apply') return;
     close();
-    window.OfficeMenu.applyLocalFees(d.items, d.recharge).then(function (ok) { if (!ok) layer.hidden = false; });
+    window.OfficeMenu.applyLocalFees(d.items, d.recharge, d.uid, d.seen).then(function (ok) { if (!ok) { layer.hidden = false; sendPaid(); } });
   });
 })();
 </script>

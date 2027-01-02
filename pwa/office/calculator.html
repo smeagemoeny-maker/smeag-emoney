@@ -22,7 +22,9 @@ header .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-i
 header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:600}
 header p{margin:0;opacity:.85;font-size:14px}
 </style>
-<header><div class="wrap"><h1>Capital Fee Calculator <span style="opacity:.8;font-size:.6em">캐피탈 지상비 계산기</span></h1><p>Based on 2026 SMEAG TUITION FEE (KOREA) · KRW 기준 · 단위 원</p></div></header>
+<header><div class="wrap"><h1 class="full">Capital Fee Calculator <span style="opacity:.8;font-size:.6em">캐피탈 지상비 계산기</span></h1><p class="full">Based on 2026 SMEAG TUITION FEE (KOREA) · KRW 기준 · 단위 원</p>
+<h1 class="loc">Local fees <span style="opacity:.8;font-size:.6em">지상비</span> <span id="locName" style="font-size:.7em"></span></h1>
+<button type="button" id="mode" hidden></button></div></header>
 
 <style>
 main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding-block:24px 40px}
@@ -46,19 +48,33 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 .bf>b{display:block;font-size:14px}.bf.af>b{color:#9A3412}.bf label{margin:8px 0 4px}
 .bah{font-size:13px;color:var(--mute);margin:6px 0 0}
 .row2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+/* body.local = a student is tagged: only the local fees are shown ("Full quote" brings the rest back) */
+body.local .full,body:not(.local) .loc{display:none!important}
+#mode{min-height:40px;padding:0 16px;border:1px solid rgba(255,255,255,.6);border-radius:8px;background:transparent;color:#fff;font:600 14px Inter,"Noto Sans KR",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:12px 14px;margin:0 0 14px;font-size:14px}
+.box b{font-size:15px}.box p{margin:4px 0}.box.bad{border-color:#C62828;background:#FDECEC;color:#8E1B1B}.box.warn{border-color:#E0A100;background:#FFF8E1}
+.box button,.up button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--blue);font:600 14px Inter,"Noto Sans KR",sans-serif;cursor:pointer}
+.box .cand{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 12px;color:var(--ink);font-weight:400}.box .cand:hover{border-color:var(--blue)}
+.box ul{margin:4px 0;padding-left:18px}.box .chk{margin-top:8px;font-weight:600}
+.up{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.up .row2{align-items:center}
+.scr{max-height:190px;overflow:auto}
 </style>
 <main><div class="wrap">
 <section class="panel" aria-label="조건 입력">
 <h2>Options · 조건</h2>
+<div id="roster" hidden></div>
 <label for="course">Course · 코스</label>
 <select id="course"></select>
-<label for="room">Dormitory · 기숙사</label>
-<select id="room"></select>
+<label for="room" class="full">Dormitory · 기숙사</label>
+<select id="room" class="full"></select>
+<label for="stay" class="loc">Stay · 숙소</label>
+<select id="stay" class="loc"><option value="dorm">Dormitory · 기숙사</option><option value="out">Outside · 외부 숙소</option></select>
 <label for="weeks">Weeks · 주수</label>
 <div class="wk"><button type="button" id="minus" aria-label="-1 week · 1주 줄이기">−</button><input type="number" id="weeks" min="1" max="52" value="4" inputmode="numeric"><button type="button" id="plus" aria-label="+1 week · 1주 늘리기">+</button></div>
 <div class="chips" id="quick"></div>
-<label class="chk"><input type="checkbox" id="chg"> Course change · 코스 변경 (예: ESL → IELTS)</label>
-<div id="chgBox" hidden>
+<label class="chk full"><input type="checkbox" id="chg"> Course change · 코스 변경 (예: ESL → IELTS)</label>
+<div id="chgBox" class="full" hidden>
 <div class="ba">
 <div class="bf"><b>Before · 변경 전</b>
 <label for="courseB">Course · 코스</label><select id="courseB"></select>
@@ -73,11 +89,19 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--blue2);out
 <label for="chgPaid">Already paid tuition (KRW, optional) · 기존 납부 수업료 (원, 선택 — 비우면 기존 코스 전체 금액)</label>
 <input type="number" id="chgPaid" min="0" inputmode="numeric">
 </div>
-<label class="chk"><input type="checkbox" id="comm"> Show agency commission · 에이전시 커미션 보기</label>
-<label for="year">Entry year (deposit) · 입학 연도 (보증금 기준)</label>
-<select id="year"><option value="2026">2026 — Dorm deposit ₱3,000 · 기숙사 보증금 3,000페소</option><option value="2027">2027 — Dorm deposit ₱2,000 · 기숙사 보증금 2,000페소</option></select>
-<label for="exName">Other item (optional) · 기타 추가 항목 (선택)</label>
-<div class="row2"><input type="text" id="exName" placeholder="e.g. Pickup · 예: 픽업비"><input type="number" id="exAmt" placeholder="Amount · 금액" inputmode="numeric"></div>
+<label class="chk full"><input type="checkbox" id="comm"> Show agency commission · 에이전시 커미션 보기</label>
+<label for="year">Entry year (local fee prices) · 입학 연도 (지상비 단가 기준)</label>
+<select id="year"><option value="2027">2027 — I-Card ₱4,500 · Deposit ₱2,000 · Utilities ₱3,000 / 4wk</option><option value="2026">2026 — I-Card ₱4,300 · Deposit ₱3,000 · Maintenance ₱500 / wk</option></select>
+<label for="books">Books · 교재 권수</label>
+<input type="number" id="books" min="0" max="50" inputmode="numeric">
+<label for="exName" class="full">Other item (optional) · 기타 추가 항목 (선택)</label>
+<div class="row2 full"><input type="text" id="exName" placeholder="e.g. Pickup · 예: 픽업비"><input type="number" id="exAmt" placeholder="Amount · 금액" inputmode="numeric"></div>
+<div class="up" id="up" hidden>
+<label for="upFile">Local fee list (Excel) · 지상비 엑셀 명단</label>
+<div class="row2"><select id="upCampus" aria-label="Campus · 캠퍼스"><option>Capital</option><option>Encanto</option><option>Tarlac</option></select><button type="button" id="upBtn">Upload · 올리기</button></div>
+<input type="file" id="upFile" accept=".xlsx,.xls,.csv" hidden>
+<div id="upOut" style="margin-top:10px" role="status"></div>
+</div>
 </section>
 
 <style>
@@ -107,7 +131,7 @@ tr.sum td{font-weight:700;border-bottom:2px solid var(--ink)}
 .acts button.ghost{background:transparent;color:var(--blue2);border-color:var(--line)}
 .note{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.5}
 #msg{font-size:14px;color:var(--blue2);align-self:center}
-.acts button.apply{background:#C62828;border-color:#C62828}
+.acts button:disabled{opacity:.4;cursor:not-allowed}.acts button.apply{background:#C62828;border-color:#C62828}
 .rc{background:#ECF8EE;border:1px solid #A5D6A7;border-radius:8px;padding:12px 14px;margin-bottom:16px}
 .rc label{margin:0 0 6px;color:#1B5E20;font-weight:600}.rc .d{font-weight:400;color:var(--mute);font-size:13px}
 .rcin{display:flex;align-items:center;gap:8px;font:600 18px "Space Grotesk",sans-serif;color:#2E7D32}
@@ -133,31 +157,34 @@ td:last-child .d{text-align:right}
 .chgr tr.sum td{color:#9A3412}
 </style>
 <section aria-label="계산 결과">
-<div class="total"><small>Estimated total · 예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
+<div class="total full"><small>Estimated total · 예상 지상비 합계</small><div class="num" id="tot"></div><div class="sub" id="totSub"></div><div class="php" id="phpTot"></div></div>
 <div class="panel">
-<table><tbody id="lines"></tbody></table>
-<div class="chgr" id="chgRes" hidden><h3>Course change · 코스 변경 비용</h3><table><tbody id="chgLines"></tbody></table></div>
-<div class="cty">
+<table class="full"><tbody id="lines"></tbody></table>
+<div class="chgr full" id="chgRes" hidden><h3>Course change · 코스 변경 비용</h3><table><tbody id="chgLines"></tbody></table></div>
+<div class="cty full">
 <h3>Price by country · 나라별 금액 <span class="d" id="ctyBasis"></span></h3>
 <table><thead><tr><th>Country · 나라</th><th>Tuition · 수업료</th><th>Dorm · 기숙사비</th><th>Total · 합계</th><th>≈ KRW (Wise)</th><th>≈ PHP (Wise)</th><th>Local fees · 현지납부비</th></tr></thead><tbody id="ctyLines"></tbody></table>
 </div>
-<div class="fxrow"><p class="fx" id="fxNote">Loading Wise rates… · Wise 환율 불러오는 중…</p>
+<div class="fxrow full"><p class="fx" id="fxNote">Loading Wise rates… · Wise 환율 불러오는 중…</p>
 <div class="cv"><h4>Currency converter · 환율 계산기 <span class="d" style="font-weight:400;color:var(--mute)">(Wise)</span></h4>
 <div class="in"><input type="number" id="cvAmt" min="0" step="any" inputmode="decimal" value="1000" aria-label="Amount · 금액"><select id="cvCur" aria-label="Currency · 통화"><option value="KRW">₩ KRW 원</option><option value="PHP">₱ PHP 페소</option><option value="USD">$ USD 달러</option><option value="JPY">¥ JPY 엔</option><option value="CNY">CN¥ CNY 위안</option></select></div>
 <ul id="cvOut"></ul></div></div>
-<div class="cm" id="cmBox">
+<div class="cm full" id="cmBox">
 <h3>Agency commission · 에이전시 커미션</h3>
 <table><tbody id="cmLines"></tbody></table>
 </div>
 <div class="ph">
+<div class="box bad" id="bad" role="alert" hidden></div>
+<div class="box warn" id="need" hidden></div>
 <div class="rc"><label for="rcAmt">Recharge · e-money 충전 <span class="d">(manual, optional · 직접 입력, 선택)</span></label><div class="rcin"><span>+ ₱</span><input type="number" id="rcAmt" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>
 <h3>Local fees (PHP, paid in the Philippines) · 현지납부비 (페소, 현지에서 납부)</h3>
 <p class="who" id="who" hidden></p>
 <table><tbody id="phpLines"></tbody></table>
+<p class="note" id="visaRef" hidden></p>
 </div>
-<div class="acts"><button type="button" id="apply" class="apply" hidden>Apply to Office · 적용</button><button type="button" id="copy">Copy quote · 견적 문구 복사</button><button type="button" class="ghost" id="reset">Reset · 처음으로</button><span id="msg" role="status"></span></div>
+<div class="acts"><button type="button" id="apply" class="apply" hidden>Apply to Office · 적용</button><button type="button" id="copy" class="full">Copy quote · 견적 문구 복사</button><button type="button" class="ghost full" id="reset">Reset · 처음으로</button><span id="msg" role="status"></span></div>
 <div class="net" id="net" hidden></div>
-<p class="note">Click an amount to edit it; ↺ restores the original. Price by country = smeadmin weekly rate per market × weeks (KRW row uses the table above). N/A = no price set in smeadmin; Russia/Saudi/Mongolia dorm uses the Others rate. 1–3 weeks use the same 45/65/85% rule as KRW. ≈ KRW / ≈ PHP use the Wise live rate (PHP line also adds local fees). Unchecked lines are left out of totals, commission and the copied quote. Apply puts the checked local fees (and the recharge) into the Office grid; items already paid show as checked, and CONFIRM saves the rest to e-money.<br>금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 나라별 금액은 smeadmin 코스·방 정보의 나라별 주당 금액 × 주수입니다(한국 행은 위 원화 계산과 동일, 일본은 엔, 나머지는 달러). 1~3주는 원화와 같이 4주 금액의 45/65/85%로 계산하고, 러시아·사우디·몽골 기숙사비는 기타 국가 금액을 씁니다. smeadmin에 금액이 없으면 N/A로 표시합니다. ≈ KRW·≈ PHP 칸은 Wise 실시간 환율(1분마다 갱신)로 환산한 금액이고, ≈ PHP 아래 줄은 현지납부비를 더한 페소 총액입니다. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 현지납부비는 2025년 7월 SMEAG LOCAL FEE 표(30일 무비자 입국) 기준입니다: 비자 연장 1차 5,130(~59일, 5–8주) · 2차 6,400(~84일, 9–12주) · 이후 4주마다 4,430 (4/8/12/16/20/24주 = 0/5,130/11,530/15,960/20,390/24,820). Maintenance 4주당 2,000, 전기·수도 4주당 2,400(초과분 별도)은 주 단위로 나눠 계산합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시, CRTV는 6차 연장(25주 이상) 때 필요합니다. SSP는 1회 기준이며 연장 시 다시 낼 수 있습니다. 중국·대만 등 다른 비자는 /simulator에서 계산하세요.</p>
+<p class="note full">Click an amount to edit it; ↺ restores the original. Price by country = smeadmin weekly rate per market × weeks (KRW row uses the table above). N/A = no price set in smeadmin; Russia/Saudi/Mongolia dorm uses the Others rate. 1–3 weeks use the same 45/65/85% rule as KRW. ≈ KRW / ≈ PHP use the Wise live rate (PHP line also adds local fees). Unchecked lines are left out of totals, commission and the copied quote. Apply puts the checked local fees (and the recharge) into the Office grid; items already paid show as checked, and CONFIRM saves the rest to e-money.<br>금액을 눌러 직접 고칠 수 있고, ↺를 누르면 원래 금액으로 돌아갑니다. 체크를 해제한 항목은 합계, 커미션, 복사 문구에서 빠집니다. 1~3주는 표의 주수별 금액, 4주 이상은 4주 금액을 주수에 비례해 계산합니다(인보이스 "N주금액맞추기" 방식). 커미션은 입학금 10만 원 + (수업료+기숙사비)×30%, 외부 호텔은 기숙사 커미션 없음. 나라별 금액은 smeadmin 코스·방 정보의 나라별 주당 금액 × 주수입니다(한국 행은 위 원화 계산과 동일, 일본은 엔, 나머지는 달러). 1~3주는 원화와 같이 4주 금액의 45/65/85%로 계산하고, 러시아·사우디·몽골 기숙사비는 기타 국가 금액을 씁니다. smeadmin에 금액이 없으면 N/A로 표시합니다. ≈ KRW·≈ PHP 칸은 Wise 실시간 환율(1분마다 갱신)로 환산한 금액이고, ≈ PHP 아래 줄은 현지납부비를 더한 페소 총액입니다. 현지납부비는 원화 합계와 따로 페소로 계산합니다. 현지납부비는 2025년 7월 SMEAG LOCAL FEE 표(30일 무비자 입국) 기준입니다: 비자 연장 1차 5,130(~59일, 5–8주) · 2차 6,400(~84일, 9–12주) · 이후 4주마다 4,430 (4/8/12/16/20/24주 = 0/5,130/11,530/15,960/20,390/24,820). Maintenance 4주당 2,000, 전기·수도 4주당 2,400(초과분 별도)은 주 단위로 나눠 계산합니다. VISA I-CARD는 60일 이상(9주 이상) 체류 시, CRTV는 6차 연장(25주 이상) 때 필요합니다. SSP는 1회 기준이며 연장 시 다시 낼 수 있습니다. 중국·대만 등 다른 비자는 /simulator에서 계산하세요.</p>
 </div>
 </section>
 </div></main>
@@ -194,7 +221,12 @@ const KRW_OFF=['tu','dm','fee'];
 // Wise 실시간 환율(1 USD / 1 JPY → 원) — /api/fx/wise 프록시, 60초마다 갱신
 const FX={},PX={};
 const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':location.origin;
-const OFF=new Set(KRW_OFF),OV={},FEE=100000,KEY='smeag-jisangbi-v2';
+// 비자 연장비는 참고로만 보여 주고 합계에서 뺀다 — 실제 연장할 때 체크해서 받는다 (2027-01-02 결정)
+const VISA_OFF=['crtv',...Array.from({length:14},(_,i)=>i?'visa'+(i+1):'visa')];
+const OFF=new Set([...KRW_OFF,...VISA_OFF]),OV={},FEE=100000,KEY='smeag-jisangbi-v3';
+// 지상비 단가 = 입학 연도 기준. 2027: 지상비 엑셀 / simulator 2027 (유틸·전기는 4주 단위 올림, 외부 숙소는 없음). 2026: 이전 단가 그대로
+const LF={2026:{card:4300,dep:3000,books:1,mf:w=>500*w,eb:w=>600*w,mfd:w=>`500 × ${w}wk · ${w}주`,ebd:w=>`600 × ${w}wk · ${w}주`,mfOut:true},
+ 2027:{card:4500,dep:2000,books:0,mf:w=>3000*Math.ceil(w/4),eb:w=>2400*Math.ceil(w/4),mfd:w=>`3,000 × ${Math.ceil(w/4)} (per 4wk · 4주 단위 올림)`,ebd:w=>`2,400 × ${Math.ceil(w/4)} (per 4wk · 4주 단위 올림)`,mfOut:false}};
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
 $('course').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
@@ -207,12 +239,17 @@ $('quick').innerHTML=[1,2,3,4,8,12,16,24].map(w=>`<button type="button" data-w="
 function visaExts(days){const out=[];let end=30,n=0;while(days>end){n++;const from=end+1;end=n===1?59:n===2?84:end+28;out.push({n,k:n===1?'visa':'visa'+n,from,end,rate:n===1?5130:n===2?6400:4430})}return out}
 const price=(p,w)=>w<=3?p[w-1]:p[3]/4*w;
 const basis=w=>w<=3?`${w}-week rate · ${w}주 표 금액`:`4-week rate × ${w}/4 · 4주 단가 × ${w}/4`;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2026';$('chg').checked=!!s.cg;$('course2').value=s.c2||'pre';$('chgAt').value=s.ca||2;$('chgFee').value=s.cf||'';$('chgPaid').value=s.cp||'';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,cg:$('chg').checked,c2:$('course2').value,ca:$('chgAt').value,cf:$('chgFee').value,cp:$('chgPaid').value,off:[...OFF],ov:OV}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){$('course').value=s.c||'esl';$('room').value=s.r||'r3';$('weeks').value=s.w||4;$('comm').checked=!!s.m;$('exName').value=s.en||'';$('exAmt').value=s.ea||'';$('year').value=s.y||'2027';$('books').value=s.bk||'';$('chg').checked=!!s.cg;$('course2').value=s.c2||'pre';$('chgAt').value=s.ca||2;$('chgFee').value=s.cf||'';$('chgPaid').value=s.cp||'';OFF.clear();(s.off||[]).forEach(k=>OFF.add(k));Object.assign(OV,s.ov||{})}}catch(e){}}
+function save(){if(PAID)return;try{localStorage.setItem(KEY,JSON.stringify({c:$('course').value,r:$('room').value,w:$('weeks').value,m:$('comm').checked,en:$('exName').value,ea:$('exAmt').value,y:$('year').value,bk:$('books').value,cg:$('chg').checked,c2:$('course2').value,ca:$('chgAt').value,cf:$('chgFee').value,cp:$('chgPaid').value,off:[...OFF],ov:OV}))}catch(e){}}
 let last='',applyItems=[];
 // Paid local fees of the student tagged in the office (sent by the parent page): matched lines are shown
 // disabled (납부됨) and left out of totals and "적용"; unpaid lines stay active.
 let PAID=null;const PD={},PP={};
+// Tagged student: BUSY = the office page is still loading this student, FULL = show the full quote too,
+// ROW = the student's line in the uploaded Excel list (null = not linked), OKED = the warnings staff confirmed.
+let BUSY='',FULL=false,ROW=null,OKED='',needKey='';
+const IN_OFFICE=window.parent!==window;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const feeKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/icard/g,'card');
 // e-money names stored in the bank table (office grid / PAYMENT INQUIRY)
 const EN={book:'Book',book2:'Book (IELTS/TOEFL)',dep:'Dorm deposit',ssp:'SSP',sspi:'SSP I-CARD',visa:'Visa extension',visai:'VISA I-CARD',crtv:'CRTV',pick:'Airport pickup',mf:'Maintenance fee',eb:'E-bill (electric/water)'};
@@ -230,48 +267,58 @@ function calc(){
  const tu0=price(c.p,w),tu=cg?tu0*n/w+price(c2.p,w)*(w-n)/w:tu0,dm=r.p?price(r.p,w):0;
  const cf=cg?Math.max(0,Number($('chgFee').value)||0):0;
  const ea=Math.max(0,Number($('exAmt').value)||0),en=$('exName').value.trim()||'Other · 기타';
- const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+ const F=LF[$('year').value],bk=$('books').value.trim()===''?F.books:Math.min(50,Math.max(0,parseInt($('books').value,10)||0));
+ $('books').placeholder=F.books;
  const on=k=>!OFF.has(k)&&!(k in PD);
  const L=[['tu','Tuition · 수업료',cg?`${c.n} ${n}wk · ${n}주 → ${c2.n} ${w-n}wk · ${w-n}주 · ${basis(w)}`:`${c.n} · ${basis(w)}`,tu,''],['dm','Dormitory · 기숙사비',r.p?`${r.n} · ${basis(w)}`:'Outside hotel — separate · 외부 호텔 — 별도 계산',dm,''],['fee','Registration · 입학금','',FEE,'']];
  if(cf)L.push(['cf','Course change fee · 코스 변경 수수료','',cf,'']);
  if(ea)L.push(['ex',en,'',ea,'']);
  const isI=k=>['pre','adv'].includes(k),ielts=isI($('course').value),ielts2=cg&&isI($('course2').value)&&!ielts;
- const P=[['book',ielts?'Book (IELTS/TOEFL) · 교재비':'Book (ESL) · 교재비','once · 1회',ielts?2500:700,''],
+ const P=[['book',ielts?'Book (IELTS/TOEFL) · 교재비':'Book (ESL) · 교재비',`₱${ielts?'2,500':'700'} × ${bk}`,(ielts?2500:700)*bk,''],
   ...(ielts2?[['book2','Book (new course, IELTS/TOEFL) · 새 코스 교재비','on course change · 코스 변경 시',2500,'']]:[]),
-  ['dep','Deposit · 보증금',hotel?'Outside hotel · 외부 호텔':`Dorm · 내부 기숙사 · ${$('year').value}`,hotel?200:($('year').value==='2027'?2000:3000),''],
+  ['dep','Deposit · 보증금',hotel?'Outside hotel · 외부 호텔':`Dorm · 내부 기숙사 · ${$('year').value}`,hotel?200:F.dep,''],
   ['ssp','SSP','once · 1회',7800,'May be charged again on extension — check validity · 연장 시 추가 납부 가능 — 유효기간 확인 필요'],
-  ['sspi','SSP I-CARD','once · 1회',4300,'']];
+  ['sspi','SSP I-CARD','once · 1회',F.card,'']];
  // 2025-07 SMEAG LOCAL FEE poster (30-day visa-free entry): 1st ext to day 59 ₱5,130, 2nd to day 84 ₱6,400, then ₱4,430 per 4 weeks.
  // One line per extension so Office "적용" can match what was already paid (1st keeps the old name "Visa extension").
- const VX=visaExts(w*7);
- VX.forEach(x=>P.push([x.k,`Visa extension ${x.n} · 비자 ${x.n}차 연장`,`day ${x.from}–${x.end} (~${Math.floor(x.end/7)}wk) · ${x.from}–${x.end}일`,x.rate,'']));
- if(w*7>=60)P.push(['visai','VISA I-CARD','stay 60+ days · 60일 이상 체류',4300,'']);
+ // The list says "no visa extension" (resident, extension student): no visa lines at all.
+ const VX=ROW&&!ROW.visa?[]:visaExts(w*7);
+ VX.forEach(x=>P.push([x.k,`Visa extension ${x.n} · 비자 ${x.n}차 연장`,`day ${x.from}–${x.end} (~${Math.floor(x.end/7)}wk) · ${x.from}–${x.end}일`,x.rate,'Reference — tick it when the visa is really extended · 참고 금액 — 실제 연장할 때 체크']));
+ if(w*7>=60&&!(ROW&&!ROW.visa))P.push(['visai','VISA I-CARD','stay 60+ days · 60일 이상 체류',F.card,'']);
  if(VX.length>=6)P.push(['crtv','CRTV','6th visa extension · 6차 연장 시 필요',1400,'Amount may change — check with immigration · 금액 변동 가능 — 확인 필요']);
- P.push(['pick','Airport pickup · 공항 픽업 (admin)','',1200,''],['mf','Maintenance fee (admin)',`500 × ${w}wk · ${w}주`,500*w,'']);
- if(!hotel)P.push(['eb','E-bill (electric/water) · 전기·수도 (admin)',`600 × ${w}wk · ${w}주`,600*w,'']);
+ P.push(['pick','Airport pickup · 공항 픽업 (admin)','',1200,'']);
+ if(!hotel||F.mfOut)P.push(['mf','Utilities / Maintenance · 유틸리티 (admin)',F.mfd(w),F.mf(w),'']);
+ if(!hotel)P.push(['eb','E-bill (electric/water) · 전기·수도 (admin)',F.ebd(w),F.eb(w),'']);
  const val=x=>{x[5]=x[3];if(x[0] in OV)x[3]=OV[x[0]];};L.forEach(val);P.forEach(val);
  const nm=k=>(EN[k]||(/^visa\d+$/.test(k)?'Visa extension '+k.slice(4):k))+(k==='book'?(ielts?' (IELTS/TOEFL)':' (ESL)'):k==='mf'||k==='eb'?` (${w}wk)`:'');
+ // Excel total check: what this sheet asks for before payments are taken off
+ const gross=P.reduce((a,x)=>a+(OFF.has(x[0])?0:x[3]),0);
  for(const k in PD)delete PD[k];
  for(const k in PP)delete PP[k];
  // Names as staff saved them by hand (Admin/EBILL/Visa/Academic menus) or as "적용" saved them (LOCAL FEE).
  // mf/eb add up every payment: all paid = disabled, part paid = only the rest is counted.
+ let early=0;
  if(PAID){const used=new Set(),rows=PAID.rows,fk=r=>feeKey(r.sMenu);
   const M={book:r=>/^(book|textbook)/.test(fk(r)),dep:r=>/^dormdeposit/.test(fk(r)),ssp:r=>fk(r)==='ssp',sspi:r=>fk(r)==='sspcard',
    visai:r=>fk(r)==='visacard',crtv:r=>fk(r)==='crtv',pick:r=>/^airportpick/.test(fk(r)),mf:r=>/^maintenance/.test(fk(r)),
    eb:r=>r.mMenu==='EBILL'||/^ebill/.test(fk(r)),ext:r=>/^(visa)?exten[ts]ion\d*$/.test(fk(r))};
   P.forEach(x=>{const k=x[0],m=M[/^visa\d*$/.test(k)?'ext':k]||(r=>fk(r)===feeKey(nm(k)));
-   if(k==='mf'||k==='eb'){let s=0,last=null;rows.forEach((r,i)=>{if(!used.has(i)&&m(r)){used.add(i);s+=Number(r.payment)||0;last=r}});
+   if(k==='mf'||k==='eb'){let s=0,last=null;rows.forEach((r,i)=>{if(!used.has(i)&&m(r)){used.add(i);
+     // extension student: utilities paid for the earlier stay must not cover the extension weeks
+     if(ROW&&ROW.extend&&String(r.date||'').slice(0,10)<addDays(ROW.startDate,-7)){early+=Number(r.payment)||0;return}
+     s+=Number(r.payment)||0;last=r}});
     if(!last)return;if(s>=x[3]-0.005)PD[k]={payment:s,date:last.date};else{PP[k]={paid:s,date:last.date};x[3]-=s}return}
    for(let i=0;i<rows.length;i++){if(!used.has(i)&&m(rows[i])){used.add(i);PD[k]=rows[i];break}}})}
- const pc=Object.keys(PD).length;
+ const pc=Object.keys(PD).length,owe=P.filter(x=>on(x[0])&&x[3]>0).length;
+ guard({w,gross,early,P});
  $('who').hidden=!PAID;
- if(PAID)$('who').innerHTML=`Student · 학생: <b>${esc(PAID.name||PAID.uid)}</b> — paid ${pc} · 납부 ${pc}건 (grey, not counted · 회색 = 계산 제외), unpaid ${P.length-pc} · 미납 ${P.length-pc}건`;
+ if(PAID)$('who').innerHTML=`Student · 학생: <b>${esc(PAID.name||PAID.uid)}</b> — paid ${pc} · 납부 ${pc}건 (grey, not counted · 회색 = 계산 제외), unpaid ${owe} · 미납 ${owe}건`;
  const g=k=>{const x=L.find(y=>y[0]===k);return x?x[3]:0};
  const tot=A=>A.reduce((a,x)=>a+(on(x[0])?x[3]:0),0);
  const row=cur=>([k,a,d,v,x,x5])=>{const pd=PD[k];return `<tr class="${pd?'paid':on(k)?'':'off'}"><td><label class="it"><input type="checkbox" data-k="${k}"${pd?' disabled':on(k)?' checked':''}><span>${esc(a)}${d?`<span class="d">${esc(d)}</span>`:''}${x?`<span class="w">${esc(x)}</span>`:''}${pd?`<span class="pd">✓ Paid · 납부됨 ₱${fmt(pd.payment)} · ${esc(String(pd.date||'').slice(0,10))}</span>`:''}${PP[k]?`<span class="pd" style="color:#c2410c">Part paid · 일부 납부 ₱${fmt(PP[k].paid)} — rest only · 남은 금액만 계산</span>`:''}</span></label></td><td><span class="am${k in OV?' mod':''}">${cur?'₱':''}<input class="amt" type="number" min="0" inputmode="numeric" data-a="${k}" value="${Math.round(v)}"${pd?' disabled':''} aria-label="${esc(a)} amount">${k in OV?`<button type="button" class="rs" data-r="${k}" title="Restore · 원래 금액으로" aria-label="${esc(a)} restore">↺</button>`:''}</span>${k in OV?`<span class="d">Edited · 수정됨 · was ${cur}${fmt(x5)}</span>`:''}</td></tr>`};
  const sum=tot(L),ps=tot(P);
  $('lines').innerHTML=L.map(row('')).join('')+`<tr class="sum"><td>Total · 합계</td><td>${fmt(sum)}</td></tr>`;
- $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>Local fees total · 현지납부비 합계</td><td>₱${fmt(ps)}</td></tr>`;
+ $('phpLines').innerHTML=P.map(row('₱')).join('')+`<tr class="sum"><td>${PAID?'Unpaid total · 미납 합계':'Local fees total · 현지납부비 합계'}</td><td>₱${fmt(ps)}</td></tr>`;
  $('chgRes').hidden=!cg;
  if(cg){const pk=PX.KRW,pp=v=>pk?` <span class="d">≈ ₱${fmt(v*pk)} (Wise)</span>`:'';
   // 기존 납부 = 원래 코스 전체 기간 수업료(또는 직접 입력한 실제 납부액), 변경 전/후 = 주수 비율로 나눈 금액
@@ -306,6 +353,8 @@ function calc(){
   const a1=c.w&&c.w[i],a2=c2.w&&c2.w[i],a=cg?(a1&&a2?(a1*n+a2*(w-n))/w:0):a1,b=r.p?(r.w&&r.w[i]):0,ok=a&&(b||!r.p),t=ok?fp(a)+(b?fp(b):0):0;
   return `<tr><td>${nm} (${u})</td>${cell(u,a)}${r.p?cell(u,b):'<td>—</td>'}${ok?`<td>${cur(u,t)}${k==='cn'?cny(u,t):''}</td>${krw(u,t)}${php(u,t)}`:'<td class="na">N/A</td><td class="na">N/A</td><td class="na">N/A</td>'}<td>₱${fmt(ps)}</td></tr>`}).join('');
  $('cmBox').classList.toggle('show',$('comm').checked);
+ $('visaRef').hidden=!VX.length;
+ if(VX.length)$('visaRef').textContent=`Visa extension ×${VX.length} is for reference only and not in the total (₩90,000–160,000 each) · 비자 연장 ${VX.length}회는 참고용이며 체크하지 않으면 합계에 없습니다 (1회 9만~16만 원, 총 ${VX.length*9}만~${VX.length*16}만 원)`;
  for(const b of $('quick').children)b.classList.toggle('on',+b.dataset.w===w);
  applyItems=P.filter(x=>on(x[0])&&Math.round(x[3]*100)>0).map(([k,a,d,v])=>({key:k,label:a,name:nm(k),amount:Math.round(v*100)/100}));
  applyItems.weeks=w;
@@ -317,6 +366,124 @@ function calc(){
  last=[`[SMEAG Capital Quote · 캐피탈 지상비 견적]`,`Course · 코스: ${c.n}`,`Dorm · 기숙사: ${r.n}`,`Period · 기간: ${w}wk · ${w}주`,...(cg?[`Course change · 코스 변경: ${c.n} ${n}주 → ${c2.n} ${w-n}주 기존 납부 ${fmt($('chgPaid').value.trim()===''?tu0:Number($('chgPaid').value)||0)}원 · 변경 전 ${fmt(tu0*n/w)}원 + 변경 후 ${fmt(price(c2.p,w)*(w-n)/w)}원 = ${fmt(tu)}원`]:[]),...txt(L,''),`Total · 합계: ${fmt(sum)}원`,``,`[Local fees (PHP) · 현지납부비]`,...txt(P,'₱'),`Local fees total · 현지납부비 합계: ₱${fmt(ps)}`].join('\n');
  save();
 }
+const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+// What staff must look at before "적용". Errors block it; the yellow list needs one tick.
+function guard({w,gross,early,P}){
+ const bad=!PAID?'':PAID.error?`Could not load this student's payments, so everything would look unpaid. Apply is blocked. · 납부 내역을 불러오지 못했습니다. 모두 미납처럼 보일 수 있어 적용을 막았습니다. (${PAID.error})`:'';
+ const why=[];
+ if(PAID&&!bad){
+  if(!ROW)why.push('Not linked to the Excel list: check weeks, stay, pickup and SSP yourself. · 엑셀 명단과 연결되지 않았습니다. 주수, 숙소, 픽업, SSP를 직접 확인하세요.');
+  else{
+   if(ROW.note)why.push('Excel note · 확인할 점: '+ROW.note);
+   if(ROW.excelTotal!=null&&Math.abs(ROW.excelTotal-gross)>=.005)why.push(`This sheet is ₱${fmt(gross)}, the Excel says ₱${fmt(ROW.excelTotal)}. · 지금 금액이 엑셀(₱${fmt(ROW.excelTotal)})과 다릅니다.`);
+   const a=visaExts(w*7).length,b=ROW.visa&&!ROW.extend&&ROW.stayDays?visaExts(ROW.stayDays).length:a;
+   if(b>a)why.push(`Stay is ${ROW.stayDays} days: ${b} visa extensions may be needed, not ${a}. · 체류 ${ROW.stayDays}일이라 비자 연장이 ${a}회가 아니라 ${b}회일 수 있습니다.`);
+   if(early)why.push(`Utilities ₱${fmt(early)} paid before the extension are not counted here. · 연장 전에 낸 유틸리티·전기 ₱${fmt(early)}는 이번 연장분에서 빼지 않았습니다.`);
+   if(ROW.endDate<new Date().toLocaleDateString('sv'))why.push('This stay in the list is already over. · 명단의 체류 기간이 이미 끝났습니다.');
+  }
+ }
+ needKey=why.length?PAID.uid+'|'+why.join('|'):'';
+ const ok=!needKey||OKED===needKey,stop=!!BUSY||!!bad||!ok;
+ $('bad').hidden=!bad&&!BUSY;$('bad').className=bad?'box bad':'box';
+ $('bad').innerHTML=BUSY?`Loading ${esc(BUSY)}… · 학생 정보를 불러오는 중입니다`:bad?`<p>${esc(bad)}</p><button type="button" data-retry>Try again · 다시 불러오기</button>`:'';
+ $('need').hidden=!why.length||!!BUSY;
+ $('need').innerHTML=why.length?`<b>Check before Apply · 적용 전에 확인하세요</b><ul>${why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><label class="chk"><input type="checkbox" id="okChk"${ok?' checked':''}> Checked · 확인했습니다</label>`:'';
+ $('apply').disabled=stop;
+}
+$('need').addEventListener('change',e=>{if(e.target.id==='okChk'){OKED=e.target.checked?needKey:'';calc()}});
+$('bad').addEventListener('click',e=>{if(e.target.closest('[data-retry]'))window.parent.postMessage({type:'smeag-calc-retry'},location.origin)});
+function view(){const loc=!!PAID&&!FULL;document.body.classList.toggle('local',loc);
+ $('mode').hidden=!PAID;$('mode').textContent=FULL?'Local fees only · 지상비만':'Full quote · 전체 계산';
+ $('locName').textContent=PAID?'· '+(PAID.name||PAID.uid):'';$('stay').value=$('room').value==='hotel'?'out':'dorm'}
+$('mode').addEventListener('click',()=>{FULL=!FULL;view()});
+$('stay').addEventListener('input',()=>{$('room').value=$('stay').value==='out'?'hotel':'r3';calc()});
+$('room').addEventListener('input',view);
+function defaults(){$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2027';$('books').value='';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';$('chgPaid').value='';OFF.clear();[...KRW_OFF,...VISA_OFF].forEach(k=>OFF.add(k));for(const k in OV)delete OV[k]}
+const courseKey=c=>/IELTS|TOEFL/i.test(c||'')?(/PRE/i.test(c)?'pre':'adv'):/TOEIC/i.test(c||'')?'toeic':'esl';
+// A new student always starts clean: nothing typed for the student before is carried over.
+function fill(start){defaults();OKED='';
+ if(start&&start<'2027')$('year').value='2026';
+ if(ROW){$('year').value=ROW.startDate<'2027'?'2026':'2027';$('weeks').value=ROW.weeks;$('room').value=ROW.dorm?'r3':'hotel';$('books').value=ROW.books;
+  const ck=courseKey(ROW.course);if(T[ck])$('course').value=ck;
+  if(!ROW.pickup)OFF.add('pick');if(!ROW.ssp){OFF.add('ssp');OFF.add('sspi')}if(ROW.extend)OFF.add('dep')}}
+// ---- calls through the office page (it holds the login)
+const WAIT=new Map();let callNo=0;
+const ask=(action,payload)=>new Promise((ok,no)=>{const id=++callNo;WAIT.set(id,{ok,no});window.parent.postMessage({type:'smeag-calc-api',id,action,payload},location.origin);
+ setTimeout(()=>{if(WAIT.delete(id))no(new Error('No answer · 응답이 없습니다'))},60000)});
+// ---- Excel list row of the tagged student
+const rowText=r=>`<b>${esc(r.name)}</b>${r.nameKo&&r.nameKo!==r.name?' · '+esc(r.nameKo):''}<br>${r.extend?'Extension · 연장 · ':''}${r.weeks}wk · ${r.weeks}주 · ${esc(r.startDate)} ~ ${esc(r.endDate)}${r.room?' · '+esc(r.room):''}${r.course?' · '+esc(r.course):''}`;
+const candHtml=a=>a.map(r=>`<button type="button" class="cand" data-link="${r.id}">${rowText(r)}</button>`).join('');
+function roster(d){const b=$('roster');b.hidden=!PAID;if(!PAID)return;
+ if(ROW){b.innerHTML=`<div class="box">Excel list · 엑셀 명단<br>${rowText(ROW)}<p><button type="button" data-unlink="${ROW.id}">Wrong student · 다른 학생입니다</button></p></div>`;return}
+ const c=d.candidates||[];
+ b.innerHTML=`<div class="box warn">${d.error?`<p>${esc(d.error)}</p>`:`<b>${c.length?'Which student in the Excel list? · 엑셀 명단의 어느 학생인가요?':'No similar name in the Excel list · 엑셀 명단에 비슷한 이름이 없습니다'}</b><div>${candHtml(c)}</div>
+  <p style="margin-top:10px"><input type="text" id="rq" placeholder="Name or room · 이름이나 방 번호" aria-label="Search the list · 명단 찾기"></p><button type="button" data-find>Search · 찾기</button><div id="rf"></div>`}<p id="re" role="status"></p></div>`}
+$('roster').addEventListener('keydown',e=>{if(e.target.id==='rq'&&e.key==='Enter')$('roster').querySelector('[data-find]').click()});
+$('roster').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!PAID)return;const uid=PAID.uid;
+ const say=m=>{const el=$('re');if(el)el.textContent=m};
+ t.disabled=true;
+ try{
+  if('find' in t.dataset){const x=await ask('search',{q:$('rq').value});if(PAID&&PAID.uid===uid&&$('rf'))$('rf').innerHTML=x.rows.length?candHtml(x.rows):'<p>Not found · 찾지 못했습니다</p>'}
+  else if(t.dataset.link)await ask('link',{id:+t.dataset.link,uid});
+  else if(t.dataset.unlink)await ask('unlink',{id:+t.dataset.unlink});
+ }catch(x){if($('re'))say(x.message);else alert(x.message)}
+ t.disabled=false});
+// ---- Excel upload: read here, compared on the server, saved only after staff see what changes
+let sheetJs=null,UP=null;
+const loadXlsx=()=>window.XLSX?Promise.resolve(window.XLSX):sheetJs||(sheetJs=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{sheetJs=null;s.remove();no(new Error('Cannot load the Excel reader · 엑셀 읽기 도구를 불러오지 못했습니다'))};document.head.appendChild(s)}));
+const HEAD={no:'NO',start:'입실일',room:'방',nat:'국적',name:'영문이름',ko:'한글이름',course:'코스',end:'종료일',weeks:'주수',days:'체류일',ssp:'SSP(Y/N)',dorm:'기숙사(Y/N)',pick:'픽업(Y/N)',visa:'비자연장(Y/N)',books:'교재권수',total:'페소합계',note:'확인할점'};
+function parseList(X,sheets){
+ const sq=v=>String(v??'').replace(/\s+/g,''),today=Date.now();
+ for(const rows of sheets){
+  let col=null;const out=[];
+  for(const r of rows){
+   const h=r.map(sq);
+   if(h.includes('NO')&&h.includes('입실일')&&h.includes('주수')){col={};for(const k in HEAD)col[k]=h.indexOf(HEAD[k]);
+    const miss=Object.keys(HEAD).filter(k=>col[k]<0&&!['days','total','note','ko','nat','room','course'].includes(k));
+    if(miss.length)throw new Error('Column not found · 칸이 없습니다: '+miss.map(k=>HEAD[k]).join(', '));continue}
+   if(!col)continue;
+   const g=k=>col[k]<0?'':r[col[k]],no=sq(g('no')),ext=/^연장\d+$/.test(no);
+   if(!ext&&!/^\d+$/.test(no))continue;
+   const num=v=>{const t=sq(v).replace(/,/g,'');return t===''||t==='-'?null:Number(t)},yn=v=>({Y:true,N:false})[sq(v).toUpperCase()];
+   // "01-02" has no year: take the year that puts the date closest to today
+   const date=(v,after)=>{let y,m,d,t;if(typeof v==='number'){const c=X.SSF.parse_date_code(v);if(!c)return'';y=c.y;m=c.m;d=c.d}
+    else if(t=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(sq(v))){y=+t[1];m=+t[2];d=+t[3]}
+    else if(t=/^(\d{1,2})[-./](\d{1,2})$/.exec(sq(v))){m=+t[1];d=+t[2];const Y=new Date().getFullYear();
+     if(after){y=+after.slice(0,4);if(`${y}-${String(m).padStart(2,0)}-${String(d).padStart(2,0)}`<after)y++}
+     else y=[Y-1,Y,Y+1].sort((a,b)=>Math.abs(Date.UTC(a,m-1,d)-today)-Math.abs(Date.UTC(b,m-1,d)-today))[0]}
+    else return sq(v);
+    return `${y}-${String(m).padStart(2,0)}-${String(d).padStart(2,0)}`};
+   const start=date(g('start'));
+   out.push({no,extend:ext,name:String(g('name')).trim(),nameKo:String(g('ko')).trim(),room:String(g('room')).trim(),nationality:String(g('nat')).trim(),course:String(g('course')).replace(/\s+/g,' ').trim(),
+    startDate:start,endDate:date(g('end'),start),weeks:num(g('weeks')),stayDays:num(g('days')),ssp:yn(g('ssp')),dorm:yn(g('dorm')),pickup:yn(g('pick')),visa:yn(g('visa')),books:num(g('books'))||0,excelTotal:num(g('total')),note:String(g('note')).replace(/\s+/g,' ').trim()});
+  }
+  if(out.length)return out;
+ }
+ throw new Error('No student list in this file (NO / 입실일 / 주수) · 이 파일에서 학생 명단을 찾지 못했습니다');
+}
+async function readList(file){const X=await loadXlsx(),buf=await file.arrayBuffer();
+ const wb=/\.csv$/i.test(file.name)?X.read(new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/,''),{type:'string',raw:true}):X.read(buf,{type:'array'});
+ return parseList(X,wb.SheetNames.map(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})))}
+function upShow(x){const li=a=>`<ul class="scr">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+ if(x.saved){$('upOut').innerHTML=`<div class="box"><b>Saved · 저장했습니다</b><p>New ${x.added.length} · 새 학생 ${x.added.length}명, changed ${x.changed.length} · 변경 ${x.changed.length}명, same ${x.unchanged} · 그대로 ${x.unchanged}명</p></div>`;return}
+ $('upOut').innerHTML=`<div class="box${x.errors.length?' bad':''}"><b>${esc(x.campus)}: ${x.total} students · ${x.total}명 — not saved yet · 아직 저장 전</b>
+ ${x.errors.length?`<p>Correct these in the Excel first · 엑셀에서 먼저 고쳐 주세요</p>${li(x.errors)}`:''}
+ <p>New · 새 학생 ${x.added.length}명</p>${x.added.length?li(x.added.map(a=>`${a.name} · ${a.startDate} · ${a.weeks}주${a.extend?' · 연장':''}`)):''}
+ <p>Changed · 변경 ${x.changed.length}명</p>${x.changed.length?li(x.changed.map(c=>`${c.name} — ${c.diff.join(', ')}`)):''}
+ <p>Same · 그대로 ${x.unchanged}명. Payments are not changed. · 이미 낸 금액은 바뀌지 않습니다.</p>
+ ${x.errors.length||!(x.added.length+x.changed.length)?'':'<button type="button" data-save>Save · 저장</button> '}<button type="button" data-drop>Close · 닫기</button></div>`}
+$('upBtn').addEventListener('click',()=>$('upFile').click());
+const upRun=async dryRun=>{$('upBtn').disabled=true;$('upCampus').disabled=true;
+ try{upShow(await ask('import',{...UP,dryRun}))}catch(e){$('upOut').innerHTML=`<div class="box bad">${esc(e.message)}</div>`}
+ $('upBtn').disabled=false;$('upCampus').disabled=false};
+$('upFile').addEventListener('change',async()=>{const f=$('upFile').files[0];$('upFile').value='';if(!f)return;
+ $('upOut').textContent='Reading… · 읽는 중…';
+ try{UP={campus:$('upCampus').value,fileName:f.name,rows:await readList(f)}}catch(e){$('upOut').innerHTML=`<div class="box bad">${esc(e.message)}</div>`;return}
+ await upRun(true)});
+$('upOut').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+ if('drop' in t.dataset){UP=null;$('upOut').innerHTML='';return}
+ if('save' in t.dataset){t.disabled=true;await upRun(false);UP=null;if(PAID)window.parent.postMessage({type:'smeag-calc-retry'},location.origin)}});
+$('upCampus').addEventListener('change',()=>{UP=null;$('upOut').innerHTML=''});
 for(const id of ['lines','phpLines']){
  $(id).addEventListener('change',e=>{const t=e.target,k=t.dataset.k,a=t.dataset.a;
   if(k){t.checked?OFF.delete(k):OFF.add(k);calc()}
@@ -332,20 +499,36 @@ $('courseB').addEventListener('input',()=>{$('course').value=$('courseB').value;
 // 변경 전/후 주수를 바꾸면 전체 주수 = 변경 전 + 변경 후
 const setBA=()=>{const b=Math.max(1,parseInt($('chgAt').value,10)||0),a=Math.max(1,parseInt($('chgAft').value,10)||0);if($('chgAt').value===''||$('chgAft').value==='')return;$('weeks').value=Math.min(52,b+a);calc()};
 $('chgAt').addEventListener('input',setBA);$('chgAft').addEventListener('input',setBA);
-for(const id of ['chg','course2','chgFee','chgPaid','course','room','weeks','comm','exName','exAmt','year','rcAmt'])$(id).addEventListener('input',calc);
+for(const id of ['chg','course2','chgFee','chgPaid','course','room','weeks','comm','exName','exAmt','year','rcAmt','books'])$(id).addEventListener('input',calc);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='Copied · 복사했어요'}catch(e){$('msg').textContent='Copy blocked — select the table manually · 복사가 막혔어요'}setTimeout(()=>$('msg').textContent='',2500)});
-$('reset').addEventListener('click',()=>{$('course').value='esl';$('room').value='r3';$('weeks').value=4;$('comm').checked=false;$('exName').value='';$('exAmt').value='';$('year').value='2026';$('rcAmt').value='';$('chg').checked=false;$('course2').value='pre';$('chgAt').value=2;$('chgFee').value='';$('chgPaid').value='';OFF.clear();KRW_OFF.forEach(k=>OFF.add(k));for(const k in OV)delete OV[k];calc()});
+$('reset').addEventListener('click',()=>{if(PAID)fill(PAID.start);else defaults();view();calc()});
 // "적용": only inside the office console popup — the parent page charges the student's e-money.
-if(window.parent!==window){
- $('apply').hidden=false;
+if(IN_OFFICE){
+ $('apply').hidden=false;$('up').hidden=false;
  $('apply').addEventListener('click',()=>{
   if(!applyItems.length&&!applyItems.recharge){$('msg').textContent='Nothing to apply · 적용할 충전/현지납부비 항목이 없어요';setTimeout(()=>$('msg').textContent='',2500);return}
-  window.parent.postMessage({type:'smeag-calc-apply',weeks:applyItems.weeks,recharge:applyItems.recharge,items:applyItems.map(x=>({key:x.key,label:x.label,name:x.name,amount:x.amount}))},location.origin);
+  if($('apply').disabled)return;
+  window.parent.postMessage({type:'smeag-calc-apply',uid:PAID?PAID.uid:null,seen:PAID?PAID.rows.map(r=>r.table+':'+r.id):[],weeks:applyItems.weeks,recharge:applyItems.recharge,items:applyItems.map(x=>({key:x.key,label:x.label,name:x.name,amount:x.amount}))},location.origin);
  });
 }
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent)return;const d=e.data;
- if(d&&d.type==='smeag-calc-paid'){PAID=d.uid?{uid:d.uid,name:d.name,rows:d.rows||[]}:null;calc()}});
-load();calc();
+ if(!d)return;
+ if(d.type==='smeag-calc-loading'){BUSY=d.uid?(d.name||d.uid):'';calc();return}
+ if(d.type==='smeag-calc-api-result'){const w=WAIT.get(d.id);if(w){WAIT.delete(d.id);d.ok?w.ok(d.data):w.no(new Error(d.error))}return}
+ if(d.type!=='smeag-calc-paid')return;
+ BUSY='';
+ const ro=d.roster||{},row=ro.linked||null,was=PAID;
+ if(!d.uid){if(was){PAID=null;ROW=null;FULL=false;defaults();load()}}
+ else{
+  const same=was&&was.uid===d.uid&&JSON.stringify(ROW)===JSON.stringify(row);
+  PAID={uid:d.uid,name:d.name,rows:d.rows||[],error:d.error||'',start:ro.person&&ro.person.startDate};ROW=row;
+  if(!same)fill(PAID.start);
+  else if(was.rows.length!==PAID.rows.length)$('rcAmt').value='';   // just paid: the same recharge is not offered again
+  if(!was||was.uid!==d.uid)FULL=false;
+ }
+ roster(ro);view();calc();
+});
+load();view();calc();
 async function loadFx(){
  const n=$('fxNote');
  try{

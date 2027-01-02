@@ -45,6 +45,7 @@ import * as campus from "./campus.mjs";
 import * as campusBot from "./campusBot.mjs";
 import * as smeRefund from "./smeadminRefund.mjs";
 import * as localFee from "./localFee.mjs";
+import * as localFeeRoster from "./localFeeRoster.mjs";
 import { wiseRates } from "./fx.mjs";
 import * as outing from "./outing.mjs";
 import * as meter from "./meter.mjs";
@@ -414,6 +415,15 @@ const routes = [
     localFee.cancel(match[1], session.loginId, access)),
   officeRoute("POST", /^\/api\/office\/local-fee-payments\/(\d+)\/void$/, ({ match, body, session, access }) =>
     localFee.voidPayment(match[1], body, session.loginId, access)),
+  // ----- CALC popup: local fee list from Excel, linked to the tagged card (localFeeRoster.mjs) -----
+  officeRoute("GET", /^\/api\/office\/local-fee-roster$/, ({ url, access }) =>
+    url.searchParams.get("uid") ? localFeeRoster.forCard(url.searchParams.get("uid"), access) : localFeeRoster.search(url.searchParams.get("q"), access)),
+  officeRoute("POST", /^\/api\/office\/local-fee-roster\/import$/, ({ body, session, access }) =>
+    localFeeRoster.importRows(body, session.loginId, access)),
+  officeRoute("POST", /^\/api\/office\/local-fee-roster\/(\d+)\/link$/, ({ match, body, session, access }) =>
+    localFeeRoster.link(match[1], body, session.loginId, access)),
+  officeRoute("POST", /^\/api\/office\/local-fee-roster\/(\d+)\/unlink$/, ({ match, session, access }) =>
+    localFeeRoster.unlink(match[1], session.loginId, access)),
   // ----- ELECTRIC METER tab: room meter readings from photos (meter.mjs) -----
   officeRoute("GET", /^\/api\/office\/meter\/dates$/, ({ url, access }) => meter.dates(query(url, "campus"), access)),
   officeRoute("GET", /^\/api\/office\/meter\/readings$/, ({ url, access }) => meter.list(query(url, "campus", "date"), access)),
